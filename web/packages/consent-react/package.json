@@ -1,0 +1,40 @@
+{
+  "name": "@rcooler/consent-react",
+  "version": "0.1.0",
+  "description": "Consent administration controls for React hosts.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@rcooler/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RCooLeR/consent.git",
+    "directory": "web/packages/consent-react"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "dependencies": {
+    "@rcooler/consent": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "@rcooler/react-ui": "^0.3.0 || ^0.4.0",
+    "@rcooler/react-admin": "^0.3.0 || ^0.4.0"
+  },
+  "scripts": {
+    "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.build.json",
+    "typecheck": "node ../../node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.json"
+  }
+}

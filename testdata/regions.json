@@ -1,0 +1,269 @@
+[
+  {
+    "name": "unknown strict fallback",
+    "valid": true,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "California",
+    "valid": true,
+    "selection": {
+      "source": "host",
+      "profile_id": "us-ca",
+      "applicable_profiles": [
+        "global-strict",
+        "us",
+        "us-ca"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "country": "US",
+      "subdivision": "US-CA"
+    }
+  },
+  {
+    "name": "Quebec trusted proxy",
+    "valid": true,
+    "selection": {
+      "source": "trusted_proxy",
+      "profile_id": "ca-qc",
+      "applicable_profiles": [
+        "ca",
+        "ca-qc",
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "country": "CA",
+      "subdivision": "CA-QC",
+      "resolution_version": "proxy-v2"
+    }
+  },
+  {
+    "name": "operator additional profile",
+    "valid": true,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict",
+        "eea"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "unknown carries country",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "country": "US"
+    }
+  },
+  {
+    "name": "browser location source",
+    "valid": false,
+    "selection": {
+      "source": "browser",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "known source missing country",
+    "valid": false,
+    "selection": {
+      "source": "host",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "lowercase country",
+    "valid": false,
+    "selection": {
+      "source": "host",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "country": "us"
+    }
+  },
+  {
+    "name": "conflicting subdivision",
+    "valid": false,
+    "selection": {
+      "source": "host",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "country": "US",
+      "subdivision": "CA-QC"
+    }
+  },
+  {
+    "name": "short subdivision",
+    "valid": false,
+    "selection": {
+      "source": "host",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "country": "US",
+      "subdivision": "CA"
+    }
+  },
+  {
+    "name": "unknown profile",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "world",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "duplicate profile",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict",
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "missing detected profile",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "us-ca",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "missing global fallback",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "us",
+      "applicable_profiles": [
+        "us"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "old rules version",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2020-01-01",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "invalid selection hash",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "name": "invalid resolver version",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "resolution_version": "proxy config"
+    }
+  },
+  {
+    "name": "unknown selection field",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "latitude": 50
+    }
+  },
+  {
+    "name": "null country",
+    "valid": false,
+    "selection": {
+      "source": "unknown",
+      "profile_id": "global-strict",
+      "applicable_profiles": [
+        "global-strict"
+      ],
+      "rules_version": "2026-12-03",
+      "selection_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "country": null
+    }
+  }
+]

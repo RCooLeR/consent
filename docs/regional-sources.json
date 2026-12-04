@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "last_reviewed": "2026-12-03",
+  "sources": [
+    {
+      "id": "edpb-technical",
+      "title": "EDPB: technical scope of ePrivacy article 5(3)",
+      "url": "https://www.edpb.europa.eu/system/files/2023-11/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_en.pdf",
+      "jurisdictions": [
+        "EEA"
+      ],
+      "notes": "Storage and access technologies, including fingerprinting."
+    },
+    {
+      "id": "edpb-banner",
+      "title": "EDPB: cookie banner taskforce report",
+      "url": "https://www.edpb.europa.eu/system/files/documents/2023-01/edpb_20230118_report_cookie_banner_taskforce_en.pdf",
+      "jurisdictions": [
+        "EEA"
+      ],
+      "notes": "National implementation and the GDPR framework."
+    },
+    {
+      "id": "uk-ico",
+      "title": "ICO: PECR storage and access rules",
+      "url": "https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-pecr-rules",
+      "jurisdictions": [
+        "GB"
+      ],
+      "notes": "Current regulator guidance and exceptions."
+    },
+    {
+      "id": "ch-fdpic",
+      "title": "FDPIC: cookies factsheet",
+      "url": "https://www.edoeb.admin.ch/dam/en/sd-web/ByXs53ExpIEy/20260327%20Merkblatt%20Cookies_EN.pdf",
+      "jurisdictions": [
+        "CH"
+      ],
+      "notes": "Transparency, objection and certain situations requiring consent."
+    },
+    {
+      "id": "br-anpd",
+      "title": "ANPD: cookies and personal data",
+      "url": "https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-cookies-e-protecao-de-dados-pessoais.pdf",
+      "jurisdictions": [
+        "BR"
+      ],
+      "notes": "LGPD lawful bases and consent."
+    },
+    {
+      "id": "ca-opc",
+      "title": "Canadian Privacy Commissioner: behavioural advertising FAQ",
+      "url": "https://www.priv.gc.ca/en/privacy-topics/technology/online-privacy-tracking-cookies/tracking-and-ads/02_05_d_52_ba_01/",
+      "jurisdictions": [
+        "CA"
+      ],
+      "notes": "Tracking and behavioural advertising."
+    },
+    {
+      "id": "qc-cai",
+      "title": "Québec privacy commission: Law 25 changes",
+      "url": "https://www.cai.gouv.qc.ca/protection-renseignements-personnels/sujets-et-domaines-dinteret/principaux-changements-loi-25",
+      "jurisdictions": [
+        "CA-QC"
+      ],
+      "notes": "Profiling, location and minors."
+    },
+    {
+      "id": "us-ca",
+      "title": "California Privacy Protection Agency: consumer rights",
+      "url": "https://privacy.ca.gov/california-privacy-rights/rights-under-the-california-consumer-privacy-act/",
+      "jurisdictions": [
+        "US-CA"
+      ],
+      "notes": "Sale and sharing opt-outs and sensitive data limits."
+    },
+    {
+      "id": "us-ca-gpc",
+      "title": "California Privacy Protection Agency: opt-out signals",
+      "url": "https://privacy.ca.gov/tips/enable-oops/",
+      "jurisdictions": [
+        "US-CA"
+      ],
+      "notes": "Opt-out preference signals include GPC."
+    },
+    {
+      "id": "us-co",
+      "title": "Colorado Attorney General: Colorado Privacy Act",
+      "url": "https://coag.gov/resources/colorado-privacy-act/",
+      "jurisdictions": [
+        "US-CO"
+      ],
+      "notes": "Sale, targeted advertising, sensitive data and universal opt-outs.",
+      "effective_date": "2023-07-01"
+    },
+    {
+      "id": "us-ct",
+      "title": "Connecticut Attorney General: Connecticut Data Privacy Act",
+      "url": "https://portal.ct.gov/en/ag/sections/privacy/the-connecticut-data-privacy-act",
+      "jurisdictions": [
+        "US-CT"
+      ],
+      "notes": "Universal opt-out recognition began 2025-01-01.",
+      "effective_date": "2023-07-01"
+    },
+    {
+      "id": "us-in",
+      "title": "Indiana Attorney General: consumer data bill of rights",
+      "url": "https://secure.in.gov/attorneygeneral/files/Consumer_Data-Bill-of-Rights.pdf",
+      "jurisdictions": [
+        "US-IN"
+      ],
+      "notes": "Consumer rights and applicability.",
+      "effective_date": "2026-01-01"
+    },
+    {
+      "id": "us-ky",
+      "title": "Kentucky Attorney General: consumer data rights",
+      "url": "https://www.ag.ky.gov/about/Office-Divisions/ODP/KCDPA/Pages/default.aspx",
+      "jurisdictions": [
+        "US-KY"
+      ],
+      "notes": "Rights and sensitive data.",
+      "effective_date": "2026-01-01"
+    },
+    {
+      "id": "us-mn",
+      "title": "Minnesota Attorney General: consumer data privacy law",
+      "url": "https://www.ag.state.mn.us/Office/Communications/2025/07/28_MCDPA.asp",
+      "jurisdictions": [
+        "US-MN"
+      ],
+      "notes": "Rights, sensitive data and minors.",
+      "effective_date": "2025-07-31"
+    },
+    {
+      "id": "us-tn",
+      "title": "Tennessee code: Information Protection Act",
+      "url": "https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf",
+      "jurisdictions": [
+        "US-TN"
+      ],
+      "notes": "General effective date; verify current amendments.",
+      "effective_date": "2025-07-01"
+    },
+    {
+      "id": "us-ftc-coppa",
+      "title": "FTC: COPPA frequently asked questions",
+      "url": "https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions",
+      "jurisdictions": [
+        "US"
+      ],
+      "notes": "Verifiable parental consent and exceptions."
+    },
+    {
+      "id": "au-oaic",
+      "title": "OAIC: tracking pixels and privacy obligations",
+      "url": "https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/organisations/tracking-pixels-and-privacy-obligations",
+      "jurisdictions": [
+        "AU"
+      ],
+      "notes": "Notice and sensitive information."
+    },
+    {
+      "id": "jp-ppc",
+      "title": "Japan Personal Information Protection Commission FAQ",
+      "url": "https://www.ppc.go.jp/personalinfo/faq/APPI_QA/",
+      "jurisdictions": [
+        "JP"
+      ],
+      "notes": "Classification of cookie identifiers; not a comprehensive cookie-law assessment."
+    },
+    {
+      "id": "za-regulator",
+      "title": "South Africa Information Regulator guidance notes",
+      "url": "https://inforegulator.org.za/guidance-notes/",
+      "jurisdictions": [
+        "ZA"
+      ],
+      "notes": "Direct marketing guidance; not a comprehensive tracking assessment."
+    },
+    {
+      "id": "in-dpdp",
+      "title": "India Digital Personal Data Protection Rules 2025",
+      "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+      "jurisdictions": [
+        "IN"
+      ],
+      "notes": "Phased commencement; not every rule is operative as of last review."
+    },
+    {
+      "id": "us-or",
+      "title": "Attorneys general settlement: state law exhibit",
+      "url": "https://www.attorneygeneral.gov/wp-content/uploads/10.29_GM_Consent-Order-merged.pdf",
+      "jurisdictions": [
+        "US-OR"
+      ],
+      "notes": "Identifies Oregon law and effective date; rights not reviewed here.",
+      "effective_date": "2024-07-01"
+    },
+    {
+      "id": "us-tx",
+      "title": "Texas Attorney General: Texas Data Privacy and Security Act",
+      "url": "https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint/consumer-privacy-rights/texas-data-privacy-and-security-act",
+      "jurisdictions": [
+        "US-TX"
+      ],
+      "notes": "Sale, targeted advertising, sensitive and children’s data.",
+      "effective_date": "2024-07-01"
+    },
+    {
+      "id": "us-de",
+      "title": "Delaware Department of Justice: privacy FAQ",
+      "url": "https://attorneygeneral.delaware.gov/fraud/personal-data-privacy-portal/frequently-asked-questions/",
+      "jurisdictions": [
+        "US-DE"
+      ],
+      "notes": "Universal opt-out mechanisms recognized from 2026-01-01.",
+      "effective_date": "2025-01-01"
+    },
+    {
+      "id": "us-ia",
+      "title": "Iowa Code chapter 715D",
+      "url": "https://www.legis.iowa.gov/docs/code/2025/715D.html",
+      "jurisdictions": [
+        "US-IA"
+      ],
+      "notes": "Consumer rights and sensitive data provisions.",
+      "effective_date": "2025-01-01"
+    },
+    {
+      "id": "us-md",
+      "title": "Maryland Attorney General: data privacy",
+      "url": "https://oag.maryland.gov/resources-info/Pages/data-privacy.aspx",
+      "jurisdictions": [
+        "US-MD"
+      ],
+      "notes": "General Act effective date; some provisions apply only prospectively from April 2026.",
+      "effective_date": "2025-10-01"
+    },
+    {
+      "id": "us-mt",
+      "title": "Montana Legislature: session laws chapter 681",
+      "url": "https://leg.mt.gov/content/Publications/sales/2023SessionLaws_VOL3.pdf",
+      "jurisdictions": [
+        "US-MT"
+      ],
+      "notes": "Act effective date; consult subsequent amendments.",
+      "effective_date": "2024-10-01"
+    },
+    {
+      "id": "us-ne",
+      "title": "Nebraska Attorney General: data privacy",
+      "url": "https://protectthegoodlife.nebraska.gov/data-privacy-homepage",
+      "jurisdictions": [
+        "US-NE"
+      ],
+      "notes": "Consumer data rights and duties.",
+      "effective_date": "2025-01-01"
+    },
+    {
+      "id": "us-nh",
+      "title": "Attorneys general settlement: state law exhibit",
+      "url": "https://cdn.attorneygeneral.gov/wp-content/uploads/10.29_GM_Consent-Order-merged.pdf",
+      "jurisdictions": [
+        "US-NH"
+      ],
+      "notes": "Identifies law and date; consult current New Hampshire statute for details.",
+      "effective_date": "2025-01-01"
+    },
+    {
+      "id": "us-nj",
+      "title": "New Jersey: Data Privacy Law overview",
+      "url": "https://www.nj.gov/grc/meetings/present/RMS%20GRC%20Annual%20OPRA%20seminar%20December%2011%202025.pdf",
+      "jurisdictions": [
+        "US-NJ"
+      ],
+      "notes": "Personal data rights and sensitive data.",
+      "effective_date": "2025-01-15"
+    },
+    {
+      "id": "us-ri",
+      "title": "Rhode Island General Laws chapter 6-48.1",
+      "url": "https://webserver.rilegislature.gov/Statutes/TITLE6/6-48.1/INDEX.htm",
+      "jurisdictions": [
+        "US-RI"
+      ],
+      "notes": "Act and effective date; coverage varies by provision.",
+      "effective_date": "2026-01-01"
+    },
+    {
+      "id": "us-ut",
+      "title": "Utah Legislature: Consumer Privacy Act",
+      "url": "https://le.utah.gov/Session/2022/bills/static/SB0227.html",
+      "jurisdictions": [
+        "US-UT"
+      ],
+      "notes": "Enrolled law and effective date.",
+      "effective_date": "2023-12-31"
+    },
+    {
+      "id": "us-va",
+      "title": "Virginia Attorney General: VCDPA summary",
+      "url": "https://oag.state.va.us/consumer-protection/files/tips-and-info/Virginia-Consumer-Data-Protection-Act-Summary-7-1-26.pdf",
+      "jurisdictions": [
+        "US-VA"
+      ],
+      "notes": "Consumer rights, sensitive data and exclusions.",
+      "effective_date": "2023-01-01"
+    },
+    {
+      "id": "us-fl",
+      "title": "Florida Attorney General: Digital Bill of Rights report",
+      "url": "https://www.myfloridalegal.com/sites/default/files/2025-01/digital-bill-of-rights-annual-report.pdf",
+      "jurisdictions": [
+        "US-FL"
+      ],
+      "notes": "Different applicability thresholds and scope.",
+      "effective_date": "2024-07-01"
+    },
+    {
+      "id": "nz-opc",
+      "title": "New Zealand Privacy Commissioner: privacy notice guidance",
+      "url": "https://www.privacy.org.nz/resources-and-learning/a-z-topics/whats-the-difference-between-a-privacy-statement-notice-and-policy/",
+      "jurisdictions": [
+        "NZ"
+      ],
+      "notes": "Privacy statements and personal information collected via cookies and analytics."
+    },
+    {
+      "id": "kr-pipc",
+      "title": "Korean PIPC: targeted advertising enforcement",
+      "url": "https://pipc.go.kr/eng/user/ltn/new/noticeDetail.do?bbsId=BBSMSTR_000000000001&nttId=2772",
+      "jurisdictions": [
+        "KR"
+      ],
+      "notes": "Case-specific enforcement involving online behavioural data and consent."
+    },
+    {
+      "id": "fr-cnil",
+      "title": "CNIL: audience measurement",
+      "url": "https://www.cnil.fr/fr/node/677",
+      "jurisdictions": [
+        "FR"
+      ],
+      "notes": "Audience measurement exemption depends on conditions."
+    },
+    {
+      "id": "dk-dat",
+      "title": "Danish Data Protection Agency: cookies",
+      "url": "https://www.datatilsynet.dk/regler-og-vejledning/cookies-og-lignende-teknologier/gode-raad-ved-brug-af-cookies-og-lignende-teknologier",
+      "jurisdictions": [
+        "DK"
+      ],
+      "notes": "Consent for statistics and personalised ads, subject to necessary technology exception."
+    },
+    {
+      "id": "us-ca-date",
+      "title": "California Attorney General: CCPA effective date",
+      "url": "https://www.oag.ca.gov/news/press-releases/attorney-general-becerra-issues-statement-day-one-ccpa-enforcement-know-your",
+      "jurisdictions": [
+        "US-CA"
+      ],
+      "notes": "CCPA general effective date; later amendments and rules have separate dates.",
+      "effective_date": "2020-01-01"
+    },
+    {
+      "id": "us-md-note",
+      "title": "Maryland General Assembly: legislative note",
+      "url": "https://mgaleg.maryland.gov/2024RS/fnotes/bil_0001/sb0541.pdf",
+      "jurisdictions": [
+        "US-MD"
+      ],
+      "notes": "Certain obligations apply prospectively to processing from 2026-04-01."
+    }
+  ]
+}

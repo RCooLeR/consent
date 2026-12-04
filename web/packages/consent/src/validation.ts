@@ -1,0 +1,339 @@
+import type { Choices, Policy, PublicConfig } from "./types.js";
+import { regionalProfiles, regionalRulesVersion, validRestrictions } from "./regional.js";
+
+const slug = /^[a-z0-9][a-z0-9_-]{0,62}$/;
+const identifier = /^[A-Za-z0-9_-]{1,128}$/;
+const locale = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+const categories = ["necessary", "preferences", "analytics", "marketing"];
+const kinds = ["ga4", "iframe", "script", "custom"];
+const bytes = (value: string) => new TextEncoder().encode(value).length;
+const object = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const keys = (value: Record<string, unknown>, allowed: string[]) =>
+  Object.keys(value).every((key) => allowed.includes(key));
+const control = (value: string, allowWhitespace = false, rejectDEL = false) =>
+  [...value].some((character) => {
+    const code = character.charCodeAt(0);
+    return (
+      (code < 32 && !(allowWhitespace && (code === 9 || code === 10))) ||
+      (rejectDEL && code === 127)
+    );
+  });
+const text = (value: unknown, max: number): value is string =>
+  typeof value === "string" &&
+  value.trim().length > 0 &&
+  [...value].length <= max &&
+  !control(value, true);
+const integer = (value: unknown, max: number) =>
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= max;
+export function safeURL(value: unknown, allowPath = false): value is string {
+  if (
+    typeof value !== "string" ||
+    value.length < 1 ||
+    bytes(value) > 2048 ||
+    /[\r\n\t\\]/.test(value) ||
+    control(value, false, true) ||
+    /%(?![0-9A-Fa-f]{2})/.test(value)
+  )
+    return false;
+  if (allowPath && value.startsWith("/") && !value.startsWith("//") && !value.includes("#"))
+    return true;
+  try {
+    if (!/^https:\/\//.test(value) || value.slice(8).split(/[/?#]/)[0]?.includes("@")) return false;
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" && !!url.hostname && !url.username && !url.password && !url.hash
+    );
+  } catch {
+    return false;
+  }
+}
+export function validChoices(value: unknown): value is Choices {
+  return (
+    object(value) &&
+    Object.keys(value).length === 3 &&
+    ["preferences", "analytics", "marketing"].every((key) => typeof value[key] === "boolean")
+  );
+}
+export function resolveNoticeLocale(policy: Policy, requested: string): string {
+  if (Object.hasOwn(policy.notices, requested)) return requested;
+  const base = requested.split("-")[0] ?? "en";
+  if (Object.hasOwn(policy.notices, base)) return base;
+  return Object.hasOwn(policy.notices, "en") ? "en" : (Object.keys(policy.notices)[0] ?? "en");
+}
+function validNotice(notice: unknown): boolean {
+  return (
+    object(notice) &&
+    keys(notice, ["title", "description", "privacy_url"]) &&
+    text(notice.title, 120) &&
+    text(notice.description, 4000) &&
+    safeURL(notice.privacy_url, true)
+  );
+}
+function profileList(value: unknown, maximum: number): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= maximum &&
+    new Set(value).size === value.length &&
+    value.every((profile) => typeof profile === "string" && regionalProfiles.includes(profile))
+  );
+}
+export function validRegionalPolicy(value: unknown): boolean {
+  if (
+    !object(value) ||
+    !keys(value, ["rules_version", "applicable_profiles", "notices", "rights"]) ||
+    value.rules_version !== regionalRulesVersion ||
+    !profileList(value.applicable_profiles, 32)
+  )
+    return false;
+  if (value.notices !== undefined) {
+    if (!object(value.notices) || Object.keys(value.notices).length > 32) return false;
+    for (const [profile, notices] of Object.entries(value.notices)) {
+      if (
+        !regionalProfiles.includes(profile) ||
+        !object(notices) ||
+        Object.keys(notices).length < 1 ||
+        Object.keys(notices).length > 20 ||
+        !Object.entries(notices).every(([tag, notice]) => locale.test(tag) && validNotice(notice))
+      )
+        return false;
+    }
+  }
+  if (value.rights !== undefined) {
+    if (!object(value.rights) || Object.keys(value.rights).length > 20) return false;
+    for (const [tag, links] of Object.entries(value.rights)) {
+      if (
+        !locale.test(tag) ||
+        !object(links) ||
+        !keys(links, ["request_url", "appeal_url"]) ||
+        Object.keys(links).length < 1 ||
+        !Object.values(links).some((url) => typeof url === "string" && url !== "") ||
+        !Object.values(links).every((url) => url === "" || safeURL(url, true))
+      )
+        return false;
+    }
+  }
+  return true;
+}
+export function validRegionSelection(value: unknown): boolean {
+  return (
+    object(value) &&
+    keys(value, [
+      "country",
+      "subdivision",
+      "source",
+      "profile_id",
+      "applicable_profiles",
+      "rules_version",
+      "selection_id",
+      "resolution_version",
+    ]) &&
+    ["unknown", "host", "trusted_proxy"].includes(String(value.source)) &&
+    typeof value.profile_id === "string" &&
+    regionalProfiles.includes(value.profile_id) &&
+    profileList(value.applicable_profiles, 64) &&
+    value.rules_version === regionalRulesVersion &&
+    value.applicable_profiles.includes("global-strict") &&
+    value.applicable_profiles.includes(value.profile_id) &&
+    typeof value.selection_id === "string" &&
+    /^[a-f0-9]{64}$/.test(value.selection_id) &&
+    (value.country === undefined ||
+      value.country === "" ||
+      (typeof value.country === "string" && /^[A-Z]{2}$/.test(value.country))) &&
+    (value.subdivision === undefined ||
+      value.subdivision === "" ||
+      (typeof value.country === "string" &&
+        typeof value.subdivision === "string" &&
+        new RegExp(`^${value.country}-[A-Z0-9]{1,3}$`).test(value.subdivision))) &&
+    (value.source !== "unknown" ||
+      ((value.country === undefined || value.country === "") &&
+        (value.subdivision === undefined || value.subdivision === ""))) &&
+    (value.source === "unknown" ||
+      (typeof value.country === "string" && /^[A-Z]{2}$/.test(value.country))) &&
+    (value.resolution_version === undefined ||
+      value.resolution_version === "" ||
+      (typeof value.resolution_version === "string" && identifier.test(value.resolution_version)))
+  );
+}
+/** Returns a normalized policy. Omitted durations use the shared Go defaults. */
+export function parsePolicy(value: unknown): Policy | null {
+  if (!object(value)) return null;
+  const candidate = { expires_after_days: 180, retention_days: 365, ...value };
+  return validatePolicy(candidate) ? candidate : null;
+}
+export function validatePolicy(value: unknown): value is Policy {
+  if (
+    !object(value) ||
+    !keys(value, [
+      "schema_version",
+      "site",
+      "epoch",
+      "version",
+      "expires_after_days",
+      "retention_days",
+      "notices",
+      "services",
+      "regional",
+    ]) ||
+    value.schema_version !== 1 ||
+    typeof value.site !== "string" ||
+    !slug.test(value.site) ||
+    typeof value.epoch !== "string" ||
+    !identifier.test(value.epoch) ||
+    !integer(value.version, Number.MAX_SAFE_INTEGER) ||
+    !integer(value.expires_after_days, 3650) ||
+    !integer(value.retention_days, 3650) ||
+    !object(value.notices) ||
+    Object.keys(value.notices).length < 1 ||
+    Object.keys(value.notices).length > 20 ||
+    !Array.isArray(value.services) ||
+    value.services.length > 64 ||
+    (value.regional !== undefined && !validRegionalPolicy(value.regional))
+  )
+    return false;
+  for (const [lang, notice] of Object.entries(value.notices)) {
+    if (
+      !locale.test(lang) ||
+      !object(notice) ||
+      !keys(notice, ["title", "description", "privacy_url"]) ||
+      !text(notice.title, 120) ||
+      !text(notice.description, 4000) ||
+      !safeURL(notice.privacy_url, true)
+    )
+      return false;
+  }
+  const ids = new Set<string>();
+  let ga4Count = 0;
+  for (const service of value.services) {
+    if (
+      !object(service) ||
+      !keys(service, [
+        "id",
+        "name",
+        "description",
+        "provider",
+        "category",
+        "kind",
+        "destination",
+        "measurement_id",
+        "policy_url",
+        "storage",
+        "processing",
+      ]) ||
+      typeof service.id !== "string" ||
+      !slug.test(service.id) ||
+      ids.has(service.id) ||
+      !text(service.name, 120) ||
+      !text(service.description, 4000) ||
+      !text(service.provider, 200) ||
+      typeof service.category !== "string" ||
+      !categories.includes(service.category) ||
+      typeof service.kind !== "string" ||
+      !kinds.includes(service.kind) ||
+      !safeURL(service.policy_url, true) ||
+      (service.destination !== undefined &&
+        service.destination !== "" &&
+        !safeURL(service.destination)) ||
+      !Array.isArray(service.storage) ||
+      service.storage.length > 32 ||
+      (service.processing !== undefined &&
+        (!validRestrictions(service.processing) ||
+          (service.category === "necessary" && Object.values(service.processing).some(Boolean))))
+    )
+      return false;
+    if (service.kind === "ga4" && ++ga4Count > 1) return false;
+    if (
+      service.kind === "ga4" &&
+      (service.category !== "analytics" ||
+        typeof service.measurement_id !== "string" ||
+        !/^G-[A-Z0-9]{1,32}$/.test(service.measurement_id))
+    )
+      return false;
+    if (
+      service.kind !== "ga4" &&
+      service.measurement_id !== undefined &&
+      service.measurement_id !== ""
+    )
+      return false;
+    const scopes = new Set<string>();
+    for (const entry of service.storage) {
+      if (
+        !object(entry) ||
+        !keys(entry, ["name", "type", "domain", "path"]) ||
+        !text(entry.name, 128) ||
+        typeof entry.type !== "string" ||
+        !["cookie", "localStorage"].includes(entry.type) ||
+        (entry.domain !== undefined &&
+          (typeof entry.domain !== "string" ||
+            bytes(entry.domain) > 253 ||
+            /[ /\\:@?#\r\n\t]/.test(entry.domain))) ||
+        (entry.path !== undefined &&
+          (typeof entry.path !== "string" ||
+            bytes(entry.path) > 512 ||
+            (entry.path !== "" &&
+              (!entry.path.startsWith("/") ||
+                control(entry.path, false, true) ||
+                entry.path.includes(";")))))
+      )
+        return false;
+      if (entry.type === "localStorage" && (entry.domain || entry.path)) return false;
+      if (
+        entry.type === "cookie" &&
+        (!/^[!#$%&'*+.^_`|~A-Za-z0-9-]+$/.test(entry.name) ||
+          (typeof entry.domain === "string" &&
+            entry.domain !== "" &&
+            (!/^\.?[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/.test(entry.domain) ||
+              entry.domain.includes(".."))) ||
+          (typeof entry.path === "string" &&
+            (control(entry.path, false, true) || entry.path.includes(";"))))
+      )
+        return false;
+      const scope = [entry.type, entry.name, entry.domain ?? "", entry.path ?? ""].join("\u0000");
+      if (scopes.has(scope)) return false;
+      scopes.add(scope);
+    }
+    ids.add(service.id);
+  }
+  return (
+    bytes(
+      JSON.stringify(value).replace(
+        /[<>&\u2028\u2029]/g,
+        (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
+      ),
+    ) <= 262144
+  );
+}
+export function validateConfig(value: unknown): value is PublicConfig {
+  return (
+    object(value) &&
+    keys(value, [
+      "enabled",
+      "policy",
+      "allowed_services",
+      "receipt_url",
+      "recheck_after_seconds",
+      "region",
+      "privacy_signals",
+    ]) &&
+    typeof value.enabled === "boolean" &&
+    validatePolicy(value.policy) &&
+    Array.isArray(value.allowed_services) &&
+    value.allowed_services.length <= 64 &&
+    new Set(value.allowed_services).size === value.allowed_services.length &&
+    value.allowed_services.every(
+      (id) =>
+        typeof id === "string" &&
+        (value.policy as Policy).services.some((service) => service.id === id),
+    ) &&
+    (value.receipt_url === undefined ||
+      (typeof value.receipt_url === "string" &&
+        value.receipt_url.startsWith("/") &&
+        safeURL(value.receipt_url, true))) &&
+    integer(value.recheck_after_seconds, 3600) &&
+    (value.region === undefined || validRegionSelection(value.region)) &&
+    (value.privacy_signals === undefined ||
+      (object(value.privacy_signals) &&
+        Object.keys(value.privacy_signals).length === 1 &&
+        typeof value.privacy_signals.gpc === "boolean"))
+  );
+}

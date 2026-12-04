@@ -1,0 +1,5 @@
+node_modules/
+web/packages/*/dist/
+coverage/
+*.tgz
+*.exe

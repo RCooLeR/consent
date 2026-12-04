@@ -1,0 +1,2059 @@
+[
+  {
+    "name": "complete",
+    "valid": true,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "duration defaults",
+    "valid": true,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty inventory",
+    "valid": true,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": []
+    }
+  },
+  {
+    "name": "small measurement ID",
+    "valid": true,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "version safe maximum",
+    "valid": true,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 9007199254740991,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "unknown top-level field",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "script": "alert(1)"
+    }
+  },
+  {
+    "name": "unknown nested field",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy",
+          "html": "unsafe"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid schema",
+    "valid": false,
+    "policy": {
+      "schema_version": 2,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid site",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "Example Site",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "zero expiry",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 0,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "null expiry",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": null,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "unsafe integer version",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 9007199254740992,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "duplicate service",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        },
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "unknown category",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "optional",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "GA4 wrong category",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "necessary",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "insecure destination",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "http://video.example",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "protocol-relative privacy",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "//evil.example"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "userinfo destination",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://user:pass@video.example",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty notice",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": " ",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid locale",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        },
+        "en_US": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "storage missing",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy"
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "cookie injection",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga; Domain=evil",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "cookie path injection",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/; Domain=evil"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "scoped localStorage",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "choice",
+              "type": "localStorage",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "duplicate storage",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            },
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "multiple-ga4",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        },
+        {
+          "id": "second-analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-SECOND",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "regional_complete",
+    "valid": true,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sale": false,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "applicable_profiles": [
+          "us-ca"
+        ],
+        "notices": {
+          "us-ca": {
+            "en": {
+              "title": "California choices",
+              "description": "Regional privacy information.",
+              "privacy_url": "/ca/privacy"
+            }
+          }
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": "/appeal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "regional_optional_empty_right",
+    "valid": true,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sale": false,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "applicable_profiles": [
+          "us-ca"
+        ],
+        "notices": {
+          "us-ca": {
+            "en": {
+              "title": "California choices",
+              "description": "Regional privacy information.",
+              "privacy_url": "/ca/privacy"
+            }
+          }
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": ""
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "regional_missing_applicability",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sale": false,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "notices": {
+          "us-ca": {
+            "en": {
+              "title": "California choices",
+              "description": "Regional privacy information.",
+              "privacy_url": "/ca/privacy"
+            }
+          }
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": "/appeal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "regional_unknown_profile",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sale": false,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "applicable_profiles": [
+          "unreviewed-custom-law"
+        ],
+        "notices": {
+          "us-ca": {
+            "en": {
+              "title": "California choices",
+              "description": "Regional privacy information.",
+              "privacy_url": "/ca/privacy"
+            }
+          }
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": "/appeal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "regional_empty_notice",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sale": false,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "applicable_profiles": [
+          "us-ca"
+        ],
+        "notices": {
+          "us-ca": {}
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": "/appeal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "processing_missing_boolean",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "applicable_profiles": [
+          "us-ca"
+        ],
+        "notices": {
+          "us-ca": {
+            "en": {
+              "title": "California choices",
+              "description": "Regional privacy information.",
+              "privacy_url": "/ca/privacy"
+            }
+          }
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": "/appeal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "processing_unknown_boolean",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sale": false,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false,
+            "unknown": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "marketing",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": []
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "applicable_profiles": [
+          "us-ca"
+        ],
+        "notices": {
+          "us-ca": {
+            "en": {
+              "title": "California choices",
+              "description": "Regional privacy information.",
+              "privacy_url": "/ca/privacy"
+            }
+          }
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": "/appeal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "necessary_restricted_processing",
+    "valid": false,
+    "policy": {
+      "schema_version": 1,
+      "site": "example",
+      "epoch": "install-1",
+      "version": 1,
+      "expires_after_days": 180,
+      "retention_days": 365,
+      "notices": {
+        "en": {
+          "title": "Your privacy",
+          "description": "Choose optional services.",
+          "privacy_url": "/privacy"
+        },
+        "uk": {
+          "title": "Ваша приватність",
+          "description": "Оберіть додаткові сервіси.",
+          "privacy_url": "/privacy"
+        }
+      },
+      "services": [
+        {
+          "id": "analytics",
+          "name": "Google Analytics",
+          "description": "Audience measurement.",
+          "provider": "Google",
+          "category": "analytics",
+          "kind": "ga4",
+          "measurement_id": "G-A1",
+          "policy_url": "https://policies.google.com/privacy",
+          "storage": [
+            {
+              "name": "_ga",
+              "type": "cookie",
+              "path": "/"
+            }
+          ],
+          "processing": {
+            "sale": false,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        },
+        {
+          "id": "video",
+          "name": "Video",
+          "description": "Load a video only after permission.",
+          "provider": "Example",
+          "category": "necessary",
+          "kind": "iframe",
+          "destination": "https://video.example/embed",
+          "policy_url": "/privacy",
+          "storage": [],
+          "processing": {
+            "sale": true,
+            "sharing": false,
+            "targeted_advertising": false,
+            "sensitive_data": false
+          }
+        }
+      ],
+      "regional": {
+        "rules_version": "2026-12-03",
+        "applicable_profiles": [
+          "us-ca"
+        ],
+        "notices": {
+          "us-ca": {
+            "en": {
+              "title": "California choices",
+              "description": "Regional privacy information.",
+              "privacy_url": "/ca/privacy"
+            }
+          }
+        },
+        "rights": {
+          "en": {
+            "request_url": "/rights",
+            "appeal_url": "/appeal"
+          }
+        }
+      }
+    }
+  }
+]

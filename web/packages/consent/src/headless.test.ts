@@ -1,0 +1,375 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createConsent } from "./headless.js";
+import type { Choices, ConsentController, PublicConfig, ReceiptRequest } from "./types.js";
+
+class MemoryStorage implements Storage {
+  data = new Map<string, string>();
+  get length() {
+    return this.data.size;
+  }
+  clear() {
+    this.data.clear();
+  }
+  getItem(key: string) {
+    return this.data.get(key) ?? null;
+  }
+  key(index: number) {
+    return [...this.data.keys()][index] ?? null;
+  }
+  removeItem(key: string) {
+    this.data.delete(key);
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value);
+  }
+}
+const all: Choices = { preferences: true, analytics: true, marketing: true };
+const none: Choices = { preferences: false, analytics: false, marketing: false };
+const config = (): PublicConfig => ({
+  enabled: true,
+  policy: {
+    schema_version: 1,
+    site: "example",
+    epoch: "install-1",
+    version: 1,
+    expires_after_days: 180,
+    retention_days: 365,
+    notices: {
+      en: { title: "Privacy", description: "Optional services.", privacy_url: "/privacy" },
+    },
+    services: [
+      {
+        id: "analytics",
+        name: "Analytics",
+        description: "Audience counts.",
+        provider: "Example",
+        category: "analytics",
+        kind: "custom",
+        policy_url: "/privacy",
+        storage: [],
+      },
+    ],
+  },
+  allowed_services: ["analytics"],
+  recheck_after_seconds: 10,
+});
+const json = (value: unknown) =>
+  new Response(JSON.stringify(value), { headers: { "Content-Type": "application/json" } });
+const controllers: ConsentController[] = [];
+function setup(extra: Partial<Parameters<typeof createConsent>[0]> = {}) {
+  const storage = new MemoryStorage();
+  const events = new EventTarget();
+  const controller = createConsent({
+    config: config(),
+    storage,
+    events,
+    origin: "https://example.test",
+    reload: vi.fn(),
+    ...extra,
+  });
+  controllers.push(controller);
+  return { controller, storage, events };
+}
+function receipt(request: ReceiptRequest) {
+  return json({
+    event_id: request.event_id,
+    receipt_id: "receipt-1",
+    received_at: new Date().toISOString(),
+    expires_at: new Date(Date.now() + 86400000).toISOString(),
+  });
+}
+afterEach(() => {
+  controllers.splice(0).forEach((controller) => controller.destroy());
+  vi.useRealTimers();
+});
+
+describe("consent state", () => {
+  it("uses the displayed notice locale when a regional locale falls back", async () => {
+    const initial = config();
+    initial.receipt_url = "/receipts";
+    initial.policy.notices.uk = {
+      title: "Приватність",
+      description: "Оберіть сервіси.",
+      privacy_url: "/privacy",
+    };
+    let submitted: ReceiptRequest | undefined;
+    const fetcher = vi.fn((_url: string | URL | Request, init?: RequestInit) => {
+      if (typeof init?.body !== "string") throw new Error("Expected JSON");
+      submitted = JSON.parse(init.body) as ReceiptRequest;
+      return Promise.resolve(receipt(submitted));
+    });
+    const { controller } = setup({ config: initial, locale: "uk-UA", fetcher });
+    expect(await controller.decide(all)).toBe(true);
+    expect(submitted?.locale).toBe("uk");
+  });
+  it("withholds restored grants from every adapter until initial first-party revalidation", async () => {
+    const storage = new MemoryStorage();
+    const seed = setup({ storage }).controller;
+    await seed.decide(all);
+    let release: ((response: Response) => void) | undefined;
+    const fetcher = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const { controller } = setup({ storage, configURL: "/config", fetcher });
+    const start = vi.fn();
+    controller.register("analytics", { activate: start });
+    expect(controller.isAllowed("analytics")).toBe(false);
+    expect(start).not.toHaveBeenCalled();
+    await Promise.resolve();
+    if (!release) throw new Error("Missing recheck");
+    release(json(config()));
+    await controller.recheck();
+    expect(start).toHaveBeenCalledOnce();
+  });
+  it("does not let an old asynchronous rejection stop a new activation", async () => {
+    const { controller } = setup();
+    let reject: ((reason: Error) => void) | undefined;
+    let currentSignal: AbortSignal | undefined;
+    let first = true;
+    controller.register("analytics", {
+      activate(context) {
+        if (first) {
+          first = false;
+          return new Promise<void>((_resolve, fail) => {
+            reject = fail;
+          });
+        }
+        currentSignal = context.signal;
+        return undefined;
+      },
+    });
+    await controller.decide(all);
+    await controller.decide(none);
+    await controller.decide(all);
+    if (!reject) throw new Error("Missing first activation");
+    reject(new Error("Old provider failed"));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(currentSignal?.aborted).toBe(false);
+    expect(controller.isAllowed("analytics")).toBe(true);
+    expect(controller.state.error).toBeNull();
+  });
+  it("cleans denied storage even for an unregistered, ineligible service", async () => {
+    const initial = config();
+    initial.allowed_services = [];
+    initial.policy.services[0]!.storage = [{ name: "provider-state", type: "localStorage" }];
+    const { controller, storage } = setup({ config: initial });
+    storage.setItem("provider-state", "previous visit");
+    await controller.decide(none);
+    expect(storage.getItem("provider-state")).toBeNull();
+  });
+  it("rejects malformed persisted receipt identifiers", async () => {
+    const storage = new MemoryStorage();
+    await setup({ storage }).controller.decide(all);
+    const raw = JSON.parse(storage.getItem("rcooler.consent.v1.example") ?? "null") as Record<
+      string,
+      unknown
+    >;
+    raw.receipt_id = { invalid: true };
+    storage.setItem("rcooler.consent.v1.example", JSON.stringify(raw));
+    const initial = config();
+    initial.receipt_url = "/receipts";
+    const { controller } = setup({ storage, config: initial });
+    expect(controller.state.decided).toBe(false);
+    expect(controller.isAllowed("analytics")).toBe(false);
+  });
+  it("migrates only a current same-service Kit refusal, never an acceptance or old epoch", () => {
+    for (const [allow, epoch, expected] of [
+      [false, "install-1", true],
+      [true, "install-1", false],
+      [false, "old-install", false],
+    ] as const) {
+      const storage = new MemoryStorage();
+      storage.setItem(
+        "rcooler.measurement-consent.v1.example",
+        JSON.stringify({ allow, epoch, id: "G-A1", policy: 4 }),
+      );
+      const initial = config();
+      const service = initial.policy.services[0]!;
+      service.kind = "ga4";
+      service.measurement_id = "G-A1";
+      const { controller } = setup({ storage, config: initial });
+      expect(controller.state.decided).toBe(expected);
+      expect(controller.state.choices).toEqual(none);
+      expect(controller.isAllowed("analytics")).toBe(false);
+    }
+  });
+  it("requires both category permission and host service eligibility", async () => {
+    const initial = config();
+    initial.allowed_services = [];
+    const { controller } = setup({ config: initial });
+    const start = vi.fn();
+    controller.register("analytics", { activate: start });
+    expect(controller.isAllowed("analytics")).toBe(false);
+    await controller.decide(all);
+    expect(start).not.toHaveBeenCalled();
+    expect(controller.isAllowed("unknown")).toBe(false);
+  });
+  it("starts once after an explicit grant and stops immediately on withdrawal", async () => {
+    const { controller } = setup();
+    const cleanup = vi.fn();
+    const start = vi.fn(() => cleanup);
+    controller.register("analytics", { activate: start });
+    expect(start).not.toHaveBeenCalled();
+    expect(await controller.decide(all)).toBe(true);
+    await Promise.resolve();
+    expect(start).toHaveBeenCalledOnce();
+    expect(controller.isAllowed("analytics")).toBe(true);
+    await controller.decide(none);
+    expect(controller.isAllowed("analytics")).toBe(false);
+    expect(cleanup).toHaveBeenCalledOnce();
+  });
+  it("waits for receipt acknowledgement and ignores a late grant response after rejection", async () => {
+    const initial = config();
+    initial.receipt_url = "/receipts";
+    let release: ((value: Response) => void) | undefined;
+    let submitted: ReceiptRequest | undefined;
+    const fetcher = vi.fn((_url: string | URL | Request, init?: RequestInit) => {
+      if (typeof init?.body !== "string") throw new Error("Expected a JSON request");
+      const request = JSON.parse(init.body) as ReceiptRequest;
+      if (!request.choices.analytics) return Promise.resolve(receipt(request));
+      submitted = request;
+      return new Promise<Response>((resolve) => {
+        release = resolve;
+      });
+    }) as typeof fetch;
+    const { controller } = setup({ config: initial, fetcher });
+    const start = vi.fn();
+    controller.register("analytics", { activate: start });
+    const grant = controller.decide(all);
+    expect(controller.state.pending).toBe(true);
+    expect(start).not.toHaveBeenCalled();
+    await controller.decide(none);
+    expect(controller.state.choices).toEqual(none);
+    if (!release || !submitted) throw new Error("Missing pending receipt");
+    release(receipt(submitted));
+    expect(await grant).toBe(false);
+    expect(start).not.toHaveBeenCalled();
+    expect(controller.state.choices).toEqual(none);
+  });
+  it("keeps optional services off when persistence fails", async () => {
+    const storage = new MemoryStorage();
+    storage.setItem = () => {
+      throw new Error("blocked");
+    };
+    const { controller } = setup({ storage });
+    expect(await controller.decide(all)).toBe(false);
+    expect(controller.state.error).toBe("storage_unavailable");
+    expect(controller.isAllowed("analytics")).toBe(false);
+    expect(await controller.decide(none)).toBe(true);
+  });
+  it("keeps optional services off when the required receipt fails", async () => {
+    const initial = config();
+    initial.receipt_url = "/receipts";
+    const { controller } = setup({
+      config: initial,
+      fetcher: vi.fn().mockRejectedValue(new Error("offline")),
+    });
+    expect(await controller.decide(all)).toBe(false);
+    expect(controller.state.error).toBe("save_failed");
+    expect(controller.isAllowed("analytics")).toBe(false);
+  });
+  it("cleans up an asynchronous adapter which resolves after a withdrawal", async () => {
+    const { controller } = setup();
+    let release: ((value: () => void) => void) | undefined;
+    controller.register("analytics", {
+      activate: () =>
+        new Promise<() => void>((resolve) => {
+          release = resolve;
+        }),
+    });
+    await controller.decide(all);
+    await controller.decide(none);
+    const cleanup = vi.fn();
+    if (!release) throw new Error("Missing activation");
+    release(cleanup);
+    await Promise.resolve();
+    expect(cleanup).toHaveBeenCalledOnce();
+    expect(controller.isAllowed("analytics")).toBe(false);
+  });
+  it("denies cross-tab removal immediately and aborts activation", async () => {
+    const { controller, storage, events } = setup();
+    let signal: AbortSignal | undefined;
+    controller.register("analytics", {
+      activate: (context) => {
+        signal = context.signal;
+      },
+    });
+    await controller.decide(all);
+    storage.clear();
+    const event = new Event("storage");
+    Object.defineProperty(event, "key", { value: null });
+    events.dispatchEvent(event);
+    expect(controller.state.choices).toEqual(none);
+    expect(signal?.aborted).toBe(true);
+  });
+  it("ignores a delayed cross-tab denial event which has been superseded by a local grant", async () => {
+    const initial = config();
+    initial.receipt_url = "/receipts";
+    let release: ((value: Response) => void) | undefined;
+    let request: ReceiptRequest | undefined;
+    const fetcher = vi.fn((_url: string | URL | Request, init?: RequestInit) => {
+      if (typeof init?.body !== "string") throw new Error("Expected JSON");
+      const value = JSON.parse(init.body) as ReceiptRequest;
+      if (!value.choices.analytics) return Promise.resolve(receipt(value));
+      request = value;
+      return new Promise<Response>((resolve) => {
+        release = resolve;
+      });
+    });
+    const { controller, storage, events } = setup({ config: initial, fetcher });
+    await controller.decide(none);
+    const stale = storage.getItem("rcooler.consent.v1.example");
+    const grant = controller.decide(all);
+    const event = new Event("storage");
+    Object.defineProperties(event, {
+      key: { value: "rcooler.consent.v1.example" },
+      newValue: { value: stale },
+    });
+    events.dispatchEvent(event);
+    expect(controller.state.pending).toBe(true);
+    if (!release || !request) throw new Error("Missing affirmative receipt");
+    release(receipt(request));
+    expect(await grant).toBe(true);
+    expect(controller.isAllowed("analytics")).toBe(true);
+  });
+  it("invalidates policy/epoch changes and failed revalidation", async () => {
+    let fresh = config();
+    const fetcher = vi.fn(() => Promise.resolve(json(fresh)));
+    const reload = vi.fn();
+    const { controller } = setup({ configURL: "/config", fetcher, reload });
+    controller.register("analytics", { activate: vi.fn(), reloadOnRevoke: true });
+    await controller.decide(all);
+    fresh = { ...fresh, policy: { ...fresh.policy, epoch: "restored" } };
+    await controller.recheck();
+    expect(controller.state.choices).toEqual(none);
+    expect(reload).toHaveBeenCalledOnce();
+    await controller.decide(all);
+    fetcher.mockRejectedValueOnce(new Error("offline"));
+    expect(await controller.recheck()).toBe(false);
+    expect(controller.isAllowed("analytics")).toBe(false);
+  });
+  it("expires a saved choice without waiting for another network request", async () => {
+    let clock = Date.now();
+    const { controller } = setup({ now: () => clock });
+    await controller.decide(all);
+    clock += 181 * 86400000;
+    expect(controller.isAllowed("analytics")).toBe(false);
+    await controller.recheck();
+    expect(controller.state.decided).toBe(false);
+  });
+  it("treats corrupt storage as no consent and never adopts an old installation", async () => {
+    const storage = new MemoryStorage();
+    storage.setItem("rcooler.consent.v1.example", "{bad json");
+    const { controller } = setup({ storage });
+    expect(controller.state.decided).toBe(false);
+    await controller.decide(all);
+    const changed = config();
+    changed.policy.epoch = "other-install";
+    const restored = setup({ storage, config: changed }).controller;
+    expect(restored.isAllowed("analytics")).toBe(false);
+  });
+});

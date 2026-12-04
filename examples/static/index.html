@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consent — static integration</title>
+    <link rel="stylesheet" href="../../browser/dist/consent.css" />
+  </head>
+  <body>
+    <main>
+      <h1>A static site with explicit consent</h1>
+      <p>
+        Public content remains available before a choice. The optional embed
+        loads only after marketing permission.
+      </p>
+      <div id="video"></div>
+      <noscript
+        >Optional content is disabled. This page does not load analytics without
+        JavaScript consent.</noscript
+      >
+    </main>
+    <script type="module">
+      import {
+        initializeConsent,
+        mountIframePlaceholder,
+      } from "../../web/packages/consent/dist/index.js";
+      const { controller, ui } = await initializeConsent({
+        config: {
+          enabled: true,
+          policy: {
+            schema_version: 1,
+            site: "static-example",
+            epoch: "installation-1",
+            version: 1,
+            expires_after_days: 180,
+            retention_days: 365,
+            notices: {
+              en: {
+                title: "Your privacy",
+                description:
+                  "Choose whether to allow the optional video provider.",
+                privacy_url: "/privacy",
+              },
+              uk: {
+                title: "Ваша приватність",
+                description:
+                  "Оберіть, чи дозволяти необов’язковий відеосервіс.",
+                privacy_url: "/privacy",
+              },
+            },
+            services: [
+              {
+                id: "video",
+                name: "Example video",
+                description: "Display an external video.",
+                provider: "Example",
+                category: "marketing",
+                kind: "iframe",
+                destination: "https://video.example/embed",
+                policy_url: "https://video.example/privacy",
+                storage: [],
+              },
+            ],
+          },
+          allowed_services: ["video"],
+          recheck_after_seconds: 10,
+        },
+      });
+      mountIframePlaceholder(
+        controller,
+        "video",
+        document.getElementById("video"),
+        {
+          source: "https://video.example/embed",
+          title: "Example video",
+          ui,
+        },
+      );
+    </script>
+  </body>
+</html>
