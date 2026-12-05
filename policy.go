@@ -7,11 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/netip"
 	"net/url"
 	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -29,6 +32,10 @@ var (
 	measurementPattern  = regexp.MustCompile(`^G-[A-Z0-9]{1,32}$`)
 	cookieNamePattern   = regexp.MustCompile("^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$")
 	cookieDomainPattern = regexp.MustCompile(`^\.?[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$`)
+	badEscapePattern    = regexp.MustCompile(`%(?:$|[^0-9A-Fa-f]|[0-9A-Fa-f](?:$|[^0-9A-Fa-f]))`)
+	authorityPattern    = regexp.MustCompile(`^(\[[0-9A-Fa-f:.]+\]|[^\[\]:]+)(?::([0-9]*))?$`)
+	hostPattern         = regexp.MustCompile(`^(?:[A-Za-z0-9._~!$&'()*+,;=-]|[^\x00-\x7F\p{Z}\p{C}])+$`)
+	numericLabelPattern = regexp.MustCompile(`^(?:[0-9]+|0[xX][0-9A-Fa-f]*)$`)
 )
 
 type Notice struct {
@@ -180,7 +187,7 @@ func (p Policy) Validate() error {
 }
 
 func textValid(s string, max int) bool {
-	if !utf8.ValidString(s) || strings.TrimSpace(s) == "" || utf8.RuneCountInString(s) > max {
+	if !utf8.ValidString(s) || strings.TrimFunc(s, blank) == "" || utf8.RuneCountInString(s) > max {
 		return false
 	}
 	for _, r := range s {
@@ -191,9 +198,15 @@ func textValid(s string, max int) bool {
 	return true
 }
 
-// ValidURL accepts HTTPS destinations and, when enabled, same-origin paths.
+// blank matches what either validator treats as whitespace, including the byte
+// order mark which only the browser's trim removes.
+func blank(r rune) bool { return unicode.IsSpace(r) || r == '\ufeff' }
+
+// ValidURL accepts HTTPS destinations and, when enabled, same-origin paths. It
+// must not accept what safeURL in the browser rejects: one such address makes the
+// browser refuse the whole configuration.
 func ValidURL(s string, allowPath bool) bool {
-	if len(s) < 1 || len(s) > 2048 || strings.ContainsAny(s, "\r\n\t\\") {
+	if len(s) < 1 || len(s) > 2048 || strings.ContainsAny(s, "\r\n\t\\") || badEscapePattern.MatchString(s) {
 		return false
 	}
 	u, err := url.Parse(s)
@@ -201,9 +214,43 @@ func ValidURL(s string, allowPath bool) bool {
 		return false
 	}
 	if allowPath && strings.HasPrefix(s, "/") && !strings.HasPrefix(s, "//") && u.Scheme == "" && u.Host == "" {
+		return !strings.Contains(s, "#")
+	}
+	rest, ok := strings.CutPrefix(s, "https://")
+	if !ok || u.Opaque != "" {
+		return false
+	}
+	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
+		rest = rest[:end]
+	}
+	return validAuthority(rest)
+}
+
+// validAuthority is the host grammar shared with the browser validator.
+func validAuthority(authority string) bool {
+	match := authorityPattern.FindStringSubmatch(authority)
+	if match == nil {
+		return false
+	}
+	host, port := match[1], match[2]
+	if port != "" {
+		if _, err := strconv.ParseUint(port, 10, 16); err != nil {
+			return false
+		}
+	}
+	if literal, ok := strings.CutPrefix(host, "["); ok {
+		address, err := netip.ParseAddr(strings.TrimSuffix(literal, "]"))
+		return err == nil && address.Is6()
+	}
+	if !hostPattern.MatchString(host) {
+		return false
+	}
+	labels := strings.Split(strings.TrimSuffix(host, "."), ".")
+	if !numericLabelPattern.MatchString(labels[len(labels)-1]) {
 		return true
 	}
-	return u.Scheme == "https" && u.Hostname() != "" && u.Opaque == ""
+	address, err := netip.ParseAddr(host)
+	return err == nil && address.Is4()
 }
 
 func decodeStrict(r io.Reader, max int, v any) error {

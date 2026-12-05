@@ -127,7 +127,11 @@ export function mountIframePlaceholder(
     if (group.context && !group.context.signal.aborted) mount.activate(group.context);
   }
   const current = group;
+  let disposed = false;
   return () => {
+    // A repeated disposer must not forget a group which a later mount has created.
+    if (disposed) return;
+    disposed = true;
     mount.cleanup();
     current.mounts.delete(mount);
     if (current.mounts.size === 0) {
@@ -163,6 +167,9 @@ export function registerGA4(controller: ConsentController, serviceID: string): (
     !location.hash;
   const invalidate = () => {
     if (eligible()) return;
+    // With nothing loaded and an address which cannot be measured, such as after an in-page
+    // anchor, a reload would achieve nothing.
+    if (!loaded && (location.search || location.hash)) return;
     invalidated = true;
     queue?.("consent", "update", denied);
     // Keep the original document URL contract even if a router changes location before opt-in.
@@ -193,8 +200,10 @@ export function registerGA4(controller: ConsentController, serviceID: string): (
       const target = window as AnalyticsWindow;
       if (Object.prototype.hasOwnProperty.call(target, "rcoolerConsentLayer")) return;
       target.rcoolerConsentLayer = [];
-      queue = function (...args: unknown[]) {
-        target.rcoolerConsentLayer?.push(args);
+      queue = function () {
+        // gtag.js runs commands pushed as Arguments objects only; it ignores plain arrays.
+        // eslint-disable-next-line prefer-rest-params
+        target.rcoolerConsentLayer?.push(arguments);
       };
       loaded = true;
       queue("consent", "default", denied);

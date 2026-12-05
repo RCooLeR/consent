@@ -1,6 +1,6 @@
 {
   "name": "@rcooler/consent-react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Consent administration controls for React hosts.",
   "license": "MIT",
   "type": "module",
@@ -26,7 +26,7 @@
     "registry": "https://registry.npmjs.org"
   },
   "dependencies": {
-    "@rcooler/consent": "0.1.0"
+    "@rcooler/consent": "0.1.1"
   },
   "peerDependencies": {
     "react": "^19.3.1",

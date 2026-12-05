@@ -31,9 +31,13 @@ choice. When `receipt_url` is configured, affirmative choices require a receipt
 acknowledgement before optional services activate. Static inline configurations
 may omit that endpoint and retain choices locally without a central receipt history.
 Denial and withdrawal take effect locally even if recording
-fails. A service that has already executed may leave state behind after its
-element is removed; an adapter can request a reload on withdrawal. The host
-must account for third-party data and scripts outside this library.
+fails. When revalidation of a `configURL` fails, optional services stop; a
+recorded refusal is kept, while a grant has to be given again. Declared storage
+of denied services is cleared; the `storage` and `cookies` options of
+`createConsent` replace the browser's own. A service that has already executed
+may leave state behind after its element is removed; an adapter can request a
+reload on withdrawal. The host must account for third-party data and scripts
+outside this library.
 
 Regional HTTP configurations bind choices to the current country/state selection,
 policy and resolver version. The controller records browser GPC, combines it with

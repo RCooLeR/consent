@@ -94,6 +94,10 @@
 .consent-signal {
   font-weight: 600;
 }
+/* The alert stays rendered while empty so that assistive technology announces new text. */
+.consent-root .consent-failure:empty {
+  margin: 0;
+}
 .consent-status:empty {
   display: none;
 }

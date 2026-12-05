@@ -29,10 +29,13 @@ function temporaryStorage(): Storage {
   };
 }
 
+// A default array literal would rebuild the preview, and lose its choices, on every render.
+const noServices: readonly Service[] = [];
+
 export function ConsentPreview({
   value,
   locale = "en",
-  managedServices = [],
+  managedServices = noServices,
 }: {
   value: ConsentSettingsValue;
   locale?: string;
@@ -73,6 +76,8 @@ export function ConsentPreview({
         privacy_signals: { gpc },
       },
       storage: temporaryStorage(),
+      // Cleanup of denied services must not expire the administrator's own cookies.
+      cookies: { cookie: "" },
       privacySignal: () => gpc,
       locale,
     });

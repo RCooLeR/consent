@@ -1,3 +1,6 @@
+/** A configuration wraps a policy of up to 256 KiB in a small envelope. */
+const maxResponseBytes = (256 + 16) * 1024;
+
 /** Public consent endpoints never send ambient cookies or follow redirects. */
 export function sameOriginURL(source: string, origin = location.origin): URL {
   const url = new URL(source, origin);
@@ -43,7 +46,7 @@ export async function fetchJSON(
       const chunk = await reader.read();
       if (chunk.done) break;
       length += chunk.value.length;
-      if (length > 262144) {
+      if (length > maxResponseBytes) {
         await reader.cancel();
         throw new Error("Consent response too large");
       }

@@ -361,6 +361,115 @@ describe("consent state", () => {
     await controller.recheck();
     expect(controller.state.decided).toBe(false);
   });
+  it("never restores a grant after a refusal which storage could not accept", async () => {
+    const storage = new MemoryStorage();
+    const { controller } = setup({ storage });
+    await controller.decide(all);
+    storage.setItem = () => {
+      throw new Error("quota exceeded");
+    };
+    expect(await controller.decide(none)).toBe(true);
+    const reloaded = setup({ storage }).controller;
+    expect(reloaded.isAllowed("analytics")).toBe(false);
+    expect(reloaded.state.choices).toEqual(none);
+  });
+  it("keeps a refusal which storage cannot hold across a revalidation", async () => {
+    const storage = new MemoryStorage();
+    storage.setItem = () => {
+      throw new Error("blocked");
+    };
+    const fetcher = vi.fn(() => Promise.resolve(json(config())));
+    const { controller } = setup({ storage, configURL: "/config", fetcher });
+    await controller.recheck();
+    await controller.decide(none);
+    await controller.recheck();
+    expect(controller.state.decided).toBe(true);
+    fetcher.mockRejectedValueOnce(new Error("offline"));
+    await controller.recheck();
+    await controller.recheck();
+    expect(controller.state.decided).toBe(true);
+  });
+  it("keeps a refusal but not a grant through a failed revalidation, then recovers", async () => {
+    for (const [requested, kept] of [
+      [none, true],
+      [all, false],
+    ] as const) {
+      const fetcher = vi.fn(() => Promise.resolve(json(config())));
+      const { controller } = setup({ configURL: "/config", fetcher });
+      await controller.recheck();
+      await controller.decide(requested);
+      fetcher.mockRejectedValueOnce(new Error("rate limited"));
+      expect(await controller.recheck()).toBe(false);
+      expect(controller.state.error).toBe("config_unavailable");
+      expect(controller.isAllowed("analytics")).toBe(false);
+      expect(await controller.recheck()).toBe(true);
+      expect(controller.state.error).toBeNull();
+      expect(controller.state.decided).toBe(kept);
+      expect(controller.isAllowed("analytics")).toBe(false);
+    }
+  });
+  it("restores a choice saved while the clock was advancing", async () => {
+    const storage = new MemoryStorage();
+    let clock = Date.now();
+    await setup({ storage, now: () => ++clock }).controller.decide(all);
+    expect(setup({ storage, now: () => clock }).controller.isAllowed("analytics")).toBe(true);
+  });
+  it("reapplies stored choices to a static page restored from the page cache", async () => {
+    const { controller, storage, events } = setup();
+    const start = vi.fn();
+    controller.register("analytics", { activate: start });
+    await controller.decide(all);
+    const restored = () => {
+      const event = new Event("pageshow");
+      Object.defineProperty(event, "persisted", { value: true });
+      events.dispatchEvent(event);
+    };
+    restored();
+    expect(controller.isAllowed("analytics")).toBe(true);
+    expect(start).toHaveBeenCalledOnce();
+    storage.clear();
+    restored();
+    expect(controller.isAllowed("analytics")).toBe(false);
+  });
+  it("keeps withdrawal attached after an earlier disposer runs twice", async () => {
+    const { controller } = setup();
+    const first = controller.register("analytics", { activate: vi.fn() });
+    first();
+    let signal: AbortSignal | undefined;
+    controller.register("analytics", {
+      activate: (context) => {
+        signal = context.signal;
+      },
+    });
+    first();
+    await controller.decide(all);
+    expect(signal?.aborted).toBe(false);
+    await controller.decide(none);
+    expect(signal?.aborted).toBe(true);
+  });
+  it("expires prefixed cookies with Secure and defaults an empty path", () => {
+    const written: string[] = [];
+    const initial = config();
+    initial.policy.services[0]!.storage = [
+      { name: "__Host-visitor", type: "cookie", path: "/" },
+      { name: "plain", type: "cookie", path: "" },
+    ];
+    setup({
+      config: initial,
+      cookies: {
+        get cookie() {
+          return "";
+        },
+        set cookie(value: string) {
+          written.push(value);
+        },
+      },
+    });
+    expect(written).toEqual([
+      "__Host-visitor=; Max-Age=0; Path=/; SameSite=Lax; Secure",
+      "plain=; Max-Age=0; Path=/; SameSite=Lax",
+    ]);
+  });
   it("treats corrupt storage as no consent and never adopts an old installation", async () => {
     const storage = new MemoryStorage();
     storage.setItem("rcooler.consent.v1.example", "{bad json");

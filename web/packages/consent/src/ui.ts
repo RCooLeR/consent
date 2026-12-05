@@ -268,6 +268,10 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
   const dialogActions = element("div");
   dialogActions.className = "consent-actions";
   dialogActions.append(save, dialogReject, close);
+  // The page status sits behind a modal dialog and is inert there.
+  const failure = element("p");
+  failure.className = "consent-signal consent-failure";
+  failure.setAttribute("role", "alert");
   dialog.append(
     dialogTitle,
     dialogDescription,
@@ -279,6 +283,7 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     fields,
     element("h3", labels.inventory),
     inventory,
+    failure,
     dialogActions,
   );
   host.append(banner, shortcuts, status, dialog);
@@ -289,7 +294,8 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     if (dialog.open) dialog.close();
   }
   function openDialog(source?: HTMLElement): void {
-    if (dialog.open) return;
+    // A modal inside the hidden root would leave the whole page inert and invisible.
+    if (dialog.open || host.hidden) return;
     opener =
       source ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     const state = controller.state;
@@ -306,7 +312,9 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     inputs.get("preferences")?.focus();
   }
   dialog.addEventListener("close", () => {
-    if (opener?.isConnected) opener.focus();
+    if (!opener?.isConnected) return;
+    // The choice may just have hidden the banner or placeholder which holds the opener.
+    (opener.closest("[hidden]") ? settings : opener).focus();
   });
   function render(state: ConsentState): void {
     const policy = state.config.policy;
@@ -322,10 +330,14 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
       dialogDescription.textContent = notice.description;
       host.lang = notices[0]?.locale ?? locale;
     }
+    const bannerFocused = banner.contains(document.activeElement);
     banner.hidden = state.decided && !state.error;
+    // Hiding the focused control would drop keyboard users back to the start of the page.
+    if (bannerFocused && banner.hidden) settings.focus();
     accept.disabled = state.pending;
     save.disabled = state.pending;
     status.textContent = state.pending ? labels.pending : state.error ? labels.failed : "";
+    failure.textContent = state.error ? labels.failed : "";
     signal.textContent = bannerSignal.textContent = state.privacy_signals.gpc ? labels.gpc : "";
     signal.hidden = bannerSignal.hidden = !state.privacy_signals.gpc;
     for (const name of restrictionNames) {

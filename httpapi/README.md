@@ -108,12 +108,14 @@ choices and do not authorize other APIs or establish visitor identity.
 The default limiter is a single token bucket per handler: 20 requests per second,
 burst 100, shared by configuration reads and receipt writes. It stores no IP
 addresses. Configure `NewLimiter` or supply `RateLimiter` to match host traffic and
-abuse controls. The host also owns transport security, timeouts, administration
-authorization and database lifecycle.
+abuse controls: every open page rechecks its configuration each
+`recheck_after_seconds`, and a rejected recheck stops optional services and asks
+visitors who had allowed them to choose again. The host also owns transport
+security, timeouts, administration authorization and database lifecycle.
 
 `browser.Assets()` serves the generated script and stylesheet without a Node
-runtime. The stable filenames use revalidation caching. Hosts can fingerprint
-those assets and apply immutable caching. Run the complete local example with
+runtime. The stable filenames revalidate against content tags. Hosts can
+fingerprint those assets and apply immutable caching. Run the complete local example with
 `go run ./examples/go`, then open `http://localhost:8080`.
 
 ## Regional selection and privacy signals

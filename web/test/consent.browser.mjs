@@ -290,6 +290,15 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
           try {
             await page.getByRole("button", { name: "Accept all", exact: true }).click();
             await page.waitForFunction(() => window.rcoolerConsentLayer?.length >= 5);
+            // The real gtag.js ignores commands which are not Arguments objects.
+            assert.equal(
+              await page.evaluate(() =>
+                window.rcoolerConsentLayer.every(
+                  (item) => Object.prototype.toString.call(item) === "[object Arguments]",
+                ),
+              ),
+              true,
+            );
             const layer = await page.evaluate(() => window.rcoolerConsentLayer);
             assert.equal(
               layer.filter((item) => item[0] === "event" && item[1] === "page_view").length,
@@ -314,6 +323,39 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
           }
         },
       );
+      await run("keeps in-page anchors and keyboard focus in place", async () => {
+        const { context, page, requests } = await pageAt();
+        try {
+          await page.evaluate(() => (window.sameDocument = true));
+          await page.locator("#content").click();
+          await page.waitForTimeout(300);
+          assert.equal(await page.evaluate(() => window.sameDocument), true);
+          assert.deepEqual(requests, []);
+          await page.getByRole("button", { name: "Reject optional", exact: true }).focus();
+          await page.keyboard.press("Enter");
+          const preferences = page.getByRole("button", {
+            name: "Privacy preferences",
+            exact: true,
+          });
+          assert.equal(await preferences.evaluate((node) => node === document.activeElement), true);
+        } finally {
+          await context.close();
+        }
+      });
+      await run("reports a failed save inside the open dialog", async () => {
+        const { context, page } = await pageAt();
+        await page.route("**/receipts", (route) => route.fulfill({ status: 503 }));
+        try {
+          await page.getByRole("button", { name: "Customize", exact: true }).click();
+          const dialog = page.getByRole("dialog");
+          await dialog.getByRole("checkbox", { name: "Analytics", exact: true }).check();
+          await dialog.getByRole("button", { name: "Save preferences", exact: true }).click();
+          await dialog.getByRole("alert").filter({ hasText: "could not be saved" }).waitFor();
+          assert.equal(await dialog.isVisible(), true);
+        } finally {
+          await context.close();
+        }
+      });
       await run("keeps a late affirmative receipt from outrunning rejection", async () => {
         const { context, page, requests } = await pageAt();
         let release;

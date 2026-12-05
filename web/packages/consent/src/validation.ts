@@ -21,11 +21,29 @@ const control = (value: string, allowWhitespace = false, rejectDEL = false) =>
   });
 const text = (value: unknown, max: number): value is string =>
   typeof value === "string" &&
-  value.trim().length > 0 &&
+  // NEL is whitespace to Go but not to \s; both validators treat it as blank.
+  /[^\s\u0085]/.test(value) &&
   [...value].length <= max &&
   !control(value, true);
 const integer = (value: unknown, max: number) =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= max;
+// The same host grammar as ValidURL in policy.go, so that both sides accept the same addresses.
+const authorityPattern = /^(\[[0-9A-Fa-f:.]+\]|[^[\]:]+)(?::([0-9]*))?$/;
+const hostPattern = /^(?:[A-Za-z0-9._~!$&'()*+,;=-]|(?!\p{ASCII})[^\p{Z}\p{C}])+$/u;
+const numericLabelPattern = /^(?:[0-9]+|0[xX][0-9A-Fa-f]*)$/;
+const octet = "(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])";
+const ipv4Pattern = new RegExp(`^(?:${octet}\\.){3}${octet}$`);
+function validAuthority(authority: string): boolean {
+  const match = authorityPattern.exec(authority);
+  if (!match) return false;
+  const [, host = "", port = ""] = match;
+  if (Number(port) > 65535) return false;
+  // The URL parser checks the address inside brackets.
+  if (host.startsWith("[")) return true;
+  if (!hostPattern.test(host)) return false;
+  const last = host.replace(/\.$/, "").split(".").pop() ?? "";
+  return !numericLabelPattern.test(last) || ipv4Pattern.test(host);
+}
 export function safeURL(value: unknown, allowPath = false): value is string {
   if (
     typeof value !== "string" ||
@@ -39,7 +57,8 @@ export function safeURL(value: unknown, allowPath = false): value is string {
   if (allowPath && value.startsWith("/") && !value.startsWith("//") && !value.includes("#"))
     return true;
   try {
-    if (!/^https:\/\//.test(value) || value.slice(8).split(/[/?#]/)[0]?.includes("@")) return false;
+    if (!value.startsWith("https://") || !validAuthority(value.slice(8).split(/[/?#]/)[0] ?? ""))
+      return false;
     const url = new URL(value);
     return (
       url.protocol === "https:" && !!url.hostname && !url.username && !url.password && !url.hash

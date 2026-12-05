@@ -36,6 +36,34 @@ func TestSharedPolicyFixtures(t *testing.T) {
 	}
 }
 
+func TestSharedURLFixtures(t *testing.T) {
+	b, err := os.ReadFile("testdata/urls.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixtures []struct {
+		URL      string `json:"url"`
+		Path     bool   `json:"path"`
+		Absolute bool   `json:"absolute"`
+	}
+	if err := json.Unmarshal(b, &fixtures); err != nil {
+		t.Fatal(err)
+	}
+	for _, fixture := range fixtures {
+		if path, absolute := ValidURL(fixture.URL, true), ValidURL(fixture.URL, false); path != fixture.Path || absolute != fixture.Absolute {
+			t.Errorf("%q: path=%v absolute=%v", fixture.URL, path, absolute)
+		}
+	}
+}
+
+func TestBlankTextMatchesBrowser(t *testing.T) {
+	for _, value := range []string{"", " \n\t", "\ufeff", "\u0085", "\u00a0\u2003"} {
+		if textValid(value, 10) {
+			t.Errorf("accepted blank text %q", value)
+		}
+	}
+}
+
 func TestStrictJSON(t *testing.T) {
 	for _, input := range []string{
 		`{"schema_version":1,"schema_version":1}`,

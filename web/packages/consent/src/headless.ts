@@ -24,6 +24,8 @@ export interface ConsentOptions {
   configURL?: string;
   locale?: string;
   storage?: Storage;
+  /** Cookie jar used to expire declared cookies of denied services; defaults to the document. */
+  cookies?: Pick<Document, "cookie">;
   fetcher?: typeof fetch;
   now?: () => number;
   reload?: () => void;
@@ -61,6 +63,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
   } catch {
     /* Storage denial is handled by save/read. */
   }
+  const cookies = options.cookies ?? (typeof document !== "undefined" ? document : undefined);
   const key = `rcooler.consent.v1.${config.policy.site}`;
   const privacyKey = `rcooler.consent.privacy.v1.${config.policy.site}`;
   const listeners = new Set<(state: ConsentState) => void>();
@@ -73,6 +76,8 @@ export function createConsent(options: ConsentOptions): ConsentController {
   let pending = false;
   let error: string | null = null;
   let decision: Decision | null = null;
+  /** A refusal which storage would not accept; it still stands for this page. */
+  let unsaved: Decision | null = null;
   let choices = deniedChoices();
   let lastCheck = now();
   let reloadRequested = false;
@@ -184,6 +189,9 @@ export function createConsent(options: ConsentOptions): ConsentController {
       /* Denial remains in memory. */
     }
   }
+  function standing(): Decision | null {
+    return read() ?? (unsaved && unsaved.expires_at > now() ? unsaved : null);
+  }
   function state(): ConsentState {
     return {
       config: clone(config),
@@ -215,11 +223,13 @@ export function createConsent(options: ConsentOptions): ConsentController {
       try {
         if (entry.type === "localStorage") {
           if (entry.name !== key && entry.name !== privacyKey) storage?.removeItem(entry.name);
-        } else if (typeof document !== "undefined") {
+        } else if (cookies) {
           // Only exact, declared cookie names are removed. HttpOnly and third-party storage require host cleanup.
           if (!/^[!#$%&'*+.^_`|~A-Za-z0-9-]+$/.test(entry.name)) continue;
           const domain = entry.domain ? `; Domain=${entry.domain}` : "";
-          document.cookie = `${entry.name}=; Max-Age=0; Path=${entry.path ?? "/"}${domain}; SameSite=Lax`;
+          // Browsers ignore any write to a prefixed cookie, expiry included, without Secure.
+          const secure = /^__(?:Secure|Host)-/i.test(entry.name) ? "; Secure" : "";
+          cookies.cookie = `${entry.name}=; Max-Age=0; Path=${entry.path || "/"}${domain}; SameSite=Lax${secure}`;
         }
       } catch {
         /* Cleanup must never prevent denial. */
@@ -299,7 +309,18 @@ export function createConsent(options: ConsentOptions): ConsentController {
     pending = false;
     error = reason;
     decision = null;
-    if (clear) clearStored();
+    if (clear) {
+      unsaved = null;
+      clearStored();
+    }
+    cleanDenied(choices);
+    reconcile();
+    emit();
+  }
+  /** Applies a re-read choice without restarting services which it still permits. */
+  function restore(value: Decision | null): void {
+    decision = value;
+    choices = value ? { ...value.choices } : deniedChoices();
     cleanDenied(choices);
     reconcile();
     emit();
@@ -412,7 +433,9 @@ export function createConsent(options: ConsentOptions): ConsentController {
       }
       const previous = decision;
       const token = ++generation;
-      const sequence = Math.max(previous?.sequence ?? 0, now()) + 1;
+      // One instant: a later expiry base would exceed the lifetime which restoring a choice checks.
+      const decidedAt = now();
+      const sequence = Math.max(previous?.sequence ?? 0, decidedAt) + 1;
       const value: Decision = {
         event_id: crypto.randomUUID(),
         site: config.policy.site,
@@ -422,9 +445,9 @@ export function createConsent(options: ConsentOptions): ConsentController {
           regionalNotices(config, requestedLocale ?? locale)[0]?.locale ??
           resolveNoticeLocale(config.policy, requestedLocale ?? locale),
         choices: { ...requested },
-        decided_at: new Date(now()).toISOString(),
+        decided_at: new Date(decidedAt).toISOString(),
         sequence,
-        expires_at: now() + config.policy.expires_after_days * 86400000,
+        expires_at: decidedAt + config.policy.expires_after_days * 86400000,
         acknowledged: !config.receipt_url,
         ...(config.region ? { region: clone(config.region) } : {}),
         privacy_signals: { gpc: gpc() },
@@ -442,6 +465,9 @@ export function createConsent(options: ConsentOptions): ConsentController {
       cleanDenied(requested);
       reconcile();
       const saved = save(value);
+      unsaved = !saved && !hasGrant(requested) ? value : null;
+      // A refusal which cannot be written must not leave an earlier grant to be restored.
+      if (unsaved) clearStored();
       decision = value;
       emit();
       if (!hasGrant(requested)) {
@@ -461,7 +487,11 @@ export function createConsent(options: ConsentOptions): ConsentController {
         const ack = await post(value);
         // Storage must still contain this exact pending choice; another tab may already have denied it.
         const stored = JSON.parse(storage?.getItem(key) ?? "null") as Decision | null;
-        if (destroyed || token !== generation || stored?.event_id !== value.event_id) return false;
+        if (destroyed || token !== generation) return false;
+        if (stored?.event_id !== value.event_id) {
+          deny("save_failed", false);
+          return false;
+        }
         if (gpc() && !value.privacy_signals?.gpc) {
           synchronizePrivacy();
           return false;
@@ -502,6 +532,8 @@ export function createConsent(options: ConsentOptions): ConsentController {
       registrations.set(serviceID, registration);
       reconcile();
       return () => {
+        // A repeated disposer must not detach a later registration from withdrawal.
+        if (registrations.get(serviceID) !== registration) return;
         stop(serviceID, registration);
         registrations.delete(serviceID);
       };
@@ -527,9 +559,10 @@ export function createConsent(options: ConsentOptions): ConsentController {
           config = clone(fresh);
           synchronizePrivacy();
           healthy = fresh.enabled;
+          if (error === "config_unavailable") error = null;
           // Rechecks never replace an in-flight local decision with a stale storage snapshot.
           if (!changed && token === generation && !pending) {
-            decision = read();
+            decision = standing();
             choices = decision ? { ...decision.choices } : deniedChoices();
           }
           lastCheck = now();
@@ -537,8 +570,11 @@ export function createConsent(options: ConsentOptions): ConsentController {
           emit();
           return healthy;
         } catch {
+          if (destroyed) return false;
           healthy = false;
-          deny("config_unavailable");
+          // An outage must not forget a refusal and ask again; a grant needs a fresh choice.
+          const current = standing();
+          deny("config_unavailable", !current || hasGrant(current.choices));
           return false;
         }
       })();
@@ -584,6 +620,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
     }
     generation++;
     pending = false;
+    unsaved = null;
     decision = read();
     cleanDenied(decision?.choices ?? deniedChoices());
     // A cross-tab grant requires fresh eligibility before any activation.
@@ -600,8 +637,17 @@ export function createConsent(options: ConsentOptions): ConsentController {
   const onPageShow = (event: Event) => {
     synchronizePrivacy();
     if (!(event as PageTransitionEvent).persisted) return;
-    deny(null, false);
-    if (configURL) void controller.recheck();
+    if (configURL) {
+      deny(null, false);
+      void controller.recheck();
+      return;
+    }
+    // A static page has nothing to revalidate; only storage may have changed while it was cached.
+    generation++;
+    pending = false;
+    const remote = readRestrictions();
+    for (const name of restrictionNames) restrictions[name] ||= remote[name];
+    restore(standing());
   };
   function synchronizePrivacy(): void {
     const signal = gpc();

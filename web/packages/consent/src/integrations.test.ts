@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createConsent } from "./headless.js";
-import { deferredScript, mountIframePlaceholder } from "./integrations.js";
+import { deferredScript, mountIframePlaceholder, registerGA4 } from "./integrations.js";
 import type { ConsentController, PublicConfig } from "./types.js";
 import type { ConsentUI } from "./ui.js";
 
@@ -64,6 +64,8 @@ function setup(initial: PublicConfig) {
 }
 afterEach(() => {
   controllers.splice(0).forEach((controller) => controller.destroy());
+  vi.unstubAllGlobals();
+  delete (window as { rcoolerConsentLayer?: unknown }).rcoolerConsentLayer;
   localStorage.clear();
   document.body.replaceChildren();
   document.head.querySelectorAll("script").forEach((script) => script.remove());
@@ -117,6 +119,58 @@ describe("declared resource adapters", () => {
       ui,
     });
     expect(container.querySelector("iframe")?.src).toBe("https://new.example/resource");
+  });
+  it("keeps a newer placeholder registered after an earlier disposer runs twice", async () => {
+    const { controller } = setup(config());
+    const container = document.createElement("div");
+    document.body.append(container);
+    const mount = (title: string) =>
+      mountIframePlaceholder(controller, "provider", container, {
+        source: "https://provider.example/resource",
+        title,
+        ui,
+      });
+    const first = mount("First");
+    first();
+    mount("Second");
+    first();
+    mount("Third");
+    await controller.decide(grant);
+    expect(container.querySelectorAll("iframe")).toHaveLength(2);
+  });
+  it("queues GA4 commands as gtag.js reads them and reloads for anchors only once loaded", async () => {
+    const page = {
+      origin: location.origin,
+      pathname: "/article",
+      search: "",
+      hash: "",
+      reload: vi.fn(),
+    };
+    vi.stubGlobal("location", page);
+    const initial = config("script");
+    const service = initial.policy.services[0]!;
+    service.kind = "ga4";
+    service.category = "analytics";
+    service.measurement_id = "G-A1";
+    const { controller } = setup(initial);
+    await controller.recheck();
+    const dispose = registerGA4(controller, "provider");
+    const anchor = (hash: string) => {
+      page.hash = hash;
+      window.dispatchEvent(new Event("hashchange"));
+    };
+    anchor("#section");
+    anchor("");
+    expect(page.reload).not.toHaveBeenCalled();
+    await controller.decide({ preferences: false, analytics: true, marketing: false });
+    const layer = () => (window as { rcoolerConsentLayer?: unknown[] }).rcoolerConsentLayer ?? [];
+    await vi.waitFor(() => expect(layer()).toHaveLength(5));
+    expect(layer().map((entry) => Object.prototype.toString.call(entry))).toEqual(
+      Array(5).fill("[object Arguments]"),
+    );
+    anchor("#section");
+    expect(page.reload).toHaveBeenCalledOnce();
+    dispose();
   });
   it("refuses obsolete deferred scripts after a policy destination change", async () => {
     const initial = config("script");

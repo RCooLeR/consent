@@ -25,5 +25,6 @@ Connect the save action to your own authenticated administration endpoint. The
 host owns validation, persistence, conflict handling, and policy version changes.
 `managedServices` allows host-owned declarations to be included in validation
 and preview; provide the same list to the editor, preview, and `validSettings`.
-The preview uses temporary choices and does not activate services. Declaring or
-deleting a service does not install or remove its integration on the site.
+The preview uses temporary choices, does not activate services and leaves the
+browser's storage and cookies alone. Declaring or deleting a service does not
+install or remove its integration on the site.

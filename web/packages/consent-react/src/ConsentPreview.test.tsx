@@ -51,6 +51,37 @@ it("previews a regional notice without network or provider activation", async ()
   expect(document.querySelectorAll("script[src],iframe[src],link[rel=preconnect]")).toHaveLength(0);
 });
 
+it("keeps the administrator's cookies, and its own choice across an unrelated rerender", async () => {
+  document.cookie = "admin_session=kept; Path=/";
+  const value: ConsentSettingsValue = {
+    enabled: true,
+    choice_ttl_days: 180,
+    receipt_retention_days: 365,
+    notices: {
+      en: { title: "Preview privacy", description: "Preview choices", privacy_url: "/privacy" },
+    },
+    services: [
+      {
+        id: "saved-view",
+        name: "Saved view",
+        description: "Remembers a view",
+        provider: "Example",
+        category: "preferences",
+        kind: "custom",
+        policy_url: "/privacy",
+        storage: [{ name: "admin_session", type: "cookie", path: "/" }],
+      },
+    ],
+  };
+  const { rerender } = render(<ConsentPreview value={value} />);
+  fireEvent.click(screen.getByRole("button", { name: "Reject optional" }));
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Accept all" })).toBeNull());
+  rerender(<ConsentPreview value={value} />);
+  expect(screen.queryByRole("button", { name: "Accept all" })).toBeNull();
+  expect(document.cookie).toContain("admin_session=kept");
+  document.cookie = "admin_session=; Max-Age=0; Path=/";
+});
+
 it("previews actual controls without persistence or provider activation", async () => {
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
