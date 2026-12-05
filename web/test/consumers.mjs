@@ -14,6 +14,8 @@ for (const name of [
   "deferredScript",
   "mountIframePlaceholder",
   "registerGA4",
+  "registerVendors",
+  "mountDeclaredResources",
   "validateConfig",
 ]) {
   assert.equal(typeof consent[name], "function", `missing browser export ${name}`);

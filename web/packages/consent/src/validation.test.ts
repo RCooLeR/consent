@@ -23,6 +23,35 @@ describe("shared Go/browser URL fixtures", () => {
     }
   });
 });
+describe("shared Go/browser vendor fixtures", () => {
+  const vendorFixtures = read("vendors.json") as {
+    name: string;
+    valid: boolean;
+    vendors?: unknown;
+    services: Record<string, unknown>[];
+  }[];
+  for (const fixture of vendorFixtures) {
+    it(fixture.name, () => {
+      const policy = {
+        schema_version: 1,
+        site: "example",
+        epoch: "install-1",
+        version: 1,
+        notices: { en: { title: "Privacy", description: "Choose.", privacy_url: "/privacy" } },
+        services: fixture.services.map((service) => ({
+          name: "Service",
+          description: "Optional service.",
+          provider: "Example",
+          policy_url: "/privacy",
+          storage: [],
+          ...service,
+        })),
+        ...("vendors" in fixture ? { vendors: fixture.vendors } : {}),
+      };
+      expect(parsePolicy(policy) !== null).toBe(fixture.valid);
+    });
+  }
+});
 describe("shared Go/browser policy fixtures", () => {
   for (const fixture of fixtures) {
     it(fixture.name, () => {

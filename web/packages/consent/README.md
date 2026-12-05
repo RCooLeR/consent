@@ -21,10 +21,16 @@ const unregister = installation.controller.register(
 
 Declare the service in the policy and include its ID in the host's
 `allowed_services` for eligible pages. Do not also include its script as an
-active script tag. `initializeConsent` mounts the UI and registers the declared GA4
-service (one per policy); the headless `createConsent` and `mountConsent` exports provide lower
-level control. `mountIframePlaceholder` provides an inert iframe placeholder.
-Adapters are responsible for their own activation and cleanup.
+active script tag. `initializeConsent` mounts the UI, registers every declared
+vendor service (GA4, Tag Manager, Google Ads, Clarity, Microsoft UET and the
+Meta, TikTok and LinkedIn pixels) and connects inert
+`data-consent-embed` elements and `text/plain` scripts. The headless
+`createConsent`, `mountConsent` and `registerVendors` exports provide lower level
+control. `mountIframePlaceholder` provides an inert iframe placeholder, with
+click-to-load for `youtube` and `google_maps` services. Adapters are responsible
+for their own activation and cleanup. See the
+[vendor guide](https://github.com/RCooLeR/consent/blob/main/docs/vendors.md) for
+the configuration, consent signals and basic or advanced loading.
 
 The controller checks the site, policy version and epoch when restoring a
 choice. When `receipt_url` is configured, affirmative choices require a receipt

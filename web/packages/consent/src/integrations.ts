@@ -1,11 +1,18 @@
-import type { ConsentController, ServiceAdapter, ServiceContext } from "./types.js";
+// Generic gating for vendors without a consent API: deferred scripts, frame placeholders,
+// click-to-load embeds and their declarative form in host markup.
+import type {
+  ConsentController,
+  Service,
+  ServiceAdapter,
+  ServiceContext,
+  ServiceKind,
+} from "./types.js";
 import type { ConsentUI } from "./ui.js";
 import { safeURL } from "./validation.js";
-function matchesDestination(context: ServiceContext, source: string): boolean {
-  return Boolean(
-    context.service.destination &&
-    new URL(context.service.destination).href === new URL(source).href,
-  );
+
+const sameAddress = (first: string, second: string) => new URL(first).href === new URL(second).href;
+function matchesDestination(service: Service, source: string): boolean {
+  return Boolean(service.destination && sameAddress(service.destination, source));
 }
 
 /** Explicit deferred scripts must never also appear as active script tags in the host HTML. */
@@ -17,7 +24,7 @@ export function deferredScript(
   return {
     reloadOnRevoke: options.reloadOnRevoke ?? true,
     activate(context) {
-      if (!context.isAllowed() || !matchesDestination(context, source)) return;
+      if (!context.isAllowed() || !matchesDestination(context.service, source)) return;
       const script = document.createElement("script");
       script.async = true;
       script.src = source;
@@ -30,11 +37,57 @@ export function deferredScript(
     },
   };
 }
+
+interface EmbedRule {
+  /** The address to load for a requested one, or undefined when the vendor kind refuses it. */
+  address(url: URL): string | undefined;
+  sandbox: string;
+  allow: string;
+}
+const playerSandbox =
+  "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation";
+const embedRules: Partial<Record<ServiceKind, EmbedRule>> = {
+  youtube: {
+    // Always the privacy-enhanced domain, whichever player address the content carries.
+    address: (url) =>
+      /^(?:www\.)?youtube(?:-nocookie)?\.com$/.test(url.hostname) &&
+      /^\/embed\/[A-Za-z0-9_-]{1,64}$/.test(url.pathname)
+        ? `https://www.youtube-nocookie.com${url.pathname}${url.search}`
+        : undefined,
+    sandbox: playerSandbox,
+    allow: "encrypted-media; fullscreen; picture-in-picture",
+  },
+  google_maps: {
+    address: (url) =>
+      url.hostname === "www.google.com" &&
+      /^\/maps\/embed(?:\/v1\/(?:place|view|directions|streetview|search))?$/.test(url.pathname)
+        ? url.href
+        : undefined,
+    sandbox: playerSandbox,
+    allow: "fullscreen",
+  },
+};
+
+/** The frame address a service permits for a requested one. */
+function frameAddress(service: Service | undefined, source: string): string | undefined {
+  if (!service) return undefined;
+  if (service.kind === "iframe") return matchesDestination(service, source) ? source : undefined;
+  const url = new URL(source);
+  return url.port ? undefined : embedRules[service.kind]?.address(url);
+}
+
 export interface IframeOptions {
   source: string;
   title: string;
   message?: string;
+  /** Label of the button which opens the preferences. */
   buttonLabel?: string;
+  /**
+   * Offer to load only this frame, for this page view, without granting its category. On by
+   * default for youtube and google_maps services.
+   */
+  clickToLoad?: boolean;
+  loadLabel?: string;
   sandbox?: string;
   ui: ConsentUI;
 }
@@ -48,7 +101,10 @@ interface FrameGroup {
   unregister(): void;
 }
 const frameGroups = new WeakMap<ConsentController, Map<string, FrameGroup>>();
-/** A placeholder is inert until both category permission and host page eligibility permit its service. */
+/**
+ * A placeholder is inert until host page eligibility and either the category permission or, with
+ * click-to-load, an explicit click on this one frame permit its service.
+ */
 export function mountIframePlaceholder(
   controller: ConsentController,
   serviceID: string,
@@ -56,45 +112,100 @@ export function mountIframePlaceholder(
   options: IframeOptions,
 ): () => void {
   if (!safeURL(options.source)) throw new Error("Frames require an HTTPS URL");
+  const service = () =>
+    controller.state.config.policy.services.find((item) => item.id === serviceID);
+  const declared = service();
+  const rule = declared && embedRules[declared.kind];
+  const clickToLoad = options.clickToLoad ?? rule !== undefined;
+  const labels = options.ui.labels;
+  const provider = declared?.provider ?? "";
   const placeholder = document.createElement("div");
   placeholder.className = "consent-placeholder";
   const message = document.createElement("p");
-  message.textContent = options.message ?? "This content requires your permission.";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = options.buttonLabel ?? "Privacy preferences";
-  button.addEventListener("click", () => options.ui.open(button));
-  placeholder.append(message, button);
-  container.append(placeholder);
-  const groups = frameGroups.get(controller) ?? new Map<string, FrameGroup>();
-  frameGroups.set(controller, groups);
+  message.textContent =
+    options.message ??
+    (clickToLoad
+      ? (labels?.embedMessage ?? "Loading this content contacts {provider}.").replace(
+          "{provider}",
+          provider,
+        )
+      : (labels?.embedBlocked ?? "This content requires your permission."));
+  const button = (text: string, action: (source: HTMLButtonElement) => void) => {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.textContent = text;
+    node.addEventListener("click", () => action(node));
+    return node;
+  };
+  placeholder.append(message);
+  let permitted: string | undefined;
+  /** The decision which was current when the visitor asked for this one frame. */
+  let clicked: number | undefined;
   let frame: HTMLIFrameElement | undefined;
+  function refresh(): void {
+    const current = service();
+    const address =
+      permitted ?? (clicked === undefined ? undefined : frameAddress(current, options.source));
+    if (frame && frame.src === (address && new URL(address).href)) return;
+    frame?.remove();
+    frame = undefined;
+    placeholder.hidden = false;
+    if (!address) return;
+    frame = document.createElement("iframe");
+    frame.title = options.title;
+    const vendor = current && embedRules[current.kind];
+    // Vendor players identify the embedding site by its origin; other frames learn nothing.
+    frame.referrerPolicy = vendor ? "strict-origin-when-cross-origin" : "no-referrer";
+    if (vendor) frame.allow = vendor.allow;
+    // A host can explicitly add capabilities, but the generic default grants none.
+    frame.setAttribute("sandbox", options.sandbox ?? vendor?.sandbox ?? "");
+    frame.src = address;
+    placeholder.hidden = true;
+    container.append(frame);
+  }
+  if (clickToLoad)
+    placeholder.append(
+      button(options.loadLabel ?? labels?.loadContent ?? "Load content", (node) => {
+        // An unavailable configuration, page or restriction leaves only the preferences.
+        if (!controller.isEligible(serviceID)) {
+          options.ui.open(node);
+          return;
+        }
+        clicked = controller.state.sequence;
+        refresh();
+      }),
+    );
+  placeholder.append(
+    button(options.buttonLabel ?? labels?.settings ?? "Privacy preferences", (node) =>
+      options.ui.open(node),
+    ),
+  );
+  container.append(placeholder);
   const mount: FrameMount = {
-    cleanup() {
-      frame?.remove();
-      frame = undefined;
-      placeholder.hidden = false;
-    },
     activate(context) {
-      mount.cleanup();
-      if (
-        context.service.kind !== "iframe" ||
-        !context.isAllowed() ||
-        !matchesDestination(context, options.source)
-      )
-        return;
-      frame = document.createElement("iframe");
-      frame.title = options.title;
-      frame.referrerPolicy = "no-referrer";
-      // A host can explicitly add capabilities, but the safe default grants none.
-      frame.setAttribute("sandbox", options.sandbox ?? "");
-      frame.src = options.source;
-      if (!context.isAllowed()) return;
-      placeholder.hidden = true;
-      container.append(frame);
-      context.signal.addEventListener("abort", () => mount.cleanup(), { once: true });
+      permitted = context.isAllowed() ? frameAddress(context.service, options.source) : undefined;
+      refresh();
+    },
+    cleanup() {
+      permitted = undefined;
+      refresh();
     },
   };
+  const unsubscribe = controller.subscribe((state) => {
+    if (clicked === undefined) return;
+    const category = service()?.category;
+    // A later refusal of the category, a restriction or a configuration failure ends the click.
+    const refusedSince =
+      state.sequence !== clicked &&
+      !state.pending &&
+      category !== "necessary" &&
+      !(category && state.choices[category]);
+    if (!refusedSince && controller.isEligible(serviceID)) return;
+    clicked = undefined;
+    refresh();
+  });
+  const groups = frameGroups.get(controller) ?? new Map<string, FrameGroup>();
+  frameGroups.set(controller, groups);
   let group = groups.get(serviceID);
   if (!group) {
     group = {
@@ -119,6 +230,7 @@ export function mountIframePlaceholder(
       });
     } catch (error) {
       groups.delete(serviceID);
+      unsubscribe();
       placeholder.remove();
       throw error;
     }
@@ -132,6 +244,8 @@ export function mountIframePlaceholder(
     // A repeated disposer must not forget a group which a later mount has created.
     if (disposed) return;
     disposed = true;
+    unsubscribe();
+    clicked = undefined;
     mount.cleanup();
     current.mounts.delete(mount);
     if (current.mounts.size === 0) {
@@ -142,107 +256,62 @@ export function mountIframePlaceholder(
   };
 }
 
-type AnalyticsWindow = Window & { rcoolerConsentLayer?: unknown[] };
-const denied = {
-  analytics_storage: "denied",
-  ad_storage: "denied",
-  ad_user_data: "denied",
-  ad_personalization: "denied",
-};
-
-/** Strict basic consent mode: no Google load, preconnect, queued event or page URL before permission. */
-export function registerGA4(controller: ConsentController, serviceID: string): () => void {
-  const service = controller.state.config.policy.services.find((item) => item.id === serviceID);
-  if (!service || service.kind !== "ga4")
-    throw new Error("GA4 adapter requires a declared GA4 service");
-  if (window.top !== window.self || location.search || location.hash) return () => undefined;
-  const page = location.origin + location.pathname;
-  let invalidated = false;
-  let loaded = false;
-  let queue: ((...args: unknown[]) => void) | undefined;
-  const eligible = () =>
-    !invalidated &&
-    location.origin + location.pathname === page &&
-    !location.search &&
-    !location.hash;
-  const invalidate = () => {
-    if (eligible()) return;
-    // With nothing loaded and an address which cannot be measured, such as after an in-page
-    // anchor, a reload would achieve nothing.
-    if (!loaded && (location.search || location.hash)) return;
-    invalidated = true;
-    queue?.("consent", "update", denied);
-    // Keep the original document URL contract even if a router changes location before opt-in.
-    location.reload();
+/**
+ * Connects the inert forms a host may render without writing script:
+ * `<div data-consent-embed="id" data-consent-src="https://…" data-consent-title="…"></div>` and
+ * `<script type="text/plain" data-consent-service="id" data-consent-src="https://…"></script>`.
+ * An element which names an unknown service or an unacceptable address stays inert.
+ */
+export function mountDeclaredResources(
+  controller: ConsentController,
+  ui: ConsentUI,
+  root: ParentNode = document,
+): () => void {
+  const { services } = controller.state.config.policy;
+  const declared = (id: string | undefined) => services.find((service) => service.id === id);
+  const disposers: (() => void)[] = [];
+  const attempt = (connect: () => () => void) => {
+    try {
+      disposers.push(connect());
+    } catch {
+      /* The element stays inert. */
+    }
   };
-  // Preserve the original methods for restoration; the wrappers below apply their History receiver.
-  // eslint-disable-next-line @typescript-eslint/unbound-method
-  const originalPush = history.pushState;
-  // eslint-disable-next-line @typescript-eslint/unbound-method
-  const originalReplace = history.replaceState;
-  const push: History["pushState"] = function (this: History, ...args) {
-    originalPush.apply(this, args);
-    invalidate();
-  };
-  const replace: History["replaceState"] = function (this: History, ...args) {
-    originalReplace.apply(this, args);
-    invalidate();
-  };
-  history.pushState = push;
-  history.replaceState = replace;
-  window.addEventListener("hashchange", invalidate);
-  window.addEventListener("popstate", invalidate);
-  const unregister = controller.register(serviceID, {
-    reloadOnRevoke: true,
-    async activate(context) {
-      if (loaded || !eligible() || !context.isAllowed()) return;
-      if (!(await controller.recheck()) || !eligible() || !context.isAllowed()) return;
-      const target = window as AnalyticsWindow;
-      if (Object.prototype.hasOwnProperty.call(target, "rcoolerConsentLayer")) return;
-      target.rcoolerConsentLayer = [];
-      queue = function () {
-        // gtag.js runs commands pushed as Arguments objects only; it ignores plain arrays.
-        // eslint-disable-next-line prefer-rest-params
-        target.rcoolerConsentLayer?.push(arguments);
-      };
-      loaded = true;
-      queue("consent", "default", denied);
-      queue("consent", "update", { ...denied, analytics_storage: "granted" });
-      queue("js", new Date());
-      queue("config", context.service.measurement_id, {
-        send_page_view: false,
-        allow_google_signals: false,
-        allow_ad_personalization_signals: false,
-        page_location: page,
-        page_referrer: "",
+  for (const element of root.querySelectorAll<HTMLElement>("[data-consent-embed]")) {
+    const { consentEmbed: id, consentSrc: source, consentTitle: title } = element.dataset;
+    const service = declared(id);
+    if (!service || !source || (service.kind !== "iframe" && !embedRules[service.kind])) continue;
+    attempt(() =>
+      mountIframePlaceholder(controller, service.id, element, {
+        source,
+        title: title || service.name,
+        ui,
+      }),
+    );
+  }
+  const scripts = new Map<string, { source: string; nonce: string }[]>();
+  for (const element of root.querySelectorAll<HTMLScriptElement>(
+    'script[type="text/plain"][data-consent-service]',
+  )) {
+    const { consentService: id, consentSrc: source } = element.dataset;
+    if (!id || !source || declared(id)?.kind !== "script") continue;
+    scripts.set(id, [...(scripts.get(id) ?? []), { source, nonce: element.nonce ?? "" }]);
+  }
+  for (const [id, entries] of scripts) {
+    attempt(() => {
+      const adapters = entries.map(({ source, nonce }) =>
+        deferredScript(source, nonce ? { nonce } : {}),
+      );
+      return controller.register(id, {
+        reloadOnRevoke: true,
+        activate(context) {
+          const cleanups = adapters.map((adapter) => adapter.activate(context));
+          return () => {
+            for (const cleanup of cleanups) if (typeof cleanup === "function") cleanup();
+          };
+        },
       });
-      queue("event", "page_view", {
-        send_to: context.service.measurement_id,
-        page_location: page,
-        page_referrer: "",
-      });
-      const script = document.createElement("script");
-      script.async = true;
-      script.referrerPolicy = "no-referrer";
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(context.service.measurement_id ?? "")}&l=rcoolerConsentLayer`;
-      const cleanup = () => {
-        queue?.("consent", "update", denied);
-        script.remove();
-      };
-      context.signal.addEventListener("abort", cleanup, { once: true });
-      if (!context.isAllowed() || !eligible()) {
-        cleanup();
-        return;
-      }
-      document.head.append(script);
-      return cleanup;
-    },
-  });
-  return () => {
-    unregister();
-    if (history.pushState === push) history.pushState = originalPush;
-    if (history.replaceState === replace) history.replaceState = originalReplace;
-    window.removeEventListener("hashchange", invalidate);
-    window.removeEventListener("popstate", invalidate);
-  };
+    });
+  }
+  return () => disposers.forEach((dispose) => dispose());
 }

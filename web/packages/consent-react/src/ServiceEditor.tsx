@@ -1,7 +1,7 @@
 // Declarative service editing; this component never loads a provider resource.
 import { FormTable, FormTableRow } from "@rcooler/react-admin";
-import type { Service, StorageDeclaration } from "@rcooler/consent";
-import { noRestrictions } from "@rcooler/consent";
+import type { Category, Service, ServiceKind, StorageDeclaration } from "@rcooler/consent";
+import { noRestrictions, vendorRules } from "@rcooler/consent";
 
 interface Props {
   service: Service;
@@ -11,9 +11,54 @@ interface Props {
   t: (text: string) => string;
 }
 
+const categoryNames: Record<Category, string> = {
+  necessary: "Necessary",
+  preferences: "Preferences",
+  analytics: "Analytics",
+  marketing: "Marketing",
+};
+const kindNames: Record<ServiceKind, string> = {
+  iframe: "Embedded content",
+  script: "Script",
+  custom: "Application integration",
+  ga4: "Google Analytics 4",
+  gtm: "Google Tag Manager",
+  google_ads: "Google Ads",
+  clarity: "Microsoft Clarity",
+  uet: "Microsoft Advertising UET",
+  meta_pixel: "Meta Pixel",
+  tiktok_pixel: "TikTok Pixel",
+  linkedin_insight: "LinkedIn Insight Tag",
+  youtube: "YouTube video",
+  google_maps: "Google Maps",
+};
+const categoriesFor = (kind: ServiceKind): readonly Category[] =>
+  kind === "ga4"
+    ? ["analytics"]
+    : (vendorRules[kind]?.categories ?? (Object.keys(categoryNames) as Category[]));
+
+/** Identifiers belong to one kind, and some kinds permit only some categories. */
+function withKind(service: Service, kind: ServiceKind): Service {
+  const { measurement_id: _measurement, tag_id: _tag, ...rest } = service;
+  const categories = categoriesFor(kind);
+  return {
+    ...rest,
+    kind,
+    category: categories.includes(rest.category) ? rest.category : categories[0]!,
+  };
+}
+
 export function ServiceEditor({ service, onChange, onRemove, disabled, t }: Props) {
   const field = (
-    key: "id" | "name" | "description" | "provider" | "policy_url" | "destination",
+    key:
+      | "id"
+      | "name"
+      | "description"
+      | "provider"
+      | "policy_url"
+      | "destination"
+      | "measurement_id"
+      | "tag_id",
     label: string,
     maxLength: number,
   ) => (
@@ -54,10 +99,11 @@ export function ServiceEditor({ service, onChange, onRemove, disabled, t }: Prop
                 onChange({ ...service, category: event.target.value as Service["category"] })
               }
             >
-              <option value="necessary">{t("Necessary")}</option>
-              <option value="preferences">{t("Preferences")}</option>
-              <option value="analytics">{t("Analytics")}</option>
-              <option value="marketing">{t("Marketing")}</option>
+              {categoriesFor(service.kind).map((category) => (
+                <option key={category} value={category}>
+                  {t(categoryNames[category])}
+                </option>
+              ))}
             </select>
           )}
         </FormTableRow>
@@ -67,16 +113,18 @@ export function ServiceEditor({ service, onChange, onRemove, disabled, t }: Prop
               {...control}
               className="form-select"
               value={service.kind}
-              onChange={(event) =>
-                onChange({ ...service, kind: event.target.value as Service["kind"] })
-              }
+              onChange={(event) => onChange(withKind(service, event.target.value as ServiceKind))}
             >
-              <option value="iframe">{t("Embedded content")}</option>
-              <option value="script">{t("Script")}</option>
-              <option value="custom">{t("Application integration")}</option>
+              {(Object.keys(kindNames) as ServiceKind[]).map((kind) => (
+                <option key={kind} value={kind}>
+                  {t(kindNames[kind])}
+                </option>
+              ))}
             </select>
           )}
         </FormTableRow>
+        {service.kind === "ga4" && field("measurement_id", "Measurement ID", 34)}
+        {vendorRules[service.kind]?.tag && field("tag_id", "Tag ID", 64)}
         {field("destination", "Destination URL", 2048)}
         {field("policy_url", "Provider policy URL", 2048)}
       </FormTable>

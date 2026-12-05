@@ -4,6 +4,7 @@ import { FormTable, FormTableRow, Notice } from "@rcooler/react-admin";
 import type { Service } from "@rcooler/consent";
 import { ServiceEditor } from "./ServiceEditor.js";
 import { RegionalSettingsEditor } from "./RegionalSettingsEditor.js";
+import { VendorSettingsEditor } from "./VendorSettingsEditor.js";
 import { settingsTranslator } from "./messages.js";
 import type { ConsentSettingsValue } from "./settings.js";
 import { validSettings } from "./settings.js";
@@ -209,6 +210,7 @@ export function ConsentSettingsEditor({
         disabled={disabled}
         t={t}
       />
+      <VendorSettingsEditor value={value} onChange={onChange} disabled={disabled} t={t} />
       <h2>{t("Services")}</h2>
       <p>
         {t(

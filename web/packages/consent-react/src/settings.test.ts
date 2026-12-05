@@ -47,6 +47,22 @@ describe("consent administration validation", () => {
     expect(policy.notices).toEqual(value.notices);
   });
 
+  it("validates host-managed vendor services against the saved vendor settings", () => {
+    const value = settings();
+    const vendor = (
+      kind: "gtm" | "ga4",
+      identifier: { tag_id: string } | { measurement_id: string },
+    ) => ({ ...value.services[0]!, id: kind, kind, category: "analytics" as const, ...identifier });
+    const managed = [
+      vendor("gtm", { tag_id: "GTM-AB12CDE" }),
+      vendor("ga4", { measurement_id: "G-A1" }),
+    ];
+    expect(validSettings(value, managed)).toBe(false);
+    value.vendors = { mode: "basic", google: { ga4_delivery: "gtm" } };
+    expect(validSettings(value, managed)).toBe(true);
+    expect(previewPolicy(value, managed).vendors).toEqual(value.vendors);
+  });
+
   it("retains regional notices, profiles and rights when constructing a policy", () => {
     const value = settings();
     value.regional = {

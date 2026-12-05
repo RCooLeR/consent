@@ -1,9 +1,10 @@
 import { createConsent } from "./headless.js";
 import type { ConsentOptions } from "./headless.js";
-import { registerGA4 } from "./integrations.js";
+import { mountDeclaredResources } from "./integrations.js";
 import { fetchJSON, sameOriginURL } from "./network.js";
 import type { ConsentController, PublicConfig } from "./types.js";
 import { mountConsent } from "./ui.js";
+import { registerVendors } from "./vendors.js";
 import type { ConsentUI, UIOptions } from "./ui.js";
 import { validateConfig } from "./validation.js";
 
@@ -33,9 +34,7 @@ export function initializeConsent(options: InitializeOptions): Promise<ConsentIn
     if (!validateConfig(config)) throw new Error("Invalid consent configuration");
     const controller = createConsent({ ...rest, ...(configURL ? { configURL } : {}), config });
     const ui = mountConsent(controller, options);
-    const cleanups = config.policy.services
-      .filter((service) => service.kind === "ga4")
-      .map((service) => registerGA4(controller, service.id));
+    const cleanups = [registerVendors(controller), mountDeclaredResources(controller, ui)];
     return {
       controller,
       ui,

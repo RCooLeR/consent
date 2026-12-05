@@ -1,11 +1,38 @@
-import type { Choices, Policy, PublicConfig } from "./types.js";
+import type { Category, Choices, Policy, PublicConfig, ServiceKind } from "./types.js";
 import { regionalProfiles, regionalRulesVersion, validRestrictions } from "./regional.js";
 
 const slug = /^[a-z0-9][a-z0-9_-]{0,62}$/;
 const identifier = /^[A-Za-z0-9_-]{1,128}$/;
 const locale = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 const categories = ["necessary", "preferences", "analytics", "marketing"];
-const kinds = ["ga4", "iframe", "script", "custom"];
+const optionalCategories: Category[] = ["preferences", "analytics", "marketing"];
+export interface VendorRule {
+  /** Shape of tag_id; absent for embeds, which take no identifier. */
+  tag?: RegExp;
+  categories: readonly Category[];
+}
+/** The built-in vendor kinds. Keep in step with vendorRules in vendors.go. */
+export const vendorRules: Partial<Record<ServiceKind, VendorRule>> = {
+  gtm: { tag: /^GTM-[A-Z0-9]{4,16}$/, categories: optionalCategories },
+  google_ads: { tag: /^AW-[0-9]{5,20}$/, categories: ["marketing"] },
+  clarity: { tag: /^[a-z0-9]{4,32}$/, categories: ["analytics"] },
+  uet: { tag: /^[0-9]{4,20}$/, categories: ["marketing"] },
+  meta_pixel: { tag: /^[0-9]{5,20}$/, categories: ["marketing"] },
+  tiktok_pixel: { tag: /^[A-Z0-9]{10,40}$/, categories: ["marketing"] },
+  linkedin_insight: { tag: /^[0-9]{3,12}$/, categories: ["marketing"] },
+  youtube: { categories: optionalCategories },
+  google_maps: { categories: optionalCategories },
+};
+const kinds = ["ga4", "iframe", "script", "custom", ...Object.keys(vendorRules)];
+const googleConsentTypes = [
+  "ad_storage",
+  "ad_user_data",
+  "ad_personalization",
+  "analytics_storage",
+  "functionality_storage",
+  "personalization_storage",
+];
+const regionCode = /^[A-Z]{2}(?:-[A-Z0-9]{1,3})?$/;
 const bytes = (value: string) => new TextEncoder().encode(value).length;
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -180,6 +207,66 @@ export function parsePolicy(value: unknown): Policy | null {
   const candidate = { expires_after_days: 180, retention_days: 365, ...value };
   return validatePolicy(candidate) ? candidate : null;
 }
+const distinct = (value: unknown, maximum: number, accepts: (item: string) => boolean) =>
+  Array.isArray(value) &&
+  value.length >= 1 &&
+  value.length <= maximum &&
+  new Set(value).size === value.length &&
+  value.every((item) => typeof item === "string" && accepts(item));
+function validRegionDefaults(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length > 20) return false;
+  const regions = new Set<unknown>();
+  return value.every((entry) => {
+    if (
+      !object(entry) ||
+      !keys(entry, ["regions", "granted"]) ||
+      !distinct(entry.regions, 64, (code) => regionCode.test(code)) ||
+      !distinct(entry.granted, googleConsentTypes.length, (type) =>
+        googleConsentTypes.includes(type),
+      )
+    )
+      return false;
+    return (entry.regions as string[]).every((code) => !regions.has(code) && regions.add(code));
+  });
+}
+function validVendorSettings(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!object(value) || !keys(value, ["mode", "google"])) return false;
+  if (value.mode !== "basic" && value.mode !== "advanced") return false;
+  const google = value.google;
+  if (google === undefined) return true;
+  if (
+    !object(google) ||
+    !keys(google, [
+      "ga4_delivery",
+      "wait_for_update_ms",
+      "ads_data_redaction",
+      "url_passthrough",
+      "region_defaults",
+    ]) ||
+    ![undefined, "", "direct", "gtm"].includes(google.ga4_delivery as string | undefined) ||
+    (google.wait_for_update_ms !== undefined &&
+      google.wait_for_update_ms !== 0 &&
+      !integer(google.wait_for_update_ms, 10000)) ||
+    ![google.ads_data_redaction, google.url_passthrough].every(
+      (flag) => flag === undefined || typeof flag === "boolean",
+    ) ||
+    (google.region_defaults !== undefined && !validRegionDefaults(google.region_defaults))
+  )
+    return false;
+  // Only a tag which loads before the choice can act on a regional default.
+  return value.mode === "advanced" || !(google.region_defaults as unknown[] | undefined)?.length;
+}
+/** A container beside a direct GA4 service must say which of them loads GA4. */
+function consistentGA4Delivery(policy: Record<string, unknown>): boolean {
+  const services = policy.services as { kind: string; category: string }[];
+  const container = services.find((service) => service.kind === "gtm");
+  const measurement = services.some((service) => service.kind === "ga4");
+  const vendors = policy.vendors as { google?: { ga4_delivery?: string } } | undefined;
+  const delivery = vendors?.google?.ga4_delivery ?? "";
+  if (delivery === "gtm") return measurement && container?.category === "analytics";
+  return !(measurement && container) || delivery === "direct";
+}
 export function validatePolicy(value: unknown): value is Policy {
   if (
     !object(value) ||
@@ -193,6 +280,7 @@ export function validatePolicy(value: unknown): value is Policy {
       "notices",
       "services",
       "regional",
+      "vendors",
     ]) ||
     value.schema_version !== 1 ||
     typeof value.site !== "string" ||
@@ -207,7 +295,8 @@ export function validatePolicy(value: unknown): value is Policy {
     Object.keys(value.notices).length > 20 ||
     !Array.isArray(value.services) ||
     value.services.length > 64 ||
-    (value.regional !== undefined && !validRegionalPolicy(value.regional))
+    (value.regional !== undefined && !validRegionalPolicy(value.regional)) ||
+    !validVendorSettings(value.vendors)
   )
     return false;
   for (const [lang, notice] of Object.entries(value.notices)) {
@@ -222,6 +311,7 @@ export function validatePolicy(value: unknown): value is Policy {
       return false;
   }
   const ids = new Set<string>();
+  const tagged = new Set<string>();
   let ga4Count = 0;
   for (const service of value.services) {
     if (
@@ -235,6 +325,7 @@ export function validatePolicy(value: unknown): value is Policy {
         "kind",
         "destination",
         "measurement_id",
+        "tag_id",
         "policy_url",
         "storage",
         "processing",
@@ -274,6 +365,14 @@ export function validatePolicy(value: unknown): value is Policy {
       service.measurement_id !== ""
     )
       return false;
+    const rule = vendorRules[service.kind as ServiceKind];
+    if (rule && !rule.categories.includes(service.category as Category)) return false;
+    if (rule?.tag) {
+      // One tag per vendor: each of them owns a single page global.
+      if (typeof service.tag_id !== "string" || !rule.tag.test(service.tag_id)) return false;
+      if (tagged.has(service.kind)) return false;
+      tagged.add(service.kind);
+    } else if (service.tag_id !== undefined && service.tag_id !== "") return false;
     const scopes = new Set<string>();
     for (const entry of service.storage) {
       if (
@@ -314,6 +413,7 @@ export function validatePolicy(value: unknown): value is Policy {
     ids.add(service.id);
   }
   return (
+    consistentGA4Delivery(value) &&
     bytes(
       JSON.stringify(value).replace(
         /[<>&\u2028\u2029]/g,

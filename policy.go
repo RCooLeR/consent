@@ -60,6 +60,7 @@ type Service struct {
 	Kind          string      `json:"kind"`
 	Destination   string      `json:"destination,omitempty"`
 	MeasurementID string      `json:"measurement_id,omitempty"`
+	TagID         string      `json:"tag_id,omitempty"`
 	PolicyURL     string      `json:"policy_url"`
 	Storage       []Storage   `json:"storage"`
 	Processing    *Processing `json:"processing,omitempty"`
@@ -75,6 +76,7 @@ type Policy struct {
 	Notices          map[string]Notice `json:"notices"`
 	Services         []Service         `json:"services"`
 	Regional         *RegionalPolicy   `json:"regional,omitempty"`
+	Vendors          *VendorSettings   `json:"vendors,omitempty"`
 }
 
 // DecodePolicy applies defaults only to omitted duration fields, and rejects
@@ -96,6 +98,11 @@ func (p Policy) Validate() error {
 			return err
 		}
 	}
+	if p.Vendors != nil {
+		if err := p.Vendors.validate(); err != nil {
+			return err
+		}
+	}
 	if p.SchemaVersion != SchemaVersion || !slugPattern.MatchString(p.Site) || !identifierPattern.MatchString(p.Epoch) || p.Version < 1 || p.Version > MaxSafeInteger {
 		return errors.New("invalid policy identity")
 	}
@@ -114,6 +121,7 @@ func (p Policy) Validate() error {
 		return errors.New("services must be an array with at most 64 entries")
 	}
 	seen := make(map[string]bool, len(p.Services))
+	tagged := map[string]bool{}
 	measurementServices := 0
 	for _, s := range p.Services {
 		if !slugPattern.MatchString(s.ID) || seen[s.ID] {
@@ -131,7 +139,12 @@ func (p Policy) Validate() error {
 		switch s.Kind {
 		case "ga4", "iframe", "script", "custom":
 		default:
-			return errors.New("unknown service kind")
+			if _, ok := vendorRules[s.Kind]; !ok {
+				return errors.New("unknown service kind")
+			}
+		}
+		if err := validateVendorService(s, tagged); err != nil {
+			return err
 		}
 		if s.Destination != "" && !ValidURL(s.Destination, false) {
 			return errors.New("invalid service destination")
@@ -178,6 +191,9 @@ func (p Policy) Validate() error {
 			}
 			storageSeen[key] = true
 		}
+	}
+	if err := p.validateGA4Delivery(); err != nil {
+		return err
 	}
 	b, err := json.Marshal(p)
 	if err != nil || len(b) > MaxPolicyBytes {

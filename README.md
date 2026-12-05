@@ -21,7 +21,10 @@ module embeds the generated browser assets, so Go consumers do not need Node.
 2. Serve `browser.Assets()` and include the stylesheet and script as shown in
    [the Go example](examples/go/main.go), or use the
    [browser package](web/packages/consent/README.md) directly. Configure page
-   eligibility through `allowed_services` and register each optional service.
+   eligibility through `allowed_services`. Declared
+   [vendor tags](docs/vendors.md) (Google Analytics, Ads and Tag Manager,
+   Microsoft Clarity and Advertising, Meta, TikTok, LinkedIn) are connected by
+   the built-in adapters; register every other optional service.
 3. Optionally use the [React settings editor](web/packages/consent-react/README.md)
    in a host administration interface. The host must authenticate administrators,
    validate and save changes, and update policy versions.
@@ -45,7 +48,9 @@ This project does not certify legal compliance.
 The regional catalogue selects country and US state profiles from trusted coarse
 host information. Missing or untrusted location retains the strict opt-in default.
 Profiles can supply regional notices and rights-request links; operator-selected
-applicability adds to detected profiles. All optional services still require consent.
+applicability adds to detected profiles. All optional services still require consent;
+the [advanced vendor mode](docs/vendors.md#basic-and-advanced-mode) is an explicit
+operator choice to load Google and Microsoft tags with denied signals earlier.
 
 Browser Global Privacy Control and `Sec-GPC` apply sale, sharing and targeted
 advertising restrictions. Visitors can also limit sensitive-data processing.

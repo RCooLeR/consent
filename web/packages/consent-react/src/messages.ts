@@ -78,6 +78,28 @@ const ukrainian: Record<string, string> = {
   "Preview profile": "Профіль попереднього перегляду",
   "Preview country code": "Код країни для перегляду",
   "Preview Global Privacy Control": "Імітувати Global Privacy Control",
+  "Measurement ID": "Ідентифікатор вимірювання",
+  "Tag ID": "Ідентифікатор тегу",
+  "YouTube video": "Відео YouTube",
+  "Vendor tags": "Теги постачальників",
+  "Loading mode": "Режим завантаження",
+  "Load vendor tags only after permission": "Завантажувати теги лише після дозволу",
+  "Load Google and Microsoft tags with denied signals before a choice":
+    "Завантажувати теги Google і Microsoft із сигналами відмови ще до вибору",
+  "GA4 delivery beside Tag Manager": "Підключення GA4 поряд із Tag Manager",
+  "Not applicable": "Не застосовується",
+  "The site loads GA4 itself": "GA4 завантажує сам сайт",
+  "The Tag Manager container loads GA4": "GA4 завантажує контейнер Tag Manager",
+  "Wait for consent update (milliseconds)": "Очікування оновлення згоди (мілісекунди)",
+  "Redact ad click data while advertising is denied":
+    "Приховувати дані рекламних переходів, доки рекламу заборонено",
+  "Pass ad click information through links": "Передавати дані рекламних переходів у посиланнях",
+  "Regional default": "Регіональне значення за замовчуванням",
+  "Region codes": "Коди регіонів",
+  "Add regional default": "Додати регіональне значення",
+  "Remove regional default": "Видалити регіональне значення",
+  "A regional default lets Google tags assume permission there before a choice. This is your legal decision.":
+    "Регіональне значення дозволяє тегам Google вважати, що в цьому регіоні дозвіл є ще до вибору. Це ваше юридичне рішення.",
 };
 
 /** Hosts may supply their own catalog; built-in text falls back to English. */

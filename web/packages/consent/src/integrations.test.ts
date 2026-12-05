@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createConsent } from "./headless.js";
-import { deferredScript, mountIframePlaceholder, registerGA4 } from "./integrations.js";
+import { registerGA4 } from "./google.js";
+import { deferredScript, mountIframePlaceholder } from "./integrations.js";
 import type { ConsentController, PublicConfig } from "./types.js";
 import type { ConsentUI } from "./ui.js";
 

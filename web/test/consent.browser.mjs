@@ -14,11 +14,55 @@ let region;
 const publicConfig = () => ({
   enabled,
   policy,
-  allowed_services: ["analytics", "video"],
+  allowed_services: policy.services.map((service) => service.id),
   receipt_url: "/receipts",
   recheck_after_seconds: 1,
   ...(region ? { region } : {}),
 });
+const vendor = (id, kind, category, fields = {}) => ({
+  id,
+  name: id,
+  description: "Optional service",
+  provider: "Example",
+  category,
+  kind,
+  policy_url: "/privacy",
+  storage: [],
+  ...fields,
+});
+const vendorServices = [
+  vendor("tags", "gtm", "analytics", { tag_id: "GTM-AB12CDE" }),
+  vendor("analytics", "ga4", "analytics", { measurement_id: "G-A1" }),
+  vendor("ads", "google_ads", "marketing", { tag_id: "AW-12345" }),
+  vendor("clarity", "clarity", "analytics", { tag_id: "abc123" }),
+  vendor("uet", "uet", "marketing", { tag_id: "12345678" }),
+  vendor("meta", "meta_pixel", "marketing", { tag_id: "1234567" }),
+  vendor("tiktok", "tiktok_pixel", "marketing", { tag_id: "C4ABCDEFGHIJ" }),
+  vendor("linkedin", "linkedin_insight", "marketing", { tag_id: "123456" }),
+  vendor("player", "youtube", "preferences"),
+];
+// Every vendor script is replaced by this recorder: what its queue held when it ran.
+const recorder = `(() => {
+  const plain = (queue) => Array.from(queue ?? [], (entry) =>
+    Object.prototype.toString.call(entry) === "[object Arguments]" ? Array.from(entry) : entry);
+  (window.vendorLoads ||= []).push(JSON.parse(JSON.stringify({
+    src: document.currentScript.src, google: plain(window.dataLayer), clarity: plain(window.clarity?.q),
+    uet: Array.from(window.uetq ?? []), meta: plain(window.fbq?.queue), tiktok: Array.from(window.ttq ?? []),
+  })));
+  if (document.currentScript.src.includes("bat.bing.com"))
+    window.UET = function (options) {
+      window.uetOptions = { ti: options.ti, enableAutoConsent: options.enableAutoConsent };
+      return { push() {} };
+    };
+})();`;
+const vendorHosts = [
+  "www.googletagmanager.com",
+  "www.clarity.ms",
+  "bat.bing.com",
+  "connect.facebook.net",
+  "analytics.tiktok.com",
+  "snap.licdn.com",
+];
 const selection = (profile, country, id) => ({
   country,
   source: "host",
@@ -69,11 +113,10 @@ const server = createServer(async (request, response) => {
     response.writeHead(200, {
       "Content-Type": "text/html",
       "Cache-Control": "no-store",
-      "Content-Security-Policy":
-        "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; connect-src 'self' https://provider.test; img-src 'self' https://provider.test; frame-src https://video.example",
+      "Content-Security-Policy": `default-src 'self'; script-src 'self' ${vendorHosts.map((host) => `https://${host}`).join(" ")}; style-src 'self'; connect-src 'self' https://provider.test; img-src 'self' https://provider.test; frame-src https://video.example https://www.youtube-nocookie.com`,
     });
     response.end(
-      `<!doctype html><html lang="${url.pathname === "/uk" ? "uk" : "en"}" ${url.pathname === "/rtl" ? 'dir="rtl"' : ""}><head><meta charset="utf-8"><link rel="stylesheet" href="/consent.css"></head><body><main><h1>Public content</h1><a id="content" href="#content">Content</a><div id="embed"></div></main><script defer src="/consent.js" data-consent-config="/config"></script>${url.pathname === "/duplicate" ? '<script defer src="/consent.js" data-consent-config="/config"></script>' : ""}</body></html>`,
+      `<!doctype html><html lang="${url.pathname === "/uk" ? "uk" : "en"}" ${url.pathname === "/rtl" ? 'dir="rtl"' : ""}><head><meta charset="utf-8"><link rel="stylesheet" href="/consent.css"></head><body><main><h1>Public content</h1><a id="content" href="#content">Content</a><div id="embed"></div>${url.pathname === "/embeds" ? '<div data-consent-embed="player" data-consent-src="https://www.youtube.com/embed/abc123" data-consent-title="Talk"></div>' : ""}</main><script defer src="/consent.js" data-consent-config="/config"></script>${url.pathname === "/duplicate" ? '<script defer src="/consent.js" data-consent-config="/config"></script>' : ""}</body></html>`,
     );
   } catch {
     response.writeHead(500);
@@ -98,6 +141,8 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
         enabled = true;
         region = options.region;
         if (options.regionalPolicy) policy.regional = options.regionalPolicy;
+        if (options.services) policy.services = structuredClone(options.services);
+        if (options.vendors) policy.vendors = options.vendors;
         const context = await browser.newContext(
           options.mobile ? { viewport: { width: 375, height: 700 } } : {},
         );
@@ -111,7 +156,9 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
         const requests = [];
         await context.route("https://**/*", async (route) => {
           requests.push(route.request().url());
-          if (route.request().url().startsWith("https://www.googletagmanager.com/")) {
+          if (options.services && vendorHosts.includes(new URL(route.request().url()).hostname)) {
+            await route.fulfill({ contentType: "text/javascript", body: recorder });
+          } else if (route.request().url().startsWith("https://www.googletagmanager.com/")) {
             await route.fulfill({
               contentType: "text/javascript",
               body: "new Image().src='https://provider.test/pixel';fetch('https://provider.test/collect',{method:'POST',body:'page_view'}).catch(()=>{});",
@@ -127,6 +174,125 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
         await page.locator(".consent-banner").waitFor();
         return { context, page, requests };
       }
+      await run("puts every vendor's consent calls before its script in basic mode", async () => {
+        const { context, page, requests } = await pageAt("/embeds", {
+          services: vendorServices,
+          vendors: { mode: "basic", google: { ga4_delivery: "gtm" } },
+        });
+        try {
+          await page.waitForTimeout(300);
+          assert.deepEqual(requests, []);
+          await page.getByRole("button", { name: "Accept all", exact: true }).click();
+          await page.waitForFunction(() => window.vendorLoads?.length === 7 && window.uetOptions);
+          await page.locator("iframe").waitFor();
+          const loads = await page.evaluate(() => window.vendorLoads);
+          const at = (part) => loads.find((load) => load.src.includes(part));
+          for (const part of ["gtm.js?id=GTM-AB12CDE", "gtag/js?id=AW-12345"]) {
+            const layer = at(part).google;
+            assert.deepEqual(layer[0].slice(0, 2), ["consent", "default"]);
+            assert.equal(layer[0][2].ad_storage, "denied");
+            assert.equal(Object.keys(layer[0][2]).length, 7);
+            assert.deepEqual(layer[1].slice(0, 2), ["consent", "update"]);
+            assert.equal(layer[1][2].ad_user_data, "granted");
+          }
+          // GA4 runs inside the container only.
+          assert.equal(requests.filter((url) => url.includes("gtag/js?id=G-")).length, 0);
+          assert.deepEqual(at("clarity.ms").clarity[0], [
+            "consentv2",
+            { ad_Storage: "granted", analytics_Storage: "granted" },
+          ]);
+          assert.deepEqual(at("bat.bing.com").uet.slice(0, 6), [
+            "consent",
+            "default",
+            { ad_storage: "denied" },
+            "consent",
+            "update",
+            { ad_storage: "granted" },
+          ]);
+          assert.deepEqual(await page.evaluate(() => window.uetOptions), {
+            ti: "12345678",
+            enableAutoConsent: false,
+          });
+          assert.deepEqual(at("fbevents.js").meta[0], ["consent", "grant"]);
+          assert.deepEqual(at("tiktok.com").tiktok[0], ["grantConsent"]);
+          assert.ok(at("insight.min.js"));
+          assert.equal(
+            await page.locator("iframe").getAttribute("src"),
+            "https://www.youtube-nocookie.com/embed/abc123",
+          );
+          const loaded = page.waitForEvent("load");
+          const before = requests.length;
+          await page
+            .getByRole("button", { name: "Privacy preferences", exact: true })
+            .first()
+            .click();
+          await page
+            .getByRole("dialog")
+            .getByRole("button", { name: "Reject optional", exact: true })
+            .click();
+          await loaded;
+          await page.waitForTimeout(500);
+          assert.equal(requests.length, before);
+          assert.equal(await page.evaluate(() => window.vendorLoads), undefined);
+          assert.equal(await page.locator("iframe").count(), 0);
+        } finally {
+          await context.close();
+        }
+      });
+      await run("loads Google and Microsoft tags denied in advanced mode", async () => {
+        const { context, page } = await pageAt("/", {
+          services: vendorServices.filter((service) =>
+            ["tags", "clarity", "uet", "meta"].includes(service.id),
+          ),
+          vendors: { mode: "advanced" },
+        });
+        try {
+          await page.waitForFunction(() => window.vendorLoads?.length === 3);
+          const loads = await page.evaluate(() => window.vendorLoads);
+          const at = (part) => loads.find((load) => load.src.includes(part));
+          assert.equal(at("gtm.js").google[0][2].analytics_storage, "denied");
+          assert.deepEqual(at("clarity.ms").clarity[0][1], {
+            ad_Storage: "denied",
+            analytics_Storage: "denied",
+          });
+          assert.deepEqual(at("bat.bing.com").uet, [
+            "consent",
+            "default",
+            { ad_storage: "denied" },
+          ]);
+          await page.evaluate(() => (window.sameDocument = true));
+          await page.getByRole("button", { name: "Reject optional", exact: true }).click();
+          await page.waitForFunction(() =>
+            window.dataLayer.some(
+              (entry) => entry.event === "rcooler_consent_update" && entry.rcooler_consent.decided,
+            ),
+          );
+          assert.equal(await page.evaluate(() => window.sameDocument), true);
+          assert.equal(await page.evaluate(() => window.fbq), undefined);
+        } finally {
+          await context.close();
+        }
+      });
+      await run("loads one embed on a click without granting its category", async () => {
+        const { context, page, requests } = await pageAt("/embeds", {
+          services: vendorServices.filter((service) => service.id === "player"),
+        });
+        try {
+          await page.waitForTimeout(300);
+          assert.deepEqual(requests, []);
+          await page.getByRole("button", { name: "Load content", exact: true }).click();
+          await page.locator("iframe").waitFor();
+          assert.deepEqual(requests, ["https://www.youtube-nocookie.com/embed/abc123"]);
+          assert.equal(
+            await page.evaluate(
+              async () => (await window.rcoolerConsent).controller.state.choices.preferences,
+            ),
+            false,
+          );
+        } finally {
+          await context.close();
+        }
+      });
       await run(
         "GPC blocks Google after acceptance and locks only applicable controls on mobile",
         async () => {
@@ -420,12 +586,8 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
               true,
             );
             await page.keyboard.press("Escape");
-            assert.equal(
-              await page
-                .getByRole("button", { name: "Налаштувати", exact: true })
-                .evaluate((node) => node === document.activeElement),
-              true,
-            );
+            // The dialog reports its closing asynchronously, so focus returns a task later.
+            await page.waitForFunction(() => document.activeElement?.textContent === "Налаштувати");
             assert.equal(
               await page.evaluate(
                 async () => (await window.rcoolerConsent).controller.state.decided,

@@ -1,6 +1,6 @@
 // Editable settings shared by administration hosts, independent of HTTP/auth.
 import { validatePolicy } from "@rcooler/consent";
-import type { Notice, Policy, RegionalPolicy, Service } from "@rcooler/consent";
+import type { Notice, Policy, RegionalPolicy, Service, VendorSettings } from "@rcooler/consent";
 
 export interface ConsentSettingsValue {
   enabled: boolean;
@@ -9,6 +9,7 @@ export interface ConsentSettingsValue {
   receipt_retention_days: number;
   services: Service[];
   regional?: RegionalPolicy;
+  vendors?: VendorSettings;
 }
 
 /** Produces an isolated preview policy, with no service activation permissions. */
@@ -26,6 +27,7 @@ export function previewPolicy(
     notices: value.notices,
     services: [...value.services, ...managedServices],
     ...(value.regional ? { regional: value.regional } : {}),
+    ...(value.vendors ? { vendors: value.vendors } : {}),
   };
 }
 

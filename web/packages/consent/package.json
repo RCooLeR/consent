@@ -1,6 +1,6 @@
 {
   "name": "@rcooler/consent",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Framework-independent consent preferences and explicit service blocking.",
   "license": "MIT",
   "type": "module",

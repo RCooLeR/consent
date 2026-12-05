@@ -23,6 +23,9 @@ function Settings({ initial }: { initial: ConsentSettingsValue }) {
 
 Connect the save action to your own authenticated administration endpoint. The
 host owns validation, persistence, conflict handling, and policy version changes.
+The value's optional `vendors` field holds the loading mode and Google options
+for the [vendor tags](https://github.com/RCooLeR/consent/blob/main/docs/vendors.md);
+persist it with the rest, or the preview and validation will not see it.
 `managedServices` allows host-owned declarations to be included in validation
 and preview; provide the same list to the editor, preview, and `validSettings`.
 The preview uses temporary choices, does not activate services and leaves the

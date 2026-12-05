@@ -468,6 +468,8 @@ describe("consent state", () => {
     expect(written).toEqual([
       "__Host-visitor=; Max-Age=0; Path=/; SameSite=Lax; Secure",
       "plain=; Max-Age=0; Path=/; SameSite=Lax",
+      // Vendors write on the parent domain, which this declaration does not name.
+      "plain=; Max-Age=0; Path=/; Domain=.example.test; SameSite=Lax",
     ]);
   });
   it("treats corrupt storage as no consent and never adopts an old installation", async () => {

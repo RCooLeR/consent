@@ -1,0 +1,207 @@
+[
+  {
+    "name": "every vendor kind with GA4 inside the container",
+    "valid": true,
+    "vendors": { "mode": "basic", "google": { "ga4_delivery": "gtm" } },
+    "services": [
+      { "id": "tags", "kind": "gtm", "category": "analytics", "tag_id": "GTM-AB12CDE" },
+      { "id": "ga4", "kind": "ga4", "category": "analytics", "measurement_id": "G-A1" },
+      { "id": "ads", "kind": "google_ads", "category": "marketing", "tag_id": "AW-123456789" },
+      { "id": "clarity", "kind": "clarity", "category": "analytics", "tag_id": "abc123def4" },
+      { "id": "uet", "kind": "uet", "category": "marketing", "tag_id": "12345678" },
+      { "id": "meta", "kind": "meta_pixel", "category": "marketing", "tag_id": "123456789012345" },
+      { "id": "tiktok", "kind": "tiktok_pixel", "category": "marketing", "tag_id": "C4ABCDEFGHIJ1234567" },
+      { "id": "linkedin", "kind": "linkedin_insight", "category": "marketing", "tag_id": "1234567" },
+      { "id": "video", "kind": "youtube", "category": "preferences" },
+      { "id": "map", "kind": "google_maps", "category": "preferences" }
+    ]
+  },
+  {
+    "name": "vendor kinds without a vendors block",
+    "valid": true,
+    "services": [{ "id": "ads", "kind": "google_ads", "category": "marketing", "tag_id": "AW-12345" }]
+  },
+  {
+    "name": "advanced mode with every Google option",
+    "valid": true,
+    "vendors": {
+      "mode": "advanced",
+      "google": {
+        "wait_for_update_ms": 500,
+        "ads_data_redaction": true,
+        "url_passthrough": true,
+        "region_defaults": [
+          { "regions": ["US", "US-CA"], "granted": ["analytics_storage", "ad_storage"] },
+          { "regions": ["CA-QC"], "granted": ["functionality_storage"] }
+        ]
+      }
+    },
+    "services": []
+  },
+  {
+    "name": "container beside GA4 delivered directly",
+    "valid": true,
+    "vendors": { "mode": "basic", "google": { "ga4_delivery": "direct" } },
+    "services": [
+      { "id": "tags", "kind": "gtm", "category": "marketing", "tag_id": "GTM-AB12CDE" },
+      { "id": "ga4", "kind": "ga4", "category": "analytics", "measurement_id": "G-A1" }
+    ]
+  },
+  {
+    "name": "two embeds of one kind",
+    "valid": true,
+    "services": [
+      { "id": "map-one", "kind": "google_maps", "category": "preferences" },
+      { "id": "map-two", "kind": "google_maps", "category": "marketing" }
+    ]
+  },
+  {
+    "name": "container beside GA4 without a delivery",
+    "valid": false,
+    "services": [
+      { "id": "tags", "kind": "gtm", "category": "analytics", "tag_id": "GTM-AB12CDE" },
+      { "id": "ga4", "kind": "ga4", "category": "analytics", "measurement_id": "G-A1" }
+    ]
+  },
+  {
+    "name": "delivery through a marketing container",
+    "valid": false,
+    "vendors": { "mode": "basic", "google": { "ga4_delivery": "gtm" } },
+    "services": [
+      { "id": "tags", "kind": "gtm", "category": "marketing", "tag_id": "GTM-AB12CDE" },
+      { "id": "ga4", "kind": "ga4", "category": "analytics", "measurement_id": "G-A1" }
+    ]
+  },
+  {
+    "name": "delivery through a container which is not declared",
+    "valid": false,
+    "vendors": { "mode": "basic", "google": { "ga4_delivery": "gtm" } },
+    "services": [{ "id": "ga4", "kind": "ga4", "category": "analytics", "measurement_id": "G-A1" }]
+  },
+  {
+    "name": "delivery through a container without GA4",
+    "valid": false,
+    "vendors": { "mode": "basic", "google": { "ga4_delivery": "gtm" } },
+    "services": [{ "id": "tags", "kind": "gtm", "category": "analytics", "tag_id": "GTM-AB12CDE" }]
+  },
+  {
+    "name": "region defaults in basic mode",
+    "valid": false,
+    "vendors": {
+      "mode": "basic",
+      "google": { "region_defaults": [{ "regions": ["US"], "granted": ["analytics_storage"] }] }
+    },
+    "services": []
+  },
+  {
+    "name": "region repeated across defaults",
+    "valid": false,
+    "vendors": {
+      "mode": "advanced",
+      "google": {
+        "region_defaults": [
+          { "regions": ["US"], "granted": ["analytics_storage"] },
+          { "regions": ["US"], "granted": ["ad_storage"] }
+        ]
+      }
+    },
+    "services": []
+  },
+  {
+    "name": "lower-case region",
+    "valid": false,
+    "vendors": {
+      "mode": "advanced",
+      "google": { "region_defaults": [{ "regions": ["us"], "granted": ["analytics_storage"] }] }
+    },
+    "services": []
+  },
+  {
+    "name": "security storage listed as a regional grant",
+    "valid": false,
+    "vendors": {
+      "mode": "advanced",
+      "google": { "region_defaults": [{ "regions": ["US"], "granted": ["security_storage"] }] }
+    },
+    "services": []
+  },
+  {
+    "name": "regional default granting nothing",
+    "valid": false,
+    "vendors": {
+      "mode": "advanced",
+      "google": { "region_defaults": [{ "regions": ["US"], "granted": [] }] }
+    },
+    "services": []
+  },
+  {
+    "name": "excessive wait for update",
+    "valid": false,
+    "vendors": { "mode": "basic", "google": { "wait_for_update_ms": 10001 } },
+    "services": []
+  },
+  { "name": "unknown mode", "valid": false, "vendors": { "mode": "off" }, "services": [] },
+  { "name": "missing mode", "valid": false, "vendors": {}, "services": [] },
+  { "name": "null vendors", "valid": false, "vendors": null, "services": [] },
+  {
+    "name": "unknown Google option",
+    "valid": false,
+    "vendors": { "mode": "basic", "google": { "send_everything": true } },
+    "services": []
+  },
+  {
+    "name": "Google Ads outside marketing",
+    "valid": false,
+    "services": [{ "id": "ads", "kind": "google_ads", "category": "analytics", "tag_id": "AW-12345" }]
+  },
+  {
+    "name": "Clarity outside analytics",
+    "valid": false,
+    "services": [{ "id": "clarity", "kind": "clarity", "category": "marketing", "tag_id": "abc123def4" }]
+  },
+  {
+    "name": "necessary container",
+    "valid": false,
+    "services": [{ "id": "tags", "kind": "gtm", "category": "necessary", "tag_id": "GTM-AB12CDE" }]
+  },
+  {
+    "name": "UET without a tag ID",
+    "valid": false,
+    "services": [{ "id": "uet", "kind": "uet", "category": "marketing" }]
+  },
+  {
+    "name": "pixel ID with markup",
+    "valid": false,
+    "services": [{ "id": "meta", "kind": "meta_pixel", "category": "marketing", "tag_id": "1234567<script>" }]
+  },
+  {
+    "name": "lower-case container ID",
+    "valid": false,
+    "services": [{ "id": "tags", "kind": "gtm", "category": "analytics", "tag_id": "GTM-abc123" }]
+  },
+  {
+    "name": "two pixels of one vendor",
+    "valid": false,
+    "services": [
+      { "id": "meta-one", "kind": "meta_pixel", "category": "marketing", "tag_id": "1234567" },
+      { "id": "meta-two", "kind": "meta_pixel", "category": "marketing", "tag_id": "7654321" }
+    ]
+  },
+  {
+    "name": "embed with a tag ID",
+    "valid": false,
+    "services": [{ "id": "video", "kind": "youtube", "category": "preferences", "tag_id": "12345" }]
+  },
+  {
+    "name": "generic service with a tag ID",
+    "valid": false,
+    "services": [{ "id": "frame", "kind": "iframe", "category": "preferences", "tag_id": "12345" }]
+  },
+  {
+    "name": "GA4 with a tag ID",
+    "valid": false,
+    "services": [
+      { "id": "ga4", "kind": "ga4", "category": "analytics", "measurement_id": "G-A1", "tag_id": "12345" }
+    ]
+  }
+]

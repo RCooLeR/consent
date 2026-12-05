@@ -10,13 +10,16 @@ inventory is in [regional-sources.json](regional-sources.json).
 ## Product floor and scope
 
 Optional services start disabled everywhere and require an affirmative choice
-before activation. If a receipt endpoint is configured, the grant also waits for
-its acknowledgement. Static inline configurations can keep choices locally
-without a central receipt. This opt-in floor is a product choice, not a claim
-that every jurisdiction requires opt-in for every form of processing. A consent
-banner cannot itself perform all access, deletion, correction, appeal, data
-sharing, sensitive-data, or other requests; the host must provide appropriate
-notices and rights-request channels and implement them across its systems.
+before activation, unless the operator selects the advanced [vendor
+mode](vendors.md#basic-and-advanced-mode), which loads Google and Microsoft
+tags with denied signals before a choice. If a receipt endpoint is configured,
+the grant also waits for its acknowledgement. Static inline configurations can
+keep choices locally without a central receipt. This opt-in floor is a product
+choice, not a claim that every jurisdiction requires opt-in for every form of
+processing. A consent banner cannot itself perform all access, deletion,
+correction, appeal, data sharing, sensitive-data, or other requests; the host
+must provide appropriate notices and rights-request channels and implement them
+across its systems.
 
 Registration remains explicit. The library cannot stop a script or processing
 that a host has independently started, reverse code that has already executed,

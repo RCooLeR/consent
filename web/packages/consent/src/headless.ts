@@ -16,6 +16,7 @@ import type {
   ReceiptResponse,
   Service,
   ServiceAdapter,
+  StorageDeclaration,
 } from "./types.js";
 import { resolveNoticeLocale, validateConfig, validChoices } from "./validation.js";
 
@@ -201,12 +202,14 @@ export function createConsent(options: ConsentOptions): ConsentController {
       error,
       restrictions: effectiveRestrictions(),
       privacy_signals: { gpc: gpc() },
+      sequence: decision?.sequence ?? 0,
     };
   }
   function emit(): void {
     for (const listener of listeners) listener(state());
   }
-  function allowed(serviceID: string): boolean {
+  /** Everything which permission depends on, except the visitor's category choice. */
+  function eligible(serviceID: string): boolean {
     if (destroyed || !healthy || !config.enabled || (decision && decision.expires_at <= now()))
       return false;
     const service = config.policy.services.find((item) => item.id === serviceID);
@@ -214,9 +217,16 @@ export function createConsent(options: ConsentOptions): ConsentController {
       service &&
       (service.category === "necessary" || !(lastSignal && !gpc())) &&
       !serviceRestricted(service, effectiveRestrictions(), gpc()) &&
-      config.allowed_services.includes(serviceID) &&
-      (service.category === "necessary" || choices[service.category]),
+      config.allowed_services.includes(serviceID),
     );
+  }
+  function allowed(serviceID: string): boolean {
+    if (!eligible(serviceID)) return false;
+    const category = config.policy.services.find((item) => item.id === serviceID)?.category;
+    return category === "necessary" || (category !== undefined && choices[category]);
+  }
+  function permits(serviceID: string, adapter: ServiceAdapter): boolean {
+    return adapter.loadWithoutConsent ? eligible(serviceID) : allowed(serviceID);
   }
   function cleanStorage(service: Service): void {
     for (const entry of service.storage) {
@@ -226,15 +236,27 @@ export function createConsent(options: ConsentOptions): ConsentController {
         } else if (cookies) {
           // Only exact, declared cookie names are removed. HttpOnly and third-party storage require host cleanup.
           if (!/^[!#$%&'*+.^_`|~A-Za-z0-9-]+$/.test(entry.name)) continue;
-          const domain = entry.domain ? `; Domain=${entry.domain}` : "";
           // Browsers ignore any write to a prefixed cookie, expiry included, without Secure.
           const secure = /^__(?:Secure|Host)-/i.test(entry.name) ? "; Secure" : "";
-          cookies.cookie = `${entry.name}=; Max-Age=0; Path=${entry.path || "/"}${domain}; SameSite=Lax${secure}`;
+          for (const domain of cookieDomains(entry))
+            cookies.cookie = `${entry.name}=; Max-Age=0; Path=${entry.path || "/"}${domain}; SameSite=Lax${secure}`;
         }
       } catch {
         /* Cleanup must never prevent denial. */
       }
     }
+  }
+  /** Vendors set cookies on a parent domain, which a declaration without a domain cannot name. */
+  function cookieDomains(entry: StorageDeclaration): string[] {
+    if (entry.domain) return [`; Domain=${entry.domain}`];
+    const result = [""];
+    if (/^__Host-/i.test(entry.name)) return result;
+    const labels = new URL(origin).hostname.split(".");
+    if (/^[0-9]+$/.test(labels.at(-1) ?? "")) return result;
+    // The browser itself rejects a write for a public suffix.
+    for (let first = 0; first < labels.length - 1; first++)
+      result.push(`; Domain=.${labels.slice(first).join(".")}`);
+    return result;
   }
   function stop(id: string, registration: Registration): void {
     if (!registration.abort) return;
@@ -254,10 +276,19 @@ export function createConsent(options: ConsentOptions): ConsentController {
     }
     registration.started = false;
   }
-  function cleanDenied(requested: Choices): void {
+  /** Where an operator's regional default may let a Google tag keep storage before any choice. */
+  function regionallyDefaulted(service: Service): boolean {
+    return (
+      ["ga4", "google_ads", "gtm"].includes(service.kind) &&
+      Boolean(config.policy.vendors?.google?.region_defaults?.length)
+    );
+  }
+  function cleanDenied(requested: Choices, chosen: boolean): void {
     for (const service of config.policy.services) {
       if (
-        (service.category !== "necessary" && !requested[service.category]) ||
+        (service.category !== "necessary" &&
+          !requested[service.category] &&
+          (chosen || !regionallyDefaulted(service))) ||
         serviceRestricted(service, effectiveRestrictions(), gpc())
       )
         cleanStorage(service);
@@ -265,7 +296,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
   }
   function reconcile(): void {
     for (const [id, registration] of registrations) {
-      if (!allowed(id)) {
+      if (!permits(id, registration.adapter)) {
         stop(id, registration);
         continue;
       }
@@ -280,12 +311,12 @@ export function createConsent(options: ConsentOptions): ConsentController {
         const result = registration.adapter.activate({
           service: clone(service),
           signal: abort.signal,
-          isAllowed: () => !abort.signal.aborted && allowed(id),
+          isAllowed: () => !abort.signal.aborted && permits(id, registration.adapter),
         });
         void Promise.resolve(result)
           .then((cleanup) => {
             if (!cleanup) return;
-            if (abort.signal.aborted || !allowed(id)) cleanup();
+            if (abort.signal.aborted || !permits(id, registration.adapter)) cleanup();
             else registration.cleanup = cleanup;
           })
           .catch(() => {
@@ -313,7 +344,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
       unsaved = null;
       clearStored();
     }
-    cleanDenied(choices);
+    cleanDenied(choices, true);
     reconcile();
     emit();
   }
@@ -321,7 +352,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
   function restore(value: Decision | null): void {
     decision = value;
     choices = value ? { ...value.choices } : deniedChoices();
-    cleanDenied(choices);
+    cleanDenied(choices, value !== null);
     reconcile();
     emit();
   }
@@ -405,6 +436,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
       return () => listeners.delete(listener);
     },
     isAllowed: allowed,
+    isEligible: eligible,
     async decide(requested, requestedLocale, requestedRestrictions) {
       if (
         destroyed ||
@@ -462,7 +494,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
       };
       pending = hasGrant(requested);
       error = null;
-      cleanDenied(requested);
+      cleanDenied(requested, true);
       reconcile();
       const saved = save(value);
       unsaved = !saved && !hasGrant(requested) ? value : null;
@@ -555,7 +587,12 @@ export function createConsent(options: ConsentOptions): ConsentController {
             JSON.stringify(fresh.policy) !== JSON.stringify(config.policy) ||
             fresh.receipt_url !== config.receipt_url ||
             fresh.region?.selection_id !== config.region?.selection_id;
-          if (changed || !fresh.enabled) deny(null);
+          if (changed || !fresh.enabled) {
+            deny(null);
+            // A tag loaded without a grant still runs with the replaced policy's settings.
+            for (const [id, registration] of registrations)
+              if (registration.adapter.loadWithoutConsent) stop(id, registration);
+          }
           config = clone(fresh);
           synchronizePrivacy();
           healthy = fresh.enabled;
@@ -604,7 +641,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
       const remote = readRestrictions();
       for (const name of restrictionNames) restrictions[name] ||= remote[name];
       restrictions = effectiveRestrictions();
-      cleanDenied(choices);
+      cleanDenied(choices, decision !== null);
       reconcile();
       emit();
       if (storageEvent.key === privacyKey) return;
@@ -622,9 +659,14 @@ export function createConsent(options: ConsentOptions): ConsentController {
     pending = false;
     unsaved = null;
     decision = read();
-    cleanDenied(decision?.choices ?? deniedChoices());
-    // A cross-tab grant requires fresh eligibility before any activation.
-    choices = deniedChoices();
+    const remoteChoices = decision?.choices ?? deniedChoices();
+    cleanDenied(remoteChoices, decision !== null);
+    // A new cross-tab grant requires fresh eligibility; only what both choices grant continues.
+    choices = {
+      preferences: choices.preferences && remoteChoices.preferences,
+      analytics: choices.analytics && remoteChoices.analytics,
+      marketing: choices.marketing && remoteChoices.marketing,
+    };
     reconcile();
     emit();
     if (configURL) void controller.recheck();
@@ -661,7 +703,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
       decision = null;
       choices = deniedChoices();
       clearStored();
-      cleanDenied(choices);
+      cleanDenied(choices, true);
       reconcile();
       recordSignal();
     } else deny(null);
@@ -688,7 +730,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
   if (gpc()) saveRestrictions(restrictions);
   decision = read();
   choices = decision ? { ...decision.choices } : deniedChoices();
-  cleanDenied(choices);
+  cleanDenied(choices, decision !== null);
   const interval = setInterval(() => {
     synchronizePrivacy();
     if (decision && decision.expires_at <= now()) deny(null);

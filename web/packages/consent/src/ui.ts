@@ -31,6 +31,9 @@ export interface Labels {
   requestRights: string;
   appeal: string;
   processingUnknown: string;
+  embedBlocked: string;
+  embedMessage: string;
+  loadContent: string;
   region: string;
   globalStrict: string;
   rightsScope: string;
@@ -69,6 +72,9 @@ export const english: Labels = {
   appeal: "Appeal a privacy decision",
   processingUnknown:
     "Data uses have not been classified. Privacy opt-outs block this optional service.",
+  embedBlocked: "This content requires your permission.",
+  embedMessage: "Loading this content contacts {provider}.",
+  loadContent: "Load content",
   region: "Privacy region",
   globalStrict: "Unknown or unreviewed location — optional services require consent",
   rightsScope:
@@ -108,6 +114,9 @@ export const ukrainian: Labels = {
   appeal: "Оскаржити рішення щодо приватності",
   processingUnknown:
     "Використання даних не класифіковано. Відмова блокує цей необов’язковий сервіс.",
+  embedBlocked: "Для цього вмісту потрібен ваш дозвіл.",
+  embedMessage: "Завантаження цього вмісту звертається до {provider}.",
+  loadContent: "Завантажити вміст",
   region: "Регіон приватності",
   globalStrict: "Невідоме або не перевірене місце — необов’язкові сервіси потребують згоди",
   rightsScope:
@@ -126,6 +135,8 @@ export interface UIOptions {
 export interface ConsentUI {
   open(opener?: HTMLElement): void;
   destroy(): void;
+  /** Texts in the interface language, for host placeholders. */
+  readonly labels?: Labels;
 }
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -422,6 +433,7 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
   }
   const unsubscribe = controller.subscribe(render);
   return {
+    labels,
     open: openDialog,
     destroy() {
       closeDialog();
