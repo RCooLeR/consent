@@ -32,6 +32,13 @@ for their own activation and cleanup. See the
 [vendor guide](https://github.com/RCooLeR/consent/blob/main/docs/vendors.md) for
 the configuration, consent signals and basic or advanced loading.
 
+Elements with `data-consent-open` open the preferences, and elements with
+`data-consent-opt-out` opt out of sale, sharing and targeted advertising; they may
+be added at any time. The opt-out shows only for visitors with a US profile
+(`saleOptOutApplies(config)`). Floating buttons appear only while the page has no
+`data-consent-open` element; the `shortcuts: "always" | "never"` option overrides
+that. See [footer links](https://github.com/RCooLeR/consent#footer-links).
+
 The controller checks the site, policy version and epoch when restoring a
 choice. When `receipt_url` is configured, affirmative choices require a receipt
 acknowledgement before optional services activate. Static inline configurations

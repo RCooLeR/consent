@@ -1,6 +1,12 @@
 import type { Category, ConsentController, ConsentState } from "./types.js";
 import { resolveNoticeLocale } from "./validation.js";
-import { regionalNotices, regionalRights, restrictionNames } from "./regional.js";
+import {
+  regionalNotices,
+  regionalRights,
+  restrictionNames,
+  saleOptOutApplies,
+} from "./regional.js";
+import { mountTriggers } from "./triggers.js";
 
 export interface Labels {
   accept: string;
@@ -131,6 +137,11 @@ export interface UIOptions {
   direction?: "ltr" | "rtl";
   translations?: Partial<Labels>;
   container?: HTMLElement;
+  /**
+   * Floating shortcuts. "auto" (default) shows them only while the page has no
+   * `data-consent-open` element of its own.
+   */
+  shortcuts?: "auto" | "always" | "never";
 }
 export interface ConsentUI {
   open(opener?: HTMLElement): void;
@@ -191,12 +202,13 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
   banner.append(title, description, privacy, actions);
   const settings = button(labels.settings, () => openDialog(settings));
   settings.className = "consent-action consent-preferences";
-  const optOut = button(labels.optOut, () => {
+  const restrictSale = () => {
     void controller.restrict(
       { sale: true, sharing: true, targeted_advertising: true, sensitive_data: false },
       locale,
     );
-  });
+  };
+  const optOut = button(labels.optOut, restrictSale);
   optOut.className = "consent-action consent-optout";
   const shortcuts = element("div");
   shortcuts.className = "consent-shortcuts";
@@ -327,10 +339,25 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     // The choice may just have hidden the banner or placeholder which holds the opener.
     (opener.closest("[hidden]") ? settings : opener).focus();
   });
+  let offerOptOut = false;
+  // A preview in a container must not take over the surrounding page's own triggers.
+  const page = mountTriggers(options.container ?? document, {
+    state: () => ({ active: !host.hidden, optOut: offerOptOut }),
+    open: openDialog,
+    optOut: restrictSale,
+    placed(hasOpener, hasOptOut) {
+      const mode = options.shortcuts ?? "auto";
+      shortcuts.hidden = mode === "never" || (mode === "auto" && hasOpener);
+      optOut.hidden = !offerOptOut || (mode === "auto" && hasOptOut);
+      host.classList.toggle("consent-no-shortcuts", shortcuts.hidden);
+    },
+  });
   function render(state: ConsentState): void {
     const policy = state.config.policy;
     host.hidden = !state.config.enabled || (policy.services.length === 0 && !policy.regional);
     if (host.hidden) closeDialog();
+    offerOptOut = saleOptOutApplies(state.config);
+    page.refresh();
     const notices = regionalNotices(state.config, requestedLocale);
     const notice = notices[0]?.notice;
     if (notice) {
@@ -438,6 +465,7 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     destroy() {
       closeDialog();
       unsubscribe();
+      page.destroy();
       host.remove();
     },
   };

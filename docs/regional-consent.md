@@ -68,6 +68,34 @@ mechanisms for sale and targeted advertising. See [California](https://privacy.c
 [Colorado](https://coag.gov/resources/colorado-privacy-act/), and
 [Connecticut](https://portal.ct.gov/en/ag/sections/privacy/the-connecticut-data-privacy-act).
 
+## Where the opt-out link appears
+
+The one-step "Do not sell or share my personal information" control, either a
+page element with `data-consent-opt-out` or the library's floating button, shows
+only when the visitor's selection includes `us` or a `us-` profile. The profile
+may be detected from a trusted location or declared by the operator in
+`applicable_profiles`.
+
+The control belongs to the US state model, in which a business may sell, share or
+target advertising until a person opts out, and offers a visible way to do so.
+Under `global-strict`, `eea`, `uk` and the other profiles this library leaves
+optional services off until the visitor opts in. A "do not sell" link there
+suggests a sale which is not happening and competes with the preferences control,
+which is how consent is given and withdrawn. Every US profile counts, including
+states without a reviewed law, to err toward offering the control.
+
+Check these limits before relying on it:
+
+- A US visitor whose location the host cannot establish gets `global-strict` and
+  no link. A host without trusted location, or one which must offer the control
+  to everyone, declares a US profile such as `us-ca` in `applicable_profiles`.
+- [Advanced vendor mode and regional Google defaults](vendors.md#basic-and-advanced-mode)
+  start some processing before a choice; assess whether to declare a profile.
+- Only this control is affected. The dialog keeps all four restriction choices in
+  every region, and GPC and `Sec-GPC` restrict sale, sharing and targeted
+  advertising everywhere, with or without a link.
+- This is a presentation rule, not a determination of which law applies.
+
 ## Bounded source coverage
 
 These rows describe the focus of the cited source review, not a promise that a

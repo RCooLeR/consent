@@ -9,10 +9,12 @@ declare global {
 const script = document.currentScript as HTMLScriptElement | null;
 const source = script?.dataset.consentConfig;
 if (source && !window.rcoolerConsent) {
+  const shortcuts = script?.dataset.consentShortcuts;
   const start = () =>
     initializeConsent({
       configURL: source,
       locale: script?.dataset.consentLocale ?? (document.documentElement.lang || "en"),
+      ...(shortcuts === "always" || shortcuts === "never" ? { shortcuts } : {}),
     });
   window.rcoolerConsent =
     document.readyState === "loading"

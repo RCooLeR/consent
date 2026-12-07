@@ -91,6 +91,18 @@ export function regionalNotices(
   return result;
 }
 
+/**
+ * Whether to offer the one-step "do not sell or share" control. Only the US
+ * profiles, detected or declared by the operator, call for it. Everywhere else
+ * optional processing is opt-in. This does not change which restrictions apply.
+ */
+export function saleOptOutApplies(config: PublicConfig): boolean {
+  return [
+    config.region?.profile_id,
+    ...(config.region?.applicable_profiles ?? config.policy.regional?.applicable_profiles ?? []),
+  ].some((profile) => profile === "us" || profile?.startsWith("us-"));
+}
+
 export function regionalRights(config: PublicConfig, requested: string): RightsLinks | undefined {
   return localized(config.policy.regional?.rights ?? {}, requested)?.value;
 }

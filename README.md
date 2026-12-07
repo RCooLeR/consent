@@ -43,6 +43,39 @@ Hosts are responsible for privacy notices, applicable requirements, durable
 storage, retention and deletion, backup lifecycle, and deployment security.
 This project does not certify legal compliance.
 
+## Footer links
+
+Mark elements in the page's own markup, such as a footer navigation, and the
+library connects them:
+
+```html
+<nav aria-label="Privacy">
+  <a href="/privacy" data-consent-open>Privacy preferences</a>
+  <a href="/privacy" data-consent-opt-out hidden>
+    Do not sell or share my personal information
+  </a>
+</nav>
+```
+
+- `data-consent-open` opens the preferences dialog. Focus returns to the element
+  when the dialog closes.
+- `data-consent-opt-out` opts out of sale, sharing and targeted advertising in one
+  step and switches optional categories off. It shows only where the
+  [visitor's region calls for it](docs/regional-consent.md#where-the-opt-out-link-appears).
+- Links and other elements get `role="button"` and a button's keyboard behaviour.
+  A modified click still follows a link.
+- The library manages the `hidden` attribute on these elements, so each shows
+  only while it can act. Keep `hidden` on the opt-out in your markup so that it
+  never flashes. A list item whose only child is hidden collapses with it.
+- Until the library has loaded its configuration, a link keeps its `href`.
+- The library does not change your text; write it in the page's language.
+
+A page without a `data-consent-open` element keeps the floating buttons. A page
+with one has none, so add the opt-out link too; the dialog holds the opt-out
+choices either way. To force it, set `data-consent-shortcuts="always"` or
+`"never"` on the script tag, or the `shortcuts` option in the package. With
+`never`, the page must offer its own way back to the preferences.
+
 ## Regional privacy controls
 
 The regional catalogue selects country and US state profiles from trusted coarse

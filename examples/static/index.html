@@ -19,6 +19,15 @@
         JavaScript consent.</noscript
       >
     </main>
+    <footer>
+      <nav aria-label="Privacy">
+        <a href="/privacy" data-consent-open>Privacy preferences</a>
+        <!-- Stays hidden unless a US profile applies to the visitor. -->
+        <a href="/privacy" data-consent-opt-out hidden
+          >Do not sell or share my personal information</a
+        >
+      </nav>
+    </footer>
     <script type="module">
       import {
         initializeConsent,

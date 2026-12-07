@@ -94,6 +94,12 @@ const server = createServer(async (request, response) => {
       });
       return;
     }
+    if (url.pathname === "/theme.css") {
+      // A theme which sets the display of footer items must not reveal hidden triggers.
+      response.writeHead(200, { "Content-Type": "text/css" });
+      response.end("footer li { display: flex } footer a { display: inline-block }");
+      return;
+    }
     if (url.pathname === "/consent.js" || url.pathname === "/consent.css") {
       response.writeHead(200, {
         "Content-Type": url.pathname.endsWith(".js") ? "text/javascript" : "text/css",
@@ -115,8 +121,13 @@ const server = createServer(async (request, response) => {
       "Cache-Control": "no-store",
       "Content-Security-Policy": `default-src 'self'; script-src 'self' ${vendorHosts.map((host) => `https://${host}`).join(" ")}; style-src 'self'; connect-src 'self' https://provider.test; img-src 'self' https://provider.test; frame-src https://video.example https://www.youtube-nocookie.com`,
     });
+    const footer = url.pathname.startsWith("/footer")
+      ? '<footer><link rel="stylesheet" href="/theme.css"><nav aria-label="Footer"><ul><li><a id="footer-open" href="/privacy" data-consent-open>Cookie preferences</a></li><li><a id="footer-opt-out" href="/privacy" data-consent-opt-out hidden>Do not sell or share my personal information</a></li></ul></nav></footer>'
+      : "";
+    const shortcuts = /-(always|never)$/.exec(url.pathname)?.[1];
+    const attribute = shortcuts ? ` data-consent-shortcuts="${shortcuts}"` : "";
     response.end(
-      `<!doctype html><html lang="${url.pathname === "/uk" ? "uk" : "en"}" ${url.pathname === "/rtl" ? 'dir="rtl"' : ""}><head><meta charset="utf-8"><link rel="stylesheet" href="/consent.css"></head><body><main><h1>Public content</h1><a id="content" href="#content">Content</a><div id="embed"></div>${url.pathname === "/embeds" ? '<div data-consent-embed="player" data-consent-src="https://www.youtube.com/embed/abc123" data-consent-title="Talk"></div>' : ""}</main><script defer src="/consent.js" data-consent-config="/config"></script>${url.pathname === "/duplicate" ? '<script defer src="/consent.js" data-consent-config="/config"></script>' : ""}</body></html>`,
+      `<!doctype html><html lang="${url.pathname === "/uk" ? "uk" : "en"}" ${url.pathname === "/rtl" ? 'dir="rtl"' : ""}><head><meta charset="utf-8"><link rel="stylesheet" href="/consent.css"></head><body><main><h1>Public content</h1><a id="content" href="#content">Content</a><div id="embed"></div>${url.pathname === "/embeds" ? '<div data-consent-embed="player" data-consent-src="https://www.youtube.com/embed/abc123" data-consent-title="Talk"></div>' : ""}</main>${footer}<script defer src="/consent.js" data-consent-config="/config"${attribute}></script>${url.pathname === "/duplicate" ? '<script defer src="/consent.js" data-consent-config="/config"></script>' : ""}</body></html>`,
     );
   } catch {
     response.writeHead(500);
@@ -340,8 +351,12 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
           }
         },
       );
+      const california = () => ({
+        region: selection("us-ca", "US", "a"),
+        regionalPolicy: { rules_version: "2026-12-03", applicable_profiles: [] },
+      });
       await run("persistent opt-out stops a loaded service across tabs", async () => {
-        const { context, page, requests } = await pageAt();
+        const { context, page, requests } = await pageAt("/", california());
         try {
           await page.getByRole("button", { name: "Accept all", exact: true }).click();
           await page.waitForFunction(() => window.rcoolerConsentLayer?.length >= 5);
@@ -489,6 +504,69 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
           }
         },
       );
+      await run("lets footer links replace the floating shortcuts", async () => {
+        const { context, page, requests } = await pageAt("/footer");
+        try {
+          assert.equal(await page.locator(".consent-shortcuts").isHidden(), true);
+          // Not needed outside the US: neither the link nor its list item shows.
+          assert.equal(await page.locator("#footer-opt-out").isHidden(), true);
+          assert.equal(await page.locator("li:has(#footer-opt-out)").isHidden(), true);
+          await page.getByRole("button", { name: "Reject optional", exact: true }).click();
+          const link = page.getByRole("button", { name: "Cookie preferences", exact: true });
+          const returned = () =>
+            page.waitForFunction(() => document.activeElement?.id === "footer-open");
+          for (const key of ["Enter", "Space"]) {
+            await link.focus();
+            await page.keyboard.press(key);
+            assert.equal(await page.getByRole("dialog").isVisible(), true);
+            await page.keyboard.press("Escape");
+            await returned();
+          }
+          await link.click();
+          await page
+            .getByRole("dialog")
+            .getByRole("button", { name: "Close", exact: true })
+            .click();
+          await returned();
+          assert.equal(page.url(), origin + "/footer");
+          assert.deepEqual(requests, []);
+        } finally {
+          await context.close();
+        }
+      });
+      await run("applies a footer opt-out for a US visitor from the keyboard", async () => {
+        const { context, page } = await pageAt("/footer", california());
+        try {
+          const optOut = page.getByRole("button", {
+            name: "Do not sell or share my personal information",
+            exact: true,
+          });
+          await optOut.waitFor();
+          assert.equal(await optOut.count(), 1);
+          await optOut.focus();
+          await page.keyboard.press("Space");
+          await page.waitForFunction(
+            async () => (await window.rcoolerConsent).controller.state.restrictions.sale,
+          );
+          assert.equal(await page.getByRole("dialog").count(), 0);
+          assert.equal(page.url(), origin + "/footer");
+        } finally {
+          await context.close();
+        }
+      });
+      await run("lets a host force the floating shortcuts either way", async () => {
+        for (const [path, visible] of [
+          ["/footer-always", true],
+          ["/plain-never", false],
+        ]) {
+          const { context, page } = await pageAt(path);
+          try {
+            assert.equal(await page.locator(".consent-shortcuts").isVisible(), visible);
+          } finally {
+            await context.close();
+          }
+        }
+      });
       await run("keeps in-page anchors and keyboard focus in place", async () => {
         const { context, page, requests } = await pageAt();
         try {

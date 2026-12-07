@@ -86,6 +86,20 @@
 .consent-shortcuts .consent-action {
   font-size: 0.875rem;
 }
+.consent-no-shortcuts .consent-banner {
+  inset-block-end: 0.75rem;
+  max-block-size: calc(100dvh - 1.5rem);
+}
+/* Host triggers stay hidden even where the theme sets their display. */
+[data-consent-open][hidden],
+[data-consent-opt-out][hidden] {
+  display: none !important;
+}
+/* Kept apart: a browser without :has() drops the whole rule. */
+li:has(> [data-consent-open][hidden]:only-child),
+li:has(> [data-consent-opt-out][hidden]:only-child) {
+  display: none !important;
+}
 .consent-rights {
   display: flex;
   flex-wrap: wrap;
