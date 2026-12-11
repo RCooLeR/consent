@@ -12,6 +12,16 @@
       { "id": "meta", "kind": "meta_pixel", "category": "marketing", "tag_id": "123456789012345" },
       { "id": "tiktok", "kind": "tiktok_pixel", "category": "marketing", "tag_id": "C4ABCDEFGHIJ1234567" },
       { "id": "linkedin", "kind": "linkedin_insight", "category": "marketing", "tag_id": "1234567" },
+      { "id": "pinterest", "kind": "pinterest_tag", "category": "marketing", "tag_id": "2612345678901" },
+      { "id": "x-pixel", "kind": "x_pixel", "category": "marketing", "tag_id": "o1a2b" },
+      { "id": "reddit", "kind": "reddit_pixel", "category": "marketing", "tag_id": "a2_abc123def4" },
+      { "id": "snapchat", "kind": "snapchat_pixel", "category": "marketing", "tag_id": "12345678-1234-4123-8123-1234567890ab" },
+      { "id": "plausible", "kind": "plausible", "category": "analytics", "tag_id": "example.com" },
+      { "id": "matomo", "kind": "matomo", "category": "analytics", "tag_id": "1", "destination": "https://analytics.example.com" },
+      { "id": "umami", "kind": "umami", "category": "analytics", "tag_id": "12345678-1234-4123-8123-1234567890ab" },
+      { "id": "posthog", "kind": "posthog", "category": "analytics", "tag_id": "phc_AbCdEfGhIj1234567890" },
+      { "id": "hotjar", "kind": "hotjar", "category": "analytics", "tag_id": "1234567" },
+      { "id": "cloudflare", "kind": "cloudflare_analytics", "category": "analytics", "tag_id": "0123456789abcdef0123456789abcdef" },
       { "id": "video", "kind": "youtube", "category": "preferences" },
       { "id": "map", "kind": "google_maps", "category": "preferences" }
     ]
@@ -202,6 +212,27 @@
     "valid": false,
     "services": [
       { "id": "ga4", "kind": "ga4", "category": "analytics", "measurement_id": "G-A1", "tag_id": "12345" }
+    ]
+  },
+  {
+    "name": "Matomo without a destination URL",
+    "valid": false,
+    "services": [
+      { "id": "matomo", "kind": "matomo", "category": "analytics", "tag_id": "1" }
+    ]
+  },
+  {
+    "name": "Pinterest tag outside marketing",
+    "valid": false,
+    "services": [
+      { "id": "pinterest", "kind": "pinterest_tag", "category": "analytics", "tag_id": "2612345678901" }
+    ]
+  },
+  {
+    "name": "Cloudflare token with wrong length",
+    "valid": false,
+    "services": [
+      { "id": "cf", "kind": "cloudflare_analytics", "category": "analytics", "tag_id": "abc123" }
     ]
   }
 ]

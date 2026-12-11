@@ -29,6 +29,16 @@ const kindNames: Record<ServiceKind, string> = {
   meta_pixel: "Meta Pixel",
   tiktok_pixel: "TikTok Pixel",
   linkedin_insight: "LinkedIn Insight Tag",
+  pinterest_tag: "Pinterest Tag",
+  x_pixel: "X Pixel",
+  reddit_pixel: "Reddit Pixel",
+  snapchat_pixel: "Snapchat Pixel",
+  plausible: "Plausible Analytics",
+  matomo: "Matomo Analytics",
+  umami: "Umami Analytics",
+  posthog: "PostHog",
+  hotjar: "Hotjar",
+  cloudflare_analytics: "Cloudflare Web Analytics",
   youtube: "YouTube video",
   google_maps: "Google Maps",
 };
@@ -71,7 +81,9 @@ export function ServiceEditor({ service, onChange, onRemove, disabled, t }: Prop
           maxLength={maxLength}
           onChange={(event) => onChange({ ...service, [key]: event.target.value })}
           disabled={disabled}
-          required={key !== "destination"}
+          required={
+            key !== "destination" || Boolean(vendorRules[service.kind]?.requiresDestination)
+          }
         />
       )}
     </FormTableRow>

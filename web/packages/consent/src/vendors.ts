@@ -2,10 +2,10 @@
 // pixels, and the registration of every vendor service a policy declares.
 import { advertisingRestricted, registerGA4, registerGoogleAds, registerGTM } from "./google.js";
 import { appendScript, framed, requireService, watch } from "./tags.js";
-import type { Category, ConsentController, ConsentState, ServiceKind } from "./types.js";
+import type { Category, ConsentController, ConsentState, Service, ServiceKind } from "./types.js";
 
 /** Loads a vendor tag and returns its withdrawal, or undefined when the page already has one. */
-type Load = (tagID: string, signal: AbortSignal) => (() => void) | undefined;
+type Load = (tagID: string, signal: AbortSignal, service: Service) => (() => void) | undefined;
 
 function registerTag(
   controller: ConsentController,
@@ -28,7 +28,7 @@ function registerTag(
       if (withdraw || !context.isAllowed()) return;
       // Confirm the configuration again immediately before contacting the vendor.
       if (!(await controller.recheck()) || withdraw || !context.isAllowed()) return;
-      withdraw = load(context.service.tag_id ?? "", context.signal);
+      withdraw = load(context.service.tag_id ?? "", context.signal, context.service);
       return withdraw;
     },
   });
@@ -248,6 +248,226 @@ export function registerLinkedInInsight(
   });
 }
 
+type PintrkQueue = ((...args: unknown[]) => void) & { queue: unknown[]; version: string };
+
+/** Pinterest Tag, loaded after marketing consent; reload on withdrawal. */
+export function registerPinterestTag(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "pinterest_tag", false, (id) => {
+    const target = window as unknown as { pintrk?: PintrkQueue };
+    if (target.pintrk) return undefined;
+    const pintrk = ((...args: unknown[]) => {
+      pintrk.queue.push(args);
+    }) as PintrkQueue;
+    pintrk.queue = [];
+    pintrk.version = "3.0";
+    target.pintrk = pintrk;
+    pintrk("load", id);
+    pintrk("page");
+    const script = appendScript("https://s.pinimg.com/ct/core.js");
+    return () => script.remove();
+  });
+}
+
+type XQueue = ((...args: unknown[]) => void) & {
+  exe?: (...args: unknown[]) => void;
+  queue: unknown[];
+  version: string;
+};
+
+/** X (Twitter) Pixel, loaded after marketing consent; reload on withdrawal. */
+export function registerXPixel(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "x_pixel", false, (id) => {
+    const target = window as unknown as { twq?: XQueue };
+    if (target.twq) return undefined;
+    const twq = ((...args: unknown[]) => {
+      if (twq.exe) twq.exe(...args);
+      else twq.queue.push(args);
+    }) as XQueue;
+    twq.version = "1.1";
+    twq.queue = [];
+    target.twq = twq;
+    twq("config", id);
+    const script = appendScript("https://static.ads-twitter.com/uwt.js");
+    return () => script.remove();
+  });
+}
+
+type RedditQueue = ((...args: unknown[]) => void) & {
+  sendEvent?: (...args: unknown[]) => void;
+  callQueue: unknown[];
+};
+
+/** Reddit Pixel, loaded after marketing consent; reload on withdrawal. */
+export function registerRedditPixel(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "reddit_pixel", false, (id) => {
+    const target = window as unknown as { rdt?: RedditQueue };
+    if (target.rdt) return undefined;
+    const rdt = ((...args: unknown[]) => {
+      if (rdt.sendEvent) rdt.sendEvent(...args);
+      else rdt.callQueue.push(args);
+    }) as RedditQueue;
+    rdt.callQueue = [];
+    target.rdt = rdt;
+    rdt("init", id);
+    rdt("track", "PageVisit");
+    const script = appendScript("https://www.redditstatic.com/ads/pixel.js");
+    return () => script.remove();
+  });
+}
+
+type SnapQueue = ((...args: unknown[]) => void) & {
+  handleRequest?: (...args: unknown[]) => void;
+  queue: unknown[];
+};
+
+/** Snapchat Pixel, loaded after marketing consent; reload on withdrawal. */
+export function registerSnapchatPixel(
+  controller: ConsentController,
+  serviceID: string,
+): () => void {
+  return registerTag(controller, serviceID, "snapchat_pixel", false, (id) => {
+    const target = window as unknown as { snaptr?: SnapQueue };
+    if (target.snaptr) return undefined;
+    const snaptr = ((...args: unknown[]) => {
+      if (snaptr.handleRequest) snaptr.handleRequest(...args);
+      else snaptr.queue.push(args);
+    }) as SnapQueue;
+    snaptr.queue = [];
+    target.snaptr = snaptr;
+    snaptr("init", id);
+    snaptr("track", "PAGE_VIEW");
+    const script = appendScript("https://sc-static.net/scevent.min.js");
+    return () => script.remove();
+  });
+}
+
+/** Plausible Analytics, loaded after analytics consent (supports self-hosted script URL). */
+export function registerPlausible(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "plausible", false, (id, _signal, service) => {
+    const src = service.destination || "https://plausible.io/js/script.js";
+    if (
+      [...document.querySelectorAll("script[data-domain]")].some(
+        (el) => el.getAttribute("data-domain") === id,
+      )
+    )
+      return undefined;
+    const script = document.createElement("script");
+    script.defer = true;
+    script.setAttribute("data-domain", id);
+    script.src = src;
+    document.head.append(script);
+    return () => script.remove();
+  });
+}
+
+/** Matomo Analytics, loaded after analytics consent against the configured Matomo base URL. */
+export function registerMatomo(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "matomo", false, (id, _signal, service) => {
+    const base = service.destination?.replace(/\/?$/, "/");
+    if (!base) return undefined;
+    const target = window as unknown as { _paq?: unknown[][] };
+    if (target._paq) return undefined;
+    target._paq = [
+      ["trackPageView"],
+      ["enableLinkTracking"],
+      ["setTrackerUrl", `${base}matomo.php`],
+      ["setSiteId", id],
+    ];
+    const script = appendScript(`${base}matomo.js`);
+    return () => script.remove();
+  });
+}
+
+/** Umami Analytics, loaded after analytics consent (supports self-hosted script URL). */
+export function registerUmami(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "umami", false, (id, _signal, service) => {
+    const src = service.destination || "https://cloud.umami.is/script.js";
+    if (
+      [...document.querySelectorAll("script[data-website-id]")].some(
+        (el) => el.getAttribute("data-website-id") === id,
+      )
+    )
+      return undefined;
+    const script = document.createElement("script");
+    script.defer = true;
+    script.setAttribute("data-website-id", id);
+    script.src = src;
+    document.head.append(script);
+    return () => script.remove();
+  });
+}
+
+type PostHogStub = unknown[] & {
+  __SV?: number;
+  _i?: unknown[];
+  init: (key: string, config: Record<string, unknown>, name?: string) => void;
+  opt_out_capturing?: () => void;
+};
+
+/** PostHog Analytics, loaded after analytics consent (US/EU cloud or self-hosted destination). */
+export function registerPostHog(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "posthog", false, (id, _signal, service) => {
+    const target = window as unknown as { posthog?: PostHogStub };
+    if (target.posthog) return undefined;
+    const apiHost = (service.destination || "https://us.i.posthog.com").replace(/\/+$/, "");
+    const assetsHost = apiHost.includes("eu.i.posthog.com")
+      ? "https://eu-assets.i.posthog.com"
+      : apiHost.includes("us.i.posthog.com")
+        ? "https://us-assets.i.posthog.com"
+        : apiHost;
+    const stub = [] as unknown as PostHogStub;
+    stub.__SV = 1;
+    stub._i = [];
+    stub.init = (key, cfg, name) => {
+      stub._i!.push([key, cfg, name ?? "posthog"]);
+    };
+    target.posthog = stub;
+    stub.init(id, { api_host: apiHost, person_profiles: "identified_only" });
+    const script = appendScript(`${assetsHost}/static/array.js`);
+    return () => {
+      target.posthog?.opt_out_capturing?.();
+      script.remove();
+    };
+  });
+}
+
+/** Hotjar UX & heatmaps, loaded after analytics consent; reload on withdrawal. */
+export function registerHotjar(controller: ConsentController, serviceID: string): () => void {
+  return registerTag(controller, serviceID, "hotjar", false, (id) => {
+    const target = window as unknown as {
+      hj?: Queue;
+      _hjSettings?: { hjid: number; hjsv: number };
+    };
+    if (target.hj) return undefined;
+    const hj: Queue = function () {
+      // eslint-disable-next-line prefer-rest-params
+      (hj.q ??= []).push(arguments);
+    };
+    target.hj = hj;
+    target._hjSettings = { hjid: Number(id), hjsv: 6 };
+    const script = appendScript(
+      `https://static.hotjar.com/c/hotjar-${encodeURIComponent(id)}.js?sv=6`,
+    );
+    return () => script.remove();
+  });
+}
+
+/** Cloudflare Web Analytics beacon, loaded after analytics consent. */
+export function registerCloudflareAnalytics(
+  controller: ConsentController,
+  serviceID: string,
+): () => void {
+  return registerTag(controller, serviceID, "cloudflare_analytics", false, (id) => {
+    if (document.querySelector("script[data-cf-beacon]")) return undefined;
+    const script = document.createElement("script");
+    script.defer = true;
+    script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    script.setAttribute("data-cf-beacon", JSON.stringify({ token: id }));
+    document.head.append(script);
+    return () => script.remove();
+  });
+}
+
 const adapters: Partial<
   Record<ServiceKind, (controller: ConsentController, serviceID: string) => () => void>
 > = {
@@ -259,6 +479,16 @@ const adapters: Partial<
   meta_pixel: registerMetaPixel,
   tiktok_pixel: registerTikTokPixel,
   linkedin_insight: registerLinkedInInsight,
+  pinterest_tag: registerPinterestTag,
+  x_pixel: registerXPixel,
+  reddit_pixel: registerRedditPixel,
+  snapchat_pixel: registerSnapchatPixel,
+  plausible: registerPlausible,
+  matomo: registerMatomo,
+  umami: registerUmami,
+  posthog: registerPostHog,
+  hotjar: registerHotjar,
+  cloudflare_analytics: registerCloudflareAnalytics,
 };
 
 /** Connects every declared service which has a built-in tag adapter. */

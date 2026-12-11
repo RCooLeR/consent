@@ -87,6 +87,14 @@ const globals = [
   "lintrk",
   "_linkedin_partner_id",
   "_linkedin_data_partner_ids",
+  "pintrk",
+  "twq",
+  "rdt",
+  "snaptr",
+  "_paq",
+  "posthog",
+  "hj",
+  "_hjSettings",
 ];
 /** A queue's entries as plain arrays, whichever way the vendor stub stores them. */
 function calls(queue: unknown): unknown[] {
@@ -553,6 +561,83 @@ describe("embeds and generic gating", () => {
     await controller.decide(none);
     expect(frames()).toHaveLength(0);
     expect(document.head.querySelectorAll("script")).toHaveLength(0);
+    expect(reload).toHaveBeenCalledOnce();
+  });
+});
+
+describe("extended advertising and analytics vendors", () => {
+  it("loads extra marketing pixels only after marketing consent and removes them on revoke", async () => {
+    const pinterest = service("pinterest", { kind: "pinterest_tag", tag_id: "2612345678901" });
+    const x = service("x", { kind: "x_pixel", tag_id: "o1a2b" });
+    const reddit = service("reddit", { kind: "reddit_pixel", tag_id: "a2_abc123def4" });
+    const snap = service("snap", {
+      kind: "snapchat_pixel",
+      tag_id: "12345678-1234-4123-8123-1234567890ab",
+    });
+    const { controller, reload } = start(config([pinterest, x, reddit, snap]));
+    await settle();
+    expect(sources()).toEqual([]);
+    await controller.decide(marketingOnly);
+    await vi.waitFor(() => expect(sources()).toHaveLength(4));
+    expect(sources()).toEqual([
+      "https://s.pinimg.com/ct/core.js",
+      "https://static.ads-twitter.com/uwt.js",
+      "https://www.redditstatic.com/ads/pixel.js",
+      "https://sc-static.net/scevent.min.js",
+    ]);
+    await controller.decide(none);
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("loads extra analytics vendors only after analytics consent with optional destinations", async () => {
+    const plausible = service("plausible", {
+      kind: "plausible",
+      category: "analytics",
+      tag_id: "example.com",
+    });
+    const matomo = service("matomo", {
+      kind: "matomo",
+      category: "analytics",
+      tag_id: "3",
+      destination: "https://analytics.example.com",
+    });
+    const umami = service("umami", {
+      kind: "umami",
+      category: "analytics",
+      tag_id: "12345678-1234-4123-8123-1234567890ab",
+    });
+    const posthog = service("posthog", {
+      kind: "posthog",
+      category: "analytics",
+      tag_id: "phc_AbCdEfGhIj1234567890",
+      destination: "https://eu.i.posthog.com",
+    });
+    const hotjar = service("hotjar", {
+      kind: "hotjar",
+      category: "analytics",
+      tag_id: "1234567",
+    });
+    const cf = service("cf", {
+      kind: "cloudflare_analytics",
+      category: "analytics",
+      tag_id: "0123456789abcdef0123456789abcdef",
+    });
+    const { controller, reload } = start(config([plausible, matomo, umami, posthog, hotjar, cf]));
+    await settle();
+    expect(sources()).toEqual([]);
+    await controller.decide(analyticsOnly);
+    await vi.waitFor(() => expect(sources()).toHaveLength(6));
+    expect(sources()).toEqual([
+      "https://plausible.io/js/script.js",
+      "https://analytics.example.com/matomo.js",
+      "https://cloud.umami.is/script.js",
+      "https://eu-assets.i.posthog.com/static/array.js",
+      "https://static.hotjar.com/c/hotjar-1234567.js?sv=6",
+      "https://static.cloudflareinsights.com/beacon.min.js",
+    ]);
+    expect(page._hjSettings).toEqual({ hjid: 1234567, hjsv: 6 });
+    expect(page._paq).toContainEqual(["setSiteId", "3"]);
+    await controller.decide(none);
     expect(reload).toHaveBeenCalledOnce();
   });
 });

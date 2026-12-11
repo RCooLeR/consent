@@ -10,6 +10,8 @@ export interface VendorRule {
   /** Shape of tag_id; absent for embeds, which take no identifier. */
   tag?: RegExp;
   categories: readonly Category[];
+  /** Whether an HTTPS destination URL is required (e.g. self-hosted Matomo). */
+  requiresDestination?: boolean;
 }
 /** The built-in vendor kinds. Keep in step with vendorRules in vendors.go. */
 export const vendorRules: Partial<Record<ServiceKind, VendorRule>> = {
@@ -20,6 +22,25 @@ export const vendorRules: Partial<Record<ServiceKind, VendorRule>> = {
   meta_pixel: { tag: /^[0-9]{5,20}$/, categories: ["marketing"] },
   tiktok_pixel: { tag: /^[A-Z0-9]{10,40}$/, categories: ["marketing"] },
   linkedin_insight: { tag: /^[0-9]{3,12}$/, categories: ["marketing"] },
+  pinterest_tag: { tag: /^[0-9]{8,20}$/, categories: ["marketing"] },
+  x_pixel: { tag: /^[a-z0-9]{4,16}$/, categories: ["marketing"] },
+  reddit_pixel: { tag: /^[at]2_[a-z0-9]{4,24}$/, categories: ["marketing"] },
+  snapchat_pixel: {
+    tag: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    categories: ["marketing"],
+  },
+  plausible: {
+    tag: /^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/,
+    categories: ["analytics"],
+  },
+  matomo: { tag: /^[0-9]{1,10}$/, categories: ["analytics"], requiresDestination: true },
+  umami: {
+    tag: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    categories: ["analytics"],
+  },
+  posthog: { tag: /^phc_[A-Za-z0-9_-]{10,80}$/, categories: ["analytics"] },
+  hotjar: { tag: /^[0-9]{4,12}$/, categories: ["analytics"] },
+  cloudflare_analytics: { tag: /^[0-9a-f]{32}$/, categories: ["analytics"] },
   youtube: { categories: optionalCategories },
   google_maps: { categories: optionalCategories },
 };
@@ -367,6 +388,8 @@ export function validatePolicy(value: unknown): value is Policy {
       return false;
     const rule = vendorRules[service.kind as ServiceKind];
     if (rule && !rule.categories.includes(service.category as Category)) return false;
+    if (rule?.requiresDestination && (!service.destination || service.destination === ""))
+      return false;
     if (rule?.tag) {
       // One tag per vendor: each of them owns a single page global.
       if (typeof service.tag_id !== "string" || !rule.tag.test(service.tag_id)) return false;

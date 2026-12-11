@@ -50,8 +50,9 @@ type RegionDefault struct {
 }
 
 type vendorRule struct {
-	tag        *regexp.Regexp // nil for embeds, which take no identifier
-	categories []string
+	tag                 *regexp.Regexp // nil for embeds, which take no identifier
+	categories          []string
+	requiresDestination bool
 }
 
 var optionalCategories = []string{"preferences", "analytics", "marketing"}
@@ -59,15 +60,25 @@ var optionalCategories = []string{"preferences", "analytics", "marketing"}
 // vendorRules lists the built-in vendor kinds. Keep in step with vendorRules in
 // the browser validator.
 var vendorRules = map[string]vendorRule{
-	"gtm":              {regexp.MustCompile(`^GTM-[A-Z0-9]{4,16}$`), optionalCategories},
-	"google_ads":       {regexp.MustCompile(`^AW-[0-9]{5,20}$`), []string{"marketing"}},
-	"clarity":          {regexp.MustCompile(`^[a-z0-9]{4,32}$`), []string{"analytics"}},
-	"uet":              {regexp.MustCompile(`^[0-9]{4,20}$`), []string{"marketing"}},
-	"meta_pixel":       {regexp.MustCompile(`^[0-9]{5,20}$`), []string{"marketing"}},
-	"tiktok_pixel":     {regexp.MustCompile(`^[A-Z0-9]{10,40}$`), []string{"marketing"}},
-	"linkedin_insight": {regexp.MustCompile(`^[0-9]{3,12}$`), []string{"marketing"}},
-	"youtube":          {nil, optionalCategories},
-	"google_maps":      {nil, optionalCategories},
+	"gtm":                  {regexp.MustCompile(`^GTM-[A-Z0-9]{4,16}$`), optionalCategories, false},
+	"google_ads":           {regexp.MustCompile(`^AW-[0-9]{5,20}$`), []string{"marketing"}, false},
+	"clarity":              {regexp.MustCompile(`^[a-z0-9]{4,32}$`), []string{"analytics"}, false},
+	"uet":                  {regexp.MustCompile(`^[0-9]{4,20}$`), []string{"marketing"}, false},
+	"meta_pixel":           {regexp.MustCompile(`^[0-9]{5,20}$`), []string{"marketing"}, false},
+	"tiktok_pixel":         {regexp.MustCompile(`^[A-Z0-9]{10,40}$`), []string{"marketing"}, false},
+	"linkedin_insight":     {regexp.MustCompile(`^[0-9]{3,12}$`), []string{"marketing"}, false},
+	"pinterest_tag":        {regexp.MustCompile(`^[0-9]{8,20}$`), []string{"marketing"}, false},
+	"x_pixel":              {regexp.MustCompile(`^[a-z0-9]{4,16}$`), []string{"marketing"}, false},
+	"reddit_pixel":         {regexp.MustCompile(`^[at]2_[a-z0-9]{4,24}$`), []string{"marketing"}, false},
+	"snapchat_pixel":       {regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`), []string{"marketing"}, false},
+	"plausible":            {regexp.MustCompile(`^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$`), []string{"analytics"}, false},
+	"matomo":               {regexp.MustCompile(`^[0-9]{1,10}$`), []string{"analytics"}, true},
+	"umami":                {regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`), []string{"analytics"}, false},
+	"posthog":              {regexp.MustCompile(`^phc_[A-Za-z0-9_-]{10,80}$`), []string{"analytics"}, false},
+	"hotjar":               {regexp.MustCompile(`^[0-9]{4,12}$`), []string{"analytics"}, false},
+	"cloudflare_analytics": {regexp.MustCompile(`^[0-9a-f]{32}$`), []string{"analytics"}, false},
+	"youtube":              {nil, optionalCategories, false},
+	"google_maps":          {nil, optionalCategories, false},
 }
 
 var (
@@ -97,6 +108,9 @@ func validateVendorService(s Service, tagged map[string]bool) error {
 	}
 	if !slices.Contains(rule.categories, s.Category) {
 		return fmt.Errorf("category %q is not valid for %s", s.Category, s.Kind)
+	}
+	if rule.requiresDestination && s.Destination == "" {
+		return fmt.Errorf("service %q (%s) requires a destination URL", s.ID, s.Kind)
 	}
 	if rule.tag != nil {
 		if tagged[s.Kind] {

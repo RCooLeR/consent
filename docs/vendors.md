@@ -23,6 +23,16 @@ change to it needs a new policy version.
 | `meta_pixel` | `tag_id` `[0-9]{5,20}` | `marketing` |
 | `tiktok_pixel` | `tag_id` `[A-Z0-9]{10,40}` | `marketing` |
 | `linkedin_insight` | `tag_id` `[0-9]{3,12}` (partner ID) | `marketing` |
+| `pinterest_tag` | `tag_id` `[0-9]{8,20}` (tag ID) | `marketing` |
+| `x_pixel` | `tag_id` `[a-z0-9]{4,16}` (pixel ID) | `marketing` |
+| `reddit_pixel` | `tag_id` `[at]2_[a-z0-9]{4,24}` (pixel ID) | `marketing` |
+| `snapchat_pixel` | `tag_id` lowercase UUID | `marketing` |
+| `plausible` | `tag_id` domain name (optional `destination` script URL) | `analytics` |
+| `matomo` | `tag_id` `[0-9]{1,10}` (site ID) + required `destination` base URL | `analytics` |
+| `umami` | `tag_id` website UUID (optional `destination` script URL) | `analytics` |
+| `posthog` | `tag_id` `phc_[A-Za-z0-9_-]{10,80}` (optional `destination` API host) | `analytics` |
+| `hotjar` | `tag_id` `[0-9]{4,12}` (site ID) | `analytics` |
+| `cloudflare_analytics` | `tag_id` `[0-9a-f]{32}` (beacon token) | `analytics` |
 | `youtube`, `google_maps` | none | `preferences`, `analytics`, `marketing` |
 
 Each kind with an identifier may appear once. The formats are bounds chosen by
