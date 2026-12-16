@@ -82,7 +82,7 @@ func (s *Store) Record(ctx context.Context, p consent.Policy, submission consent
 	if now.IsZero() {
 		return consent.Receipt{}, errors.New("server timestamp is required")
 	}
-	receipt := consent.Receipt{ID: hex.EncodeToString(random[:]), Submission: submission, Policy: clone(p), ReceivedAt: now.UTC(), ExpiresAt: submission.DecidedAt.UTC().Add(time.Duration(p.ExpiresAfterDays) * 24 * time.Hour)}
+	receipt := consent.Receipt{ID: hex.EncodeToString(random[:]), Submission: submission, Policy: clone(p), ReceivedAt: now.UTC(), ExpiresAt: p.ChoiceExpiry(submission.DecidedAt)}
 	s.policies[policyKey(p)] = clone(p)
 	s.receipts[key] = clone(receipt)
 	return clone(receipt), nil
@@ -95,6 +95,11 @@ func (s *Store) Purge(now time.Time) (receipts, policies int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for key, r := range s.receipts {
+		// Anonymous submissions cannot revoke another visitor's proof by naming a receipt ID.
+		// Keep evidence for until-change policies until the host retires that policy.
+		if r.Policy.RememberUntilChange && policyKey(s.active[r.Policy.Site]) == policyKey(r.Policy) {
+			continue
+		}
 		if !r.ReceivedAt.Add(time.Duration(r.Policy.RetentionDays) * 24 * time.Hour).After(now) {
 			delete(s.receipts, key)
 			receipts++

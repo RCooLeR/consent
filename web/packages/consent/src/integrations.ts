@@ -8,6 +8,7 @@ import type {
   ServiceKind,
 } from "./types.js";
 import type { ConsentUI } from "./ui.js";
+import { localized } from "./regional.js";
 import { safeURL } from "./validation.js";
 
 const sameAddress = (first: string, second: string) => new URL(first).href === new URL(second).href;
@@ -116,7 +117,10 @@ export function mountIframePlaceholder(
     controller.state.config.policy.services.find((item) => item.id === serviceID);
   const declared = service();
   const rule = declared && embedRules[declared.kind];
-  const clickToLoad = options.clickToLoad ?? rule !== undefined;
+  const clickToLoad =
+    (options.clickToLoad ?? rule !== undefined) &&
+    Boolean(rule) &&
+    (!controller.state.config.receipt_url || controller.state.config.receipt_version === 2);
   const labels = options.ui.labels;
   const provider = declared?.provider ?? "";
   const placeholder = document.createElement("div");
@@ -138,6 +142,23 @@ export function mountIframePlaceholder(
     return node;
   };
   placeholder.append(message);
+  if (declared && clickToLoad) {
+    const purpose = document.createElement("p");
+    purpose.textContent =
+      localized(declared.descriptions ?? {}, document.documentElement.lang)?.value ??
+      declared.description;
+    const storage = document.createElement("p");
+    storage.textContent = declared.storage
+      .map((item) => item.name + " (" + item.type + ")")
+      .join(", ");
+    const policy = document.createElement("a");
+    policy.textContent = labels?.privacy ?? "Privacy policy";
+    policy.href = declared.policy_url;
+    policy.rel = "noopener noreferrer";
+    placeholder.append(purpose, storage, policy);
+  }
+  let mounted = true;
+  const sameService = () => JSON.stringify(declared) === JSON.stringify(service());
   let permitted: string | undefined;
   /** The decision which was current when the visitor asked for this one frame. */
   let clicked: number | undefined;
@@ -167,12 +188,34 @@ export function mountIframePlaceholder(
     placeholder.append(
       button(options.loadLabel ?? labels?.loadContent ?? "Load content", (node) => {
         // An unavailable configuration, page or restriction leaves only the preferences.
-        if (!controller.isEligible(serviceID)) {
+        if (
+          !controller.isEligible(serviceID) ||
+          !sameService() ||
+          !frameAddress(service(), options.source)
+        ) {
           options.ui.open(node);
           return;
         }
-        clicked = controller.state.sequence;
-        refresh();
+        const start = controller.state.sequence;
+        if (!controller.state.config.receipt_url) {
+          clicked = start;
+          refresh();
+          return;
+        }
+        node.disabled = true;
+        void controller.authorizeFrame(serviceID).then((approved) => {
+          node.disabled = false;
+          if (
+            !mounted ||
+            !approved ||
+            controller.state.sequence !== start ||
+            !sameService() ||
+            !controller.isEligible(serviceID)
+          )
+            return;
+          clicked = start;
+          refresh();
+        });
       }),
     );
   placeholder.append(
@@ -200,7 +243,7 @@ export function mountIframePlaceholder(
       !state.pending &&
       category !== "necessary" &&
       !(category && state.choices[category]);
-    if (!refusedSince && controller.isEligible(serviceID)) return;
+    if (!refusedSince && sameService() && controller.isEligible(serviceID)) return;
     clicked = undefined;
     refresh();
   });
@@ -244,6 +287,7 @@ export function mountIframePlaceholder(
     // A repeated disposer must not forget a group which a later mount has created.
     if (disposed) return;
     disposed = true;
+    mounted = false;
     unsubscribe();
     clicked = undefined;
     mount.cleanup();

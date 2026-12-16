@@ -16,6 +16,7 @@ const publicConfig = () => ({
   policy,
   allowed_services: policy.services.map((service) => service.id),
   receipt_url: "/receipts",
+  receipt_version: 2,
   recheck_after_seconds: 1,
   ...(region ? { region } : {}),
 });
@@ -28,6 +29,7 @@ const vendor = (id, kind, category, fields = {}) => ({
   kind,
   policy_url: "/privacy",
   storage: [],
+  processing: { sale: false, sharing: false, targeted_advertising: false, sensitive_data: false },
   ...fields,
 });
 const vendorServices = [
@@ -153,6 +155,16 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
         region = options.region;
         if (options.regionalPolicy) policy.regional = options.regionalPolicy;
         if (options.services) policy.services = structuredClone(options.services);
+        else
+          for (const item of policy.services)
+            item.processing = {
+              sale:
+                Boolean(options.gpc || options.region?.profile_id === "us-ca") &&
+                item.kind === "ga4",
+              sharing: false,
+              targeted_advertising: false,
+              sensitive_data: false,
+            };
         if (options.vendors) policy.vendors = options.vendors;
         const context = await browser.newContext(
           options.mobile ? { viewport: { width: 375, height: 700 } } : {},
@@ -355,6 +367,105 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
         region: selection("us-ca", "US", "a"),
         regionalPolicy: { rules_version: "2026-12-03", applicable_profiles: [] },
       });
+      await run("a stale preference dialog cannot undo an opt-out in a second tab", async () => {
+        const service = vendor("seller", "custom", "marketing", {
+          processing: {
+            sale: true,
+            sharing: false,
+            targeted_advertising: false,
+            sensitive_data: false,
+          },
+        });
+        const { context, page } = await pageAt("/", {
+          ...california(),
+          services: [service, vendor("preferences", "custom", "preferences")],
+        });
+        try {
+          await page.evaluate(async () => {
+            window.activations = 0;
+            (await window.rcoolerConsent).controller.register("seller", {
+              activate: () => {
+                window.activations++;
+              },
+            });
+          });
+          await page.getByRole("button", { name: "Accept all" }).click();
+          await page.waitForFunction(() => window.activations === 1);
+          await page.getByRole("button", { name: "Privacy preferences" }).click();
+          const other = await context.newPage();
+          await other.goto(origin + "/");
+          const posts = [];
+          context.on("request", (request) => {
+            if (request.url() === origin + "/receipts") posts.push(request.postDataJSON());
+          });
+          await other.locator(".consent-optout").click();
+          const event = await other.evaluate(
+            async () => (await window.rcoolerConsent).controller.state.event_id,
+          );
+          await page.waitForFunction(async (id) => {
+            const { state } = (await window.rcoolerConsent).controller;
+            return (
+              state.event_id === id &&
+              state.restrictions.sale &&
+              state.delivery === "received" &&
+              state.choices.preferences
+            );
+          }, event);
+          const dialog = page.getByRole("dialog");
+          assert.equal(await dialog.locator("[name=restrict_sale]").isChecked(), true);
+          await dialog.getByRole("checkbox", { name: "Preferences", exact: true }).uncheck();
+          await dialog.getByRole("button", { name: "Save preferences" }).click();
+          await dialog.waitFor({ state: "hidden" });
+          const state = await page.evaluate(
+            async () => (await window.rcoolerConsent).controller.state,
+          );
+          assert.equal(state.restrictions.sale, true);
+          assert.equal(state.choices.preferences, false);
+          assert.equal(await page.evaluate(() => window.activations), 1);
+          assert.deepEqual(
+            posts.map((item) => item.evidence.action),
+            ["opt_out", "preferences"],
+          );
+          assert.ok(posts.every((item) => item.restrictions.sale));
+        } finally {
+          await context.close();
+        }
+      });
+      await run(
+        "a saved choice survives a fresh browser context and a failed recheck",
+        async () => {
+          const { context, page } = await pageAt("/", {
+            services: [vendor("metrics", "custom", "analytics")],
+          });
+          try {
+            await page.getByRole("button", { name: "Accept all" }).click();
+            await page.waitForFunction(async () =>
+              (await window.rcoolerConsent).controller.isAllowed("metrics"),
+            );
+            await page.route("**/config?**", (route) => route.fulfill({ status: 503 }));
+            await page.evaluate(async () => (await window.rcoolerConsent).controller.recheck());
+            assert.equal(await page.locator(".consent-banner").isHidden(), true);
+            const second = await browser.newContext({ storageState: await context.storageState() });
+            try {
+              const reopened = await second.newPage();
+              let receipts = 0;
+              reopened.on("request", (req) => {
+                if (req.url() === origin + "/receipts") receipts++;
+              });
+              await reopened.goto(origin + "/");
+              await reopened.waitForFunction(async () =>
+                (await window.rcoolerConsent).controller.isAllowed("metrics"),
+              );
+              assert.equal(await reopened.locator(".consent-banner").isHidden(), true);
+              assert.equal(receipts, 0);
+            } finally {
+              await second.close();
+            }
+          } finally {
+            await context.close();
+          }
+        },
+      );
       await run("persistent opt-out stops a loaded service across tabs", async () => {
         const { context, page, requests } = await pageAt("/", california());
         try {
@@ -428,7 +539,13 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
             regionalPolicy,
           });
           try {
-            assert.equal(await page.getByText("California privacy notice").isVisible(), true);
+            assert.equal(
+              await page
+                .locator(".consent-banner")
+                .getByText("California privacy notice")
+                .isVisible(),
+              true,
+            );
             await page.getByRole("button", { name: "Accept all", exact: true }).click();
             await page.waitForFunction(() => window.rcoolerConsentLayer?.length >= 5);
             const loaded = page.waitForEvent("load");
@@ -437,7 +554,7 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
               void (await window.rcoolerConsent).controller.recheck();
             });
             await loaded;
-            await page.getByText("Colorado privacy notice").waitFor();
+            await page.locator(".consent-banner").getByText("Colorado privacy notice").waitFor();
             const state = await page.evaluate(
               async () => (await window.rcoolerConsent).controller.state,
             );
@@ -594,7 +711,7 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
           const dialog = page.getByRole("dialog");
           await dialog.getByRole("checkbox", { name: "Analytics", exact: true }).check();
           await dialog.getByRole("button", { name: "Save preferences", exact: true }).click();
-          await dialog.getByRole("alert").filter({ hasText: "could not be saved" }).waitFor();
+          await dialog.getByRole("alert").filter({ hasText: "has not confirmed" }).waitFor();
           assert.equal(await dialog.isVisible(), true);
         } finally {
           await context.close();
@@ -652,7 +769,7 @@ for (const name of (process.env.CONSENT_BROWSERS ?? "chromium,firefox,webkit").s
             assert.equal(await page.getByRole("dialog").isVisible(), true);
             assert.equal(
               await page
-                .getByRole("checkbox", { name: "Налаштування", exact: true })
+                .getByRole("checkbox", { name: "Аналітика", exact: true })
                 .evaluate((node) => node === document.activeElement),
               true,
             );

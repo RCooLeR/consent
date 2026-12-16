@@ -85,6 +85,31 @@ func TestOriginBoundJSONAndIdempotentReceipt(t *testing.T) {
 	}
 }
 
+func TestReceiptsAcceptVersionedBrowserEvidence(t *testing.T) {
+	h, s, _ := setup(t, nil)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "https://example.test/consent/config", nil))
+	var c consent.Config
+	if err := json.Unmarshal(w.Body.Bytes(), &c); err != nil || c.ReceiptVersion != 2 {
+		t.Fatal("missing receipt capability", err)
+	}
+	s.Evidence = &consent.Evidence{Action: "accept", Channel: "browser", ControlsRevision: "2026-12-16", Controls: "en", Notices: map[string]string{"base": "en"}}
+	body, _ := json.Marshal(s)
+	first := post(h, string(body), "https://example.test", "application/json")
+	if first.Code != 200 {
+		t.Fatal(first.Code, first.Body.String())
+	}
+	again := post(h, string(body), "https://example.test", "application/json")
+	if again.Body.String() != first.Body.String() {
+		t.Fatal("different receipt on retry")
+	}
+	s.Evidence.Action = "reject"
+	body, _ = json.Marshal(s)
+	if denied := post(h, string(body), "https://example.test", "application/json"); denied.Code != 400 {
+		t.Fatal("accepted incompatible refusal evidence")
+	}
+}
+
 func TestFailureStalePolicyAndBoundedInput(t *testing.T) {
 	h, s, _ := setup(t, nil)
 	s.Epoch = "restored"

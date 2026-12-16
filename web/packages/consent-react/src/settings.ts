@@ -6,6 +6,7 @@ export interface ConsentSettingsValue {
   enabled: boolean;
   notices: Record<string, Notice>;
   choice_ttl_days: number;
+  remember_until_change?: boolean;
   receipt_retention_days: number;
   services: Service[];
   regional?: RegionalPolicy;
@@ -23,6 +24,7 @@ export function previewPolicy(
     epoch: "preview",
     version: 1,
     expires_after_days: value.choice_ttl_days,
+    ...(value.remember_until_change ? { remember_until_change: true } : {}),
     retention_days: value.receipt_retention_days,
     notices: value.notices,
     services: [...value.services, ...managedServices],

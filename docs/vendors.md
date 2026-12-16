@@ -1,8 +1,7 @@
 # Vendor tags
 
-Built-in adapters connect Google (GA4, Google Ads, Tag Manager), Microsoft
-(Clarity, Advertising UET), the Meta, TikTok and LinkedIn pixels, and YouTube and
-Google Maps embeds. `initializeConsent` registers every declared vendor service.
+Built-in adapters connect Google, Microsoft, social advertising pixels,
+analytics tools and replay services, and YouTube and Google Maps embeds. `initializeConsent` registers every declared vendor service.
 Vendor behaviour below follows the vendors' documentation as read on 2026-12-05.
 It is not legal advice: the operator decides what to declare, which category and
 mode to use, and what to tell visitors.
@@ -48,7 +47,7 @@ The optional `vendors` object holds the shared settings:
     "wait_for_update_ms": 500,
     "ads_data_redaction": true,
     "url_passthrough": false,
-    "region_defaults": [{ "regions": ["US-CA"], "granted": ["analytics_storage"] }]
+    "region_defaults": []
   }
 }
 ```
@@ -57,9 +56,8 @@ The optional `vendors` object holds the shared settings:
 - `ga4_delivery` (`direct` or `gtm`) is required when both `ga4` and `gtm` are
   declared. `gtm` also needs the container in the `analytics` category.
 - `wait_for_update_ms` (0–10000) becomes Google's `wait_for_update`.
-- `region_defaults` need `advanced` mode. `regions` are ISO 3166-2 codes, each
-  used once; `granted` lists `ad_storage`, `ad_user_data`, `ad_personalization`,
-  `analytics_storage`, `functionality_storage` or `personalization_storage`.
+- Keep `region_defaults` empty. Legacy advanced policies can still be read.
+  The adapters ignore all pre-choice grants and clean denied storage everywhere.
 
 ## Basic and advanced mode
 
@@ -68,13 +66,14 @@ The optional `vendors` object holds the shared settings:
 | GA4, Google Ads, GTM | load after the category grant | load on eligible pages with denied defaults |
 | Clarity | loads after the grant | loads with denied signals (Clarity collects without cookies) |
 | Microsoft UET | loads after the grant | loads with `ad_storage` denied |
-| Meta, TikTok, LinkedIn, embeds, generic scripts | load after the grant | unchanged: load after the grant |
+| Other advertising, analytics and replay tags, embeds and generic scripts | load after permission | load after permission |
 
 In advanced mode Google and Microsoft receive requests before any choice. That is
 a product and legal decision, so basic is the default. Privacy restrictions
 (including Global Privacy Control) and page eligibility still apply in both modes:
-a service without a reviewed `processing` declaration does not load at all while a
-restriction is active.
+every service needs a reviewed `processing` declaration. Unreviewed, sensitive
+or separately authorized uses stay off. A custom adapter cannot opt itself
+into denied mode.
 
 A loaded vendor script cannot be stopped in place. When its permission,
 eligibility or configuration ends, the adapter sends the vendor's denial, declared
@@ -84,16 +83,16 @@ sends the denial.
 ## Google
 
 All seven Consent Mode types are set by `gtag('consent','default', …)` before any
-Google script or the container is inserted, then any regional defaults,
+Google script or the container is inserted, followed by
 `ads_data_redaction` and `url_passthrough`, then a `consent update` for a
 returning visitor's stored choice. Every later choice sends another update.
 Everything is denied by default except `security_storage`.
 
 | Consent type | Granted when |
 | --- | --- |
-| `ad_storage`, `ad_user_data`, `ad_personalization` | marketing granted, no sale, sharing or advertising restriction, and the page may run a `google_ads` or `gtm` service |
-| `analytics_storage` | analytics granted and, where GA4 is declared, the page may run it |
-| `functionality_storage`, `personalization_storage` | preferences granted |
+| `ad_storage`, `ad_user_data`, `ad_personalization` | marketing granted, no sale, sharing or advertising restriction, and the declared Ads destination is permitted, or an eligible marketing container if Ads is absent |
+| `analytics_storage` | the GA4 destination is permitted, including its delivering container when applicable, or an authorized analytics container when GA4 is absent |
+| `functionality_storage`, `personalization_storage` | a preferences container is permitted |
 | `security_storage` | always |
 
 A GA4-only site therefore keeps advertising denied whatever the visitor accepts.
@@ -101,11 +100,6 @@ Direct GA4 keeps its earlier rules: one sanitized `page_view`, Google signals an
 ad personalization off, and nothing on addresses with a query or fragment. Google
 Ads and Tag Manager load on every page the host marks eligible, including
 addresses carrying click identifiers; the host decides which those are.
-
-Regional defaults relax what Google tags assume **before** a choice in those
-regions, using Google's own location estimate. They depart from this library's
-opt-in floor and do not change when this library activates anything. Leave them
-empty unless the operator has decided otherwise. Restrictions override them.
 
 ### Tag Manager
 
@@ -119,16 +113,18 @@ includes, and cannot order consent ahead of it. Each state change pushes:
   rcooler_consent: { decided: true, preferences: false, analytics: true, marketing: false } }
 ```
 
-`marketing` is false while a restriction blocks advertising. In the container:
+The event carries only effective permissions for the container and its
+declared destinations. Configure and verify every child separately. An
+allowed container cannot authorize a new recipient.
 
 - Google tags read Consent Mode themselves. Give every other tag a trigger on
   `rcooler_consent_update` with a condition on `rcooler_consent.*`, or an
   additional consent check. In basic mode the container loads once its own
   category is granted, so unchecked custom HTML tags would then run.
-- With `ga4_delivery: "gtm"` the library never loads gtag.js for GA4. Before the
-  container it pushes `rcooler_ga4_measurement_id` and `rcooler_page_location`
-  (origin and path only), and only on pages eligible for GA4. Use the first as
-  the GA4 tag's measurement ID and the second as `page_location`.
+- With `ga4_delivery: "gtm"` the library never loads gtag.js for GA4. The update
+  event carries `rcooler_ga4_measurement_id` and `rcooler_page_location`
+  (origin and path only) when both GA4 and its container may run. Both
+  fields are null while permission is absent.
 - Google advises Tag Manager templates (`setDefaultConsentState`) over on-page
   `gtag` commands, and documents the on-page form used here for sites without a
   template. Do not configure a second consent default inside the container.
@@ -154,6 +150,14 @@ Without a default UET assumes consent in most countries.
   configuration failure only sends `holdConsent`.
 - LinkedIn offers no consent API: the Insight Tag is only gated.
 
+Pinterest, X, Reddit and Snapchat tags can transmit page and campaign
+information. Plausible, Matomo, Umami and Cloudflare can transmit page
+information to the configured analytics endpoint. Check PostHog and Hotjar
+for interaction capture, masking and recording settings. Exclude sensitive
+pages. Revocation removes the inserted scripts, clears declared browser storage
+and reloads the page for these vendors. The PostHog adapter also calls
+`opt_out_capturing` when provided. Handle previously collected data separately.
+
 No `<noscript>` pixel image is ever emitted.
 
 ## Embeds and other vendors
@@ -162,7 +166,9 @@ No `<noscript>` pixel image is ever emitted.
 personalization but is not a promise of no storage. `google_maps` accepts
 `https://www.google.com/maps/embed` addresses. Both offer **click-to-load**: a
 button loads that one frame for the current page view, without granting the
-category or creating a receipt. A later refusal, a restriction or a
+category. When using receipts, the frame waits for an acknowledged version 2
+`embed` action. With a legacy endpoint the category controls remain available.
+A later refusal, a restriction or a
 configuration failure removes it. Vendors without an adapter use the generic
 `iframe` and `script` kinds, which require the exact declared `destination`.
 
@@ -190,7 +196,10 @@ HttpOnly cookies cannot be cleared from the page.
 
 A restrictive policy must allow the scripts each adapter inserts:
 `www.googletagmanager.com`, `www.clarity.ms`, `bat.bing.com`,
-`connect.facebook.net`, `analytics.tiktok.com`, `snap.licdn.com`, and frames from
+`connect.facebook.net`, `analytics.tiktok.com`, `snap.licdn.com`,
+`s.pinimg.com`, `static.ads-twitter.com`, `www.redditstatic.com`, `sc-static.net`,
+`plausible.io`, `cloud.umami.is`, the configured Matomo and PostHog hosts,
+`static.hotjar.com`, `static.cloudflareinsights.com`, and frames from
 `www.youtube-nocookie.com` and `www.google.com`. Collection, image and further
 script hosts vary by vendor and region: follow each vendor's current CSP guidance.
 

@@ -171,6 +171,13 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	if s.Evidence != nil && s.Evidence.Action == "embed" {
+		// A scoped click is never a category grant. Check only this declared destination.
+		if s.Restrictions == nil || s.PrivacySignals == nil || !c.ServiceAllowed(s.Evidence.ServiceID, consent.Choices{Marketing: true, Preferences: true, Analytics: true}, *s.Restrictions, s.PrivacySignals.GPC) {
+			writeError(w, 409, "service_unavailable")
+			return
+		}
+	}
 	receipt, err := h.options.Store.Record(r.Context(), c.Policy, s, now)
 	if err != nil {
 		switch {
@@ -203,6 +210,7 @@ func (h *handler) current(ctx context.Context) (consent.Config, error) {
 	if c.RecheckAfterSeconds == 0 {
 		c.RecheckAfterSeconds = 10
 	}
+	c.ReceiptVersion = 2
 	if c.ReceiptURL == "" {
 		c.ReceiptURL = h.options.ReceiptsPath
 	}

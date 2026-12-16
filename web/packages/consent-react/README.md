@@ -31,3 +31,10 @@ and preview; provide the same list to the editor, preview, and `validSettings`.
 The preview uses temporary choices, does not activate services and leaves the
 browser's storage and cookies alone. Declaring or deleting a service does not
 install or remove its integration on the site.
+
+Persist `remember_until_change`, the reviewed service flags and translations,
+and the entire regional object including `profile_rights` and `blocked_services`.
+Migrate old regional policies to the current `regionalRulesVersion` with a new
+policy version to enable country-specific routing. Changing the preview
+location never changes the visitor's real location. A positive browser Global
+Privacy Control signal also applies in the preview.

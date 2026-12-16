@@ -11,7 +11,7 @@ import (
 )
 
 func testPolicy() consent.Policy {
-	return consent.Policy{SchemaVersion: 1, Site: "example", Epoch: "epoch-1", Version: 1, ExpiresAfterDays: 180, RetentionDays: 1, Notices: map[string]consent.Notice{"en": {Title: "Privacy", Description: "Choose services.", PrivacyURL: "/privacy"}}, Services: []consent.Service{}}
+	return consent.Policy{SchemaVersion: 1, Site: "example", Epoch: "epoch-1", Version: 1, ExpiresAfterDays: 1, RetentionDays: 1, Notices: map[string]consent.Notice{"en": {Title: "Privacy", Description: "Choose services.", PrivacyURL: "/privacy"}}, Services: []consent.Service{}}
 }
 func testSubmission(p consent.Policy, now time.Time) consent.Submission {
 	return consent.Submission{EventID: "event-1", Site: p.Site, Epoch: p.Epoch, PolicyVersion: p.Version, Locale: "en", Choices: consent.Choices{Analytics: true}, DecidedAt: now, Sequence: 1}
@@ -68,6 +68,31 @@ func TestConcurrentIdempotencyAndIsolation(t *testing.T) {
 	}
 	if receipts, _ := store.Counts(); receipts != 2 {
 		t.Fatalf("got %d receipts", receipts)
+	}
+}
+
+func TestUntilChangeEvidenceSurvivesWhilePolicyActive(t *testing.T) {
+	store := New()
+	p := testPolicy()
+	p.RememberUntilChange = true
+	if err := store.ActivatePolicy(p); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	receipt, err := store.Record(context.Background(), p, testSubmission(p, now), now)
+	if err != nil || receipt.ExpiresAt.Year() != 9999 {
+		t.Fatal(receipt.ExpiresAt, err)
+	}
+	later := now.AddDate(2, 0, 0)
+	if n, _ := store.Purge(later); n != 0 {
+		t.Fatal("purged active consent evidence")
+	}
+	p.Version++
+	if err := store.ActivatePolicy(p); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := store.Purge(later); n != 1 {
+		t.Fatal("did not retire expired evidence")
 	}
 }
 

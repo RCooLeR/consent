@@ -1,6 +1,9 @@
+import { supportsDeniedMode } from "./tags.js";
 import { fetchJSON, sameOriginURL } from "./network.js";
 import { deniedChoices, noRestrictions } from "./types.js";
 import {
+  blockedInRegion,
+  localized,
   regionalNotices,
   restrictionNames,
   serviceRestricted,
@@ -11,6 +14,7 @@ import type {
   ConsentController,
   ConsentState,
   Decision,
+  Evidence,
   PublicConfig,
   PrivacyRestrictions,
   ReceiptResponse,
@@ -18,7 +22,7 @@ import type {
   ServiceAdapter,
   StorageDeclaration,
 } from "./types.js";
-import { resolveNoticeLocale, validateConfig, validChoices } from "./validation.js";
+import { validateConfig, validChoices } from "./validation.js";
 
 export interface ConsentOptions {
   config: PublicConfig;
@@ -34,9 +38,13 @@ export interface ConsentOptions {
   events?: Pick<Window, "addEventListener" | "removeEventListener">;
   /** Hosts/tests may supply a privacy signal; it can only add to the server signal. */
   privacySignal?: () => boolean;
+  /** Revision of host-supplied translations or headless controls. */
+  controlsRevision?: string;
+  controlsLocale?: string;
 }
 interface Registration {
   adapter: ServiceAdapter;
+  signature: string;
   abort?: AbortController;
   cleanup?: () => void;
   started: boolean;
@@ -44,10 +52,39 @@ interface Registration {
 const hasGrant = (choices: Choices) => Object.values(choices).some(Boolean);
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
+// JSON objects can arrive in a different key order after a restart or from a different
+// server. Keep comparisons stable for the policy, open dialogs and service registrations.
+function copyConfig(config: PublicConfig): PublicConfig {
+  return JSON.parse(
+    JSON.stringify(config, (_key, value: unknown) => {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+      const fields = value as Record<string, unknown>;
+      return Object.fromEntries(
+        Object.keys(fields)
+          .sort()
+          .map((key) => [key, fields[key]]),
+      );
+    }),
+  ) as PublicConfig;
+}
+
 /** No optional resource is created by this state machine without an explicit adapter. */
 export function createConsent(options: ConsentOptions): ConsentController {
+  return createController(options, false);
+}
+
+/** Only initializeConsent can supply a configuration it just fetched and validated. */
+export function createController(
+  options: ConsentOptions,
+  freshFromServer: boolean,
+): ConsentController {
+  if (
+    options.controlsRevision !== undefined &&
+    !/^[A-Za-z0-9_-]{1,128}$/.test(options.controlsRevision)
+  )
+    throw new Error("Invalid controls revision");
   if (!validateConfig(options.config)) throw new Error("Invalid consent configuration");
-  let config = clone(options.config);
+  let config = copyConfig(options.config);
   const now = options.now ?? Date.now;
   const origin = options.origin ?? location.origin;
   const reload = options.reload ?? (() => location.reload());
@@ -69,10 +106,10 @@ export function createConsent(options: ConsentOptions): ConsentController {
   const privacyKey = `rcooler.consent.privacy.v1.${config.policy.site}`;
   const listeners = new Set<(state: ConsentState) => void>();
   const registrations = new Map<string, Registration>();
-  const retries = new Set<ReturnType<typeof setTimeout>>();
+
   let generation = 0;
   let destroyed = false;
-  let healthy = config.enabled && !configURL;
+  let healthy = config.enabled && (!configURL || freshFromServer);
   let checking: Promise<boolean> | undefined;
   let pending = false;
   let error: string | null = null;
@@ -84,16 +121,18 @@ export function createConsent(options: ConsentOptions): ConsentController {
   let reloadRequested = false;
   let restrictions = readRestrictions();
   let lastSignal = gpc();
+  let delivering: string | undefined;
+  let failedDelivery = false;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
   function gpc(): boolean {
     try {
       return (
         config.privacy_signals?.gpc === true ||
-        (options.privacySignal
-          ? options.privacySignal()
-          : typeof navigator !== "undefined" &&
-            (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ===
-              true)
+        (typeof navigator !== "undefined" &&
+          (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ===
+            true) ||
+        options.privacySignal?.() === true
       );
     } catch {
       // A failing injected signal provider cannot restore an optional permission.
@@ -128,17 +167,21 @@ export function createConsent(options: ConsentOptions): ConsentController {
     }
   }
 
+  function choiceExpiry(decidedAt: number): number {
+    return config.policy.remember_until_change
+      ? Date.UTC(9999, 11, 31, 23, 59, 59)
+      : decidedAt + config.policy.expires_after_days * 86400000;
+  }
   function read(): Decision | null {
     try {
       const raw = storage?.getItem(key) ?? "null";
-      if (raw.length > 16384) return null;
+      if (raw.length > 32768) return null;
       const value = JSON.parse(raw) as Decision | null;
       if (
         !value ||
         value.site !== config.policy.site ||
         value.epoch !== config.policy.epoch ||
         value.policy_version !== config.policy.version ||
-        (value.region?.selection_id ?? "") !== (config.region?.selection_id ?? "") ||
         (value.restrictions !== undefined && !validRestrictions(value.restrictions)) ||
         (config.region &&
           (!validRestrictions(value.restrictions) ||
@@ -157,15 +200,31 @@ export function createConsent(options: ConsentOptions): ConsentController {
         value.sequence <= 0 ||
         !Number.isFinite(value.expires_at) ||
         value.expires_at <= now() ||
-        value.expires_at >
-          Date.parse(value.decided_at) + config.policy.expires_after_days * 86400000 ||
+        value.expires_at > choiceExpiry(Date.parse(value.decided_at)) ||
         !Number.isFinite(Date.parse(value.decided_at)) ||
         Date.parse(value.decided_at) > now() + 60000 ||
         typeof value.acknowledged !== "boolean" ||
+        (value.awaiting_receipt !== undefined &&
+          (value.awaiting_receipt !== true ||
+            value.acknowledged ||
+            !config.receipt_url ||
+            value.receipt_url !== config.receipt_url)) ||
         (hasGrant(value.choices) &&
+          !value.awaiting_receipt &&
           (!value.acknowledged || (config.receipt_url && !value.receipt_id)))
       )
         return null;
+      const selectionChanged =
+        (value.region?.selection_id ?? "") !== (config.region?.selection_id ?? "");
+      if (
+        hasGrant(value.choices) &&
+        (selectionChanged || (value.receipt_url && value.receipt_url !== config.receipt_url))
+      )
+        return null;
+      // A withdrawal survives a location change. Never submit it under a different location.
+      if (selectionChanged && value.awaiting_receipt) failedDelivery = true;
+      // A positive signal suppresses marketing permanently for this choice, including older records.
+      if (value.privacy_signals?.gpc && value.acknowledged) value.choices.marketing = false;
       // A persisted receipt can retain a denial even if the separate privacy write failed.
       if (value.restrictions)
         for (const name of restrictionNames) restrictions[name] ||= value.restrictions[name];
@@ -193,10 +252,29 @@ export function createConsent(options: ConsentOptions): ConsentController {
   function standing(): Decision | null {
     return read() ?? (unsaved && unsaved.expires_at > now() ? unsaved : null);
   }
+  function activeChoices(value: Decision | null): Choices {
+    if (!value?.acknowledged || value.expires_at <= now()) return deniedChoices();
+    return {
+      ...value.choices,
+      marketing: value.choices.marketing && !value.privacy_signals?.gpc && !gpc(),
+    };
+  }
   function state(): ConsentState {
     return {
       config: clone(config),
-      choices: { ...choices },
+      choices: healthy ? { ...choices } : deniedChoices(),
+      ...(decision
+        ? {
+            event_id: decision.event_id,
+            delivery: decision.awaiting_receipt
+              ? failedDelivery
+                ? "failed"
+                : "pending"
+              : decision.receipt_id
+                ? "received"
+                : "local",
+          }
+        : {}),
       decided: decision !== null && decision.source !== "privacy_signal",
       pending,
       error,
@@ -216,6 +294,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
     return Boolean(
       service &&
       (service.category === "necessary" || !(lastSignal && !gpc())) &&
+      !blockedInRegion(config, serviceID) &&
       !serviceRestricted(service, effectiveRestrictions(), gpc()) &&
       config.allowed_services.includes(serviceID),
     );
@@ -225,8 +304,20 @@ export function createConsent(options: ConsentOptions): ConsentController {
     const category = config.policy.services.find((item) => item.id === serviceID)?.category;
     return category === "necessary" || (category !== undefined && choices[category]);
   }
-  function permits(serviceID: string, adapter: ServiceAdapter): boolean {
-    return adapter.loadWithoutConsent ? eligible(serviceID) : allowed(serviceID);
+  function signature(service: Service): string {
+    // A frame group verifies each mounted URL again on every activation.
+    if (service.kind === "iframe") return service.kind;
+    return JSON.stringify([service, config.policy.vendors]);
+  }
+  function permits(serviceID: string, registration: Registration): boolean {
+    const service = config.policy.services.find((item) => item.id === serviceID);
+    if (!service || signature(service) !== registration.signature) return false;
+    return (
+      allowed(serviceID) ||
+      (config.policy.vendors?.mode === "advanced" &&
+        supportsDeniedMode(registration.adapter, service.kind) &&
+        eligible(serviceID))
+    );
   }
   function cleanStorage(service: Service): void {
     for (const entry of service.storage) {
@@ -276,19 +367,11 @@ export function createConsent(options: ConsentOptions): ConsentController {
     }
     registration.started = false;
   }
-  /** Where an operator's regional default may let a Google tag keep storage before any choice. */
-  function regionallyDefaulted(service: Service): boolean {
-    return (
-      ["ga4", "google_ads", "gtm"].includes(service.kind) &&
-      Boolean(config.policy.vendors?.google?.region_defaults?.length)
-    );
-  }
-  function cleanDenied(requested: Choices, chosen: boolean): void {
+  function cleanDenied(requested: Choices): void {
     for (const service of config.policy.services) {
       if (
-        (service.category !== "necessary" &&
-          !requested[service.category] &&
-          (chosen || !regionallyDefaulted(service))) ||
+        (service.category !== "necessary" && !requested[service.category]) ||
+        blockedInRegion(config, service.id) ||
         serviceRestricted(service, effectiveRestrictions(), gpc())
       )
         cleanStorage(service);
@@ -296,7 +379,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
   }
   function reconcile(): void {
     for (const [id, registration] of registrations) {
-      if (!permits(id, registration.adapter)) {
+      if (!permits(id, registration)) {
         stop(id, registration);
         continue;
       }
@@ -311,12 +394,12 @@ export function createConsent(options: ConsentOptions): ConsentController {
         const result = registration.adapter.activate({
           service: clone(service),
           signal: abort.signal,
-          isAllowed: () => !abort.signal.aborted && permits(id, registration.adapter),
+          isAllowed: () => !abort.signal.aborted && permits(id, registration),
         });
         void Promise.resolve(result)
           .then((cleanup) => {
             if (!cleanup) return;
-            if (abort.signal.aborted || !permits(id, registration.adapter)) cleanup();
+            if (abort.signal.aborted || !permits(id, registration)) cleanup();
             else registration.cleanup = cleanup;
           })
           .catch(() => {
@@ -334,25 +417,30 @@ export function createConsent(options: ConsentOptions): ConsentController {
       }
     }
   }
-  function deny(reason: string | null, clear = true): void {
-    generation++;
+  function deny(reason: string | null): void {
+    cancelDelivery();
     choices = deniedChoices();
     pending = false;
     error = reason;
     decision = null;
-    if (clear) {
-      unsaved = null;
-      clearStored();
-    }
-    cleanDenied(choices, true);
+    unsaved = null;
+    clearStored();
+    cleanDenied(choices);
     reconcile();
     emit();
+  }
+  // A background tab may still hold an expired snapshot of a newer decision.
+  function expire() {
+    if (currentEvent() !== decision?.event_id) {
+      cancelDelivery();
+      restore(standing());
+    } else deny(null);
   }
   /** Applies a re-read choice without restarting services which it still permits. */
   function restore(value: Decision | null): void {
     decision = value;
-    choices = value ? { ...value.choices } : deniedChoices();
-    cleanDenied(choices, value !== null);
+    choices = activeChoices(value);
+    cleanDenied(choices);
     reconcile();
     emit();
   }
@@ -374,6 +462,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
     if (!config.receipt_url) return undefined;
     const submission = {
       event_id: value.event_id,
+      ...(config.receipt_version === 2 && value.evidence ? { evidence: value.evidence } : {}),
       site: value.site,
       epoch: value.epoch,
       policy_version: value.policy_version,
@@ -398,33 +487,182 @@ export function createConsent(options: ConsentOptions): ConsentController {
     if (!validAck(response, value.event_id)) throw new Error("Invalid consent receipt");
     return response;
   }
-  function recordDenial(value: Decision, attempt = 0): void {
-    void post(value)
-      .then((ack) => {
-        if (
-          destroyed ||
-          decision?.event_id !== value.event_id ||
-          read()?.event_id !== value.event_id
-        )
-          return;
-        if (ack) {
-          value.receipt_id = ack.receipt_id;
-          value.acknowledged = true;
-          save(value);
-          decision = value;
+  function actionEvidence(action: Evidence["action"], language: string): Evidence {
+    return {
+      action,
+      notices: Object.fromEntries(
+        regionalNotices(config, language).map((notice) => [
+          notice.profile ?? "base",
+          notice.locale,
+        ]),
+      ),
+      controls:
+        options.controlsLocale && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(options.controlsLocale)
+          ? options.controlsLocale
+          : language.toLowerCase().split("-")[0] === "uk"
+            ? "uk"
+            : "en",
+      controls_revision: options.controlsRevision ?? "2026-12-16",
+      channel: action === "privacy_signal" ? "signal" : action === "embed" ? "embed" : "browser",
+      descriptions: Object.fromEntries(
+        config.policy.services.flatMap((service) => {
+          const copy = localized(service.descriptions ?? {}, language);
+          return copy ? [[service.id, copy.locale]] : [];
+        }),
+      ),
+    };
+  }
+  function buildDecision(
+    requested: Choices,
+    language: string,
+    requestedRestrictions: PrivacyRestrictions,
+    action: Evidence["action"],
+  ): Decision {
+    const decidedAt = now();
+    const sequence = Math.max(decision?.sequence ?? 0, decidedAt) + 1;
+    const expires = choiceExpiry(decidedAt);
+    const signal = gpc();
+    const evidence = actionEvidence(action, language);
+    const matching = localized(
+      Object.fromEntries(Object.values(evidence.notices).map((tag) => [tag, true])),
+      language,
+    );
+    const value: Decision = {
+      event_id: crypto.randomUUID(),
+      site: config.policy.site,
+      epoch: config.policy.epoch,
+      policy_version: config.policy.version,
+      locale: matching?.locale ?? evidence.notices.base!,
+      evidence,
+      choices: { ...requested, marketing: requested.marketing && !signal },
+      decided_at: new Date(decidedAt).toISOString(),
+      sequence,
+      expires_at:
+        (action === "opt_out" || action === "privacy_signal") && decision
+          ? Math.min(decision.expires_at, expires)
+          : expires,
+      acknowledged: !config.receipt_url,
+      ...(config.receipt_url ? { awaiting_receipt: true, receipt_url: config.receipt_url } : {}),
+      ...(config.region ? { region: clone(config.region) } : {}),
+      privacy_signals: { gpc: signal },
+      restrictions: { ...requestedRestrictions },
+      ...(action === "privacy_signal" && (!decision || decision.source === "privacy_signal")
+        ? { source: "privacy_signal" }
+        : {}),
+    };
+    if (decision?.receipt_id) value.previous_receipt_id = decision.receipt_id;
+    return value;
+  }
+  function cancelDelivery(): void {
+    if (retryTimer !== undefined) clearTimeout(retryTimer);
+    retryTimer = undefined;
+    failedDelivery = false;
+    delivering = undefined;
+    pending = false;
+    generation++;
+  }
+  function currentEvent(): string | undefined {
+    try {
+      const raw = storage?.getItem(key);
+      if (!raw || raw.length > 32768) return undefined;
+      return (JSON.parse(raw) as Decision | null)?.event_id;
+    } catch {
+      return undefined;
+    }
+  }
+  /** Idempotent delivery. A pending record survives navigation, but can never authorize a new grant. */
+  async function deliver(value: Decision, attempt = 0): Promise<boolean> {
+    if (destroyed || !value.awaiting_receipt || delivering || decision?.event_id !== value.event_id)
+      return false;
+    if (
+      (value.region?.selection_id ?? "") !== (config.region?.selection_id ?? "") ||
+      value.receipt_url !== config.receipt_url
+    ) {
+      failedDelivery = true;
+      emit();
+      return false;
+    }
+    const token = generation;
+    const isCurrent = () =>
+      !destroyed && token === generation && decision?.event_id === value.event_id;
+    const receivedElsewhere = () =>
+      !destroyed &&
+      decision?.event_id === value.event_id &&
+      decision.acknowledged &&
+      currentEvent() === value.event_id;
+    delivering = value.event_id;
+    pending = hasGrant(value.choices) || value.evidence?.action === "confirm";
+    failedDelivery = false;
+    error = null;
+    emit();
+    try {
+      if (configURL && !healthy) await controller.recheck();
+      if (!isCurrent()) return false;
+      if (!healthy || !config.enabled) throw new Error("Configuration unavailable");
+      const ack = await post(value);
+      if (!isCurrent() || !ack) return receivedElsewhere();
+      if (!unsaved && currentEvent() !== value.event_id) {
+        cancelDelivery();
+        restore(standing());
+        return false;
+      }
+      if (gpc() && !value.privacy_signals?.gpc) {
+        synchronizePrivacy();
+        return false;
+      }
+      if (value.expires_at <= now()) {
+        deny(null);
+        return false;
+      }
+      const recorded = {
+        ...value,
+        acknowledged: true,
+        receipt_id: ack.receipt_id,
+        expires_at: Math.min(value.expires_at, Date.parse(ack.expires_at)),
+      };
+      delete recorded.awaiting_receipt;
+      if (!save(recorded)) {
+        if (hasGrant(recorded.choices) || recorded.evidence?.action === "confirm")
+          throw new Error("Storage unavailable");
+        unsaved = recorded;
+        error = "storage_unavailable";
+      } else unsaved = null;
+      if (recorded.evidence?.action === "confirm" && recorded.restrictions) {
+        if (!saveRestrictions(recorded.restrictions)) {
+          error = "storage_unavailable";
+          pending = false;
+          delivering = undefined;
+          emit();
+          return false;
         }
-      })
-      .catch(() => {
-        if (destroyed || decision?.event_id !== value.event_id || attempt >= 2) return;
-        const timer = setTimeout(
+        restrictions = { ...recorded.restrictions };
+      }
+      delivering = undefined;
+      pending = false;
+      restore(recorded);
+      return true;
+    } catch {
+      if (!isCurrent()) return receivedElsewhere();
+      delivering = undefined;
+      pending = false;
+      failedDelivery = true;
+      error = healthy ? "save_failed" : "config_unavailable";
+      emit();
+      if (attempt < 2) {
+        retryTimer = setTimeout(
           () => {
-            retries.delete(timer);
-            recordDenial(value, attempt + 1);
+            retryTimer = undefined;
+            if (isCurrent()) void deliver(value, attempt + 1);
           },
           1000 * (attempt + 1),
         );
-        retries.add(timer);
-      });
+      }
+      return false;
+    }
+  }
+  function resumeDelivery(): void {
+    if (healthy && decision?.awaiting_receipt && !delivering && !retryTimer && !failedDelivery)
+      void deliver(decision);
   }
   const controller: ConsentController = {
     get state() {
@@ -437,120 +675,125 @@ export function createConsent(options: ConsentOptions): ConsentController {
     },
     isAllowed: allowed,
     isEligible: eligible,
-    async decide(requested, requestedLocale, requestedRestrictions) {
+    async retry() {
+      if (destroyed || delivering) return false;
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = undefined;
+      if (decision?.awaiting_receipt) return deliver(decision);
+      return controller.recheck();
+    },
+    async authorizeFrame(id, language = locale) {
+      const service = config.policy.services.find((s) => s.id === id);
+      if (
+        !service ||
+        !["youtube", "google_maps"].includes(service.kind) ||
+        !eligible(id) ||
+        pending
+      )
+        return false;
+      if (!config.receipt_url) return true;
+      // Older receipt endpoints have no way to distinguish one frame from a category grant.
+      if (config.receipt_version !== 2) return false;
+      const token = generation;
+      const value = buildDecision(deniedChoices(), language, effectiveRestrictions(), "embed");
+      value.evidence = { ...value.evidence!, service_id: id };
+      try {
+        const ack = await post(value);
+        return Boolean(
+          ack && token === generation && eligible(id) && currentEvent() === decision?.event_id,
+        );
+      } catch {
+        if (token === generation && !destroyed) {
+          error = "frame_failed";
+          emit();
+        }
+        return false;
+      }
+    },
+    async decide(requested, language = locale, requestedRestrictions, action = "preferences") {
       if (
         destroyed ||
         !validChoices(requested) ||
         (requestedRestrictions !== undefined && !validRestrictions(requestedRestrictions))
       )
         return false;
-      const priorRestrictions = restrictions;
-      // Accept-all only affects service categories. It never cancels a privacy opt-out.
-      restrictions = requestedRestrictions ? { ...requestedRestrictions } : effectiveRestrictions();
-      restrictions = effectiveRestrictions();
-      const relaxing = restrictionNames.some(
-        (name) => priorRestrictions[name] && !restrictions[name],
+      // Storage events are queued. Check the current record even before another tab's event arrives.
+      const prior = decision;
+      const stored = currentEvent();
+      if (stored !== prior?.event_id && (stored || (prior && !unsaved))) {
+        const newer = read();
+        if (newer || (!stored && prior)) {
+          cancelDelivery();
+          restore(newer);
+          if (
+            action !== "opt_out" &&
+            action !== "privacy_signal" &&
+            (hasGrant(requested) || requestedRestrictions)
+          )
+            return false;
+        }
+      }
+      const remote = readRestrictions();
+      for (const name of restrictionNames) restrictions[name] ||= remote[name];
+      const limiting = action === "opt_out" || action === "privacy_signal";
+      const target = requestedRestrictions ? { ...requestedRestrictions } : effectiveRestrictions();
+      if (limiting) for (const name of restrictionNames) target[name] ||= restrictions[name];
+      if (gpc()) Object.assign(target, { sale: true, sharing: true, targeted_advertising: true });
+      const relaxing = restrictionNames.some((name) => restrictions[name] && !target[name]);
+      if (relaxing && action !== "confirm") return false;
+      cancelDelivery();
+      // Keep every old restriction in force until the separate confirmation is durable.
+      for (const name of restrictionNames) restrictions[name] ||= target[name];
+      const value = buildDecision(
+        limiting ? activeChoices(decision) : requested,
+        language,
+        target,
+        action,
       );
-      // Lifting an opt-out cannot activate an earlier category grant before a new receipt.
-      if (relaxing) {
-        choices = deniedChoices();
-        clearStored();
-        reconcile();
-      }
-      const privacySaved = saveRestrictions(restrictions);
-      if (!privacySaved && relaxing) {
-        restrictions = priorRestrictions;
-        deny("storage_unavailable");
-        return false;
-      }
-      const previous = decision;
-      const token = ++generation;
-      // One instant: a later expiry base would exceed the lifetime which restoring a choice checks.
-      const decidedAt = now();
-      const sequence = Math.max(previous?.sequence ?? 0, decidedAt) + 1;
-      const value: Decision = {
-        event_id: crypto.randomUUID(),
-        site: config.policy.site,
-        epoch: config.policy.epoch,
-        policy_version: config.policy.version,
-        locale:
-          regionalNotices(config, requestedLocale ?? locale)[0]?.locale ??
-          resolveNoticeLocale(config.policy, requestedLocale ?? locale),
-        choices: { ...requested },
-        decided_at: new Date(decidedAt).toISOString(),
-        sequence,
-        expires_at: decidedAt + config.policy.expires_after_days * 86400000,
-        acknowledged: !config.receipt_url,
-        ...(config.region ? { region: clone(config.region) } : {}),
-        privacy_signals: { gpc: gpc() },
-        restrictions: { ...restrictions },
-      };
-      if (previous?.receipt_id) value.previous_receipt_id = previous.receipt_id;
-      // Apply every withdrawal before any storage or network operation.
       choices = {
-        preferences: choices.preferences && requested.preferences,
-        analytics: choices.analytics && requested.analytics,
-        marketing: choices.marketing && requested.marketing,
+        preferences: choices.preferences && value.choices.preferences,
+        analytics: choices.analytics && value.choices.analytics,
+        marketing: choices.marketing && value.choices.marketing,
       };
-      pending = hasGrant(requested);
       error = null;
-      cleanDenied(requested, true);
-      reconcile();
+      const privacySaved = saveRestrictions(restrictions);
       const saved = save(value);
-      unsaved = !saved && !hasGrant(requested) ? value : null;
-      // A refusal which cannot be written must not leave an earlier grant to be restored.
-      if (unsaved) clearStored();
-      decision = value;
-      emit();
-      if (!hasGrant(requested)) {
-        pending = false;
-        emit();
-        if (config.receipt_url) recordDenial(value);
-        return true;
-      }
-      if (!saved) {
+      if (!saved && (hasGrant(value.choices) || relaxing)) {
         deny("storage_unavailable");
         return false;
       }
-      try {
-        if (configURL && !healthy) await controller.recheck();
-        if (token !== generation || destroyed) return false;
-        if (!healthy || !config.enabled) throw new Error("Configuration unavailable");
-        const ack = await post(value);
-        // Storage must still contain this exact pending choice; another tab may already have denied it.
-        const stored = JSON.parse(storage?.getItem(key) ?? "null") as Decision | null;
-        if (destroyed || token !== generation) return false;
-        if (stored?.event_id !== value.event_id) {
-          deny("save_failed", false);
-          return false;
-        }
-        if (gpc() && !value.privacy_signals?.gpc) {
-          synchronizePrivacy();
-          return false;
-        }
-        value.acknowledged = true;
-        if (ack) {
-          value.receipt_id = ack.receipt_id;
-          value.expires_at = Math.min(value.expires_at, Date.parse(ack.expires_at));
-        }
-        if (!save(value)) throw new Error("Storage unavailable");
-        decision = value;
-        choices = { ...value.choices };
-        pending = false;
-        reconcile();
-        emit();
-        return true;
-      } catch {
-        if (token === generation && !destroyed) deny("save_failed");
-        return false;
+      unsaved = saved ? null : value;
+      if (unsaved) {
+        clearStored();
+        error = "storage_unavailable";
       }
+      decision = value;
+      if (!value.awaiting_receipt) {
+        if (hasGrant(value.choices) && configURL && !healthy) {
+          if (!(await controller.recheck()) || decision?.event_id !== value.event_id) return false;
+        }
+        if (relaxing) {
+          if (!privacySaved || !saveRestrictions(target)) {
+            deny("storage_unavailable");
+            return false;
+          }
+          restrictions = { ...target };
+        }
+        restore(value);
+        return true;
+      }
+      cleanDenied(choices);
+      reconcile();
+      const delivery = deliver(value);
+      if (!hasGrant(value.choices) && !relaxing) return true;
+      return delivery;
     },
-    restrict(requested, requestedLocale) {
+    restrict(requested, language) {
       if (!validRestrictions(requested)) return Promise.resolve(false);
       const merged = effectiveRestrictions();
       for (const name of restrictionNames) merged[name] ||= requested[name];
-      // An opt-out action never renews or reauthorizes an earlier category grant.
-      return controller.decide(deniedChoices(), requestedLocale, merged);
+      // Remove affected uses without extending the lifetime of any surviving category.
+      return controller.decide({ ...choices }, language, merged, "opt_out");
     },
     register(serviceID, adapter) {
       if (
@@ -560,7 +803,11 @@ export function createConsent(options: ConsentOptions): ConsentController {
       ) {
         throw new Error("Unknown or duplicate consent service");
       }
-      const registration: Registration = { adapter, started: false };
+      const registration: Registration = {
+        adapter,
+        started: false,
+        signature: signature(config.policy.services.find((s) => s.id === serviceID)!),
+      };
       registrations.set(serviceID, registration);
       reconcile();
       return () => {
@@ -574,44 +821,68 @@ export function createConsent(options: ConsentOptions): ConsentController {
       if (destroyed) return false;
       if (checking) return checking;
       checking = (async () => {
-        if (decision && decision.expires_at <= now()) deny(null);
-        if (!configURL) return healthy;
+        if (decision && decision.expires_at <= now()) expire();
+        if (!configURL) {
+          synchronizePrivacy();
+          return healthy;
+        }
         const token = generation;
         try {
-          const fresh = await fetchJSON(configURL, {}, fetcher);
+          const response = await fetchJSON(configURL, {}, fetcher);
           if (destroyed) return false;
-          if (!validateConfig(fresh)) throw new Error("Invalid consent configuration");
+          if (!validateConfig(response)) throw new Error("Invalid consent configuration");
+          const fresh = copyConfig(response);
           if (fresh.receipt_url) sameOriginURL(fresh.receipt_url, origin);
           if (fresh.policy.site !== config.policy.site) throw new Error("Consent site changed");
-          const changed =
+          const priorEvent = decision?.event_id;
+          const replaced =
             JSON.stringify(fresh.policy) !== JSON.stringify(config.policy) ||
-            fresh.receipt_url !== config.receipt_url ||
-            fresh.region?.selection_id !== config.region?.selection_id;
+            fresh.receipt_url !== config.receipt_url;
+          const changed = replaced || fresh.region?.selection_id !== config.region?.selection_id;
           if (changed || !fresh.enabled) {
-            deny(null);
-            // A tag loaded without a grant still runs with the replaced policy's settings.
-            for (const [id, registration] of registrations)
-              if (registration.adapter.loadWithoutConsent) stop(id, registration);
+            healthy = false;
+            cancelDelivery();
+            choices = deniedChoices();
+            reconcile();
+            cleanDenied(choices);
           }
-          config = clone(fresh);
-          synchronizePrivacy();
+          config = fresh;
           healthy = fresh.enabled;
-          if (error === "config_unavailable") error = null;
-          // Rechecks never replace an in-flight local decision with a stale storage snapshot.
-          if (!changed && token === generation && !pending) {
-            decision = standing();
-            choices = decision ? { ...decision.choices } : deniedChoices();
+          if (changed) {
+            unsaved = null;
+            decision = read();
+            if (
+              replaced &&
+              decision &&
+              priorEvent === decision.event_id &&
+              hasGrant(decision.choices)
+            ) {
+              // Refuse a host reusing a version with different content, even on the next poll.
+              if (currentEvent() === decision.event_id) clearStored();
+              decision = null;
+            }
           }
+          if (error === "config_unavailable" || changed) error = null;
+          if (!changed && token === generation && !delivering) {
+            decision = standing();
+          }
+          if (!delivering) choices = healthy ? activeChoices(decision) : deniedChoices();
+          synchronizePrivacy();
           lastCheck = now();
           reconcile();
           emit();
+          // Ordinary polls must never race a POST originating in a different tab.
+          if (changed) resumeDelivery();
           return healthy;
         } catch {
           if (destroyed) return false;
           healthy = false;
-          // An outage must not forget a refusal and ask again; a grant needs a fresh choice.
-          const current = standing();
-          deny("config_unavailable", !current || hasGrant(current.choices));
+          // Suspend processing while offline. The acknowledged decision is still durable.
+          lastCheck = now();
+          error = "config_unavailable";
+          choices = deniedChoices();
+          reconcile();
+          emit();
           return false;
         }
       })();
@@ -623,9 +894,9 @@ export function createConsent(options: ConsentOptions): ConsentController {
     },
     destroy() {
       destroyed = true;
-      generation++;
       clearInterval(interval);
-      for (const timer of retries) clearTimeout(timer);
+      cancelDelivery();
+      events.removeEventListener("online", onOnline);
       for (const [id, registration] of registrations) stop(id, registration);
       registrations.clear();
       listeners.clear();
@@ -641,7 +912,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
       const remote = readRestrictions();
       for (const name of restrictionNames) restrictions[name] ||= remote[name];
       restrictions = effectiveRestrictions();
-      cleanDenied(choices, decision !== null);
+      cleanDenied(choices);
       reconcile();
       emit();
       if (storageEvent.key === privacyKey) return;
@@ -655,12 +926,23 @@ export function createConsent(options: ConsentOptions): ConsentController {
         /* Unavailable storage is handled below as a denial. */
       }
     }
-    generation++;
-    pending = false;
+    cancelDelivery();
+    error = null;
     unsaved = null;
     decision = read();
-    const remoteChoices = decision?.choices ?? deniedChoices();
-    cleanDenied(remoteChoices, decision !== null);
+    if (decision?.awaiting_receipt) {
+      // The originating tab owns the request. Let it finish before taking over a lost save.
+      const token = generation;
+      retryTimer = setTimeout(() => {
+        retryTimer = undefined;
+        if (!destroyed && token === generation && currentEvent() === decision?.event_id) {
+          restore(standing());
+          resumeDelivery();
+        }
+      }, 5000);
+    }
+    const remoteChoices = activeChoices(decision);
+    cleanDenied(remoteChoices);
     // A new cross-tab grant requires fresh eligibility; only what both choices grant continues.
     choices = {
       preferences: choices.preferences && remoteChoices.preferences,
@@ -671,7 +953,7 @@ export function createConsent(options: ConsentOptions): ConsentController {
     emit();
     if (configURL) void controller.recheck();
     else {
-      choices = decision ? { ...decision.choices } : deniedChoices();
+      choices = activeChoices(decision);
       reconcile();
       emit();
     }
@@ -680,48 +962,49 @@ export function createConsent(options: ConsentOptions): ConsentController {
     synchronizePrivacy();
     if (!(event as PageTransitionEvent).persisted) return;
     if (configURL) {
-      deny(null, false);
-      void controller.recheck();
+      healthy = false;
+      choices = deniedChoices();
+      reconcile();
+      emit();
+      void controller.recheck().then(resumeDelivery);
       return;
     }
     // A static page has nothing to revalidate; only storage may have changed while it was cached.
-    generation++;
-    pending = false;
+    cancelDelivery();
     const remote = readRestrictions();
     for (const name of restrictionNames) restrictions[name] ||= remote[name];
     restore(standing());
+    resumeDelivery();
   };
   function synchronizePrivacy(): void {
     const signal = gpc();
     if (signal === lastSignal) return;
     lastSignal = signal;
-    if (signal) {
-      restrictions = effectiveRestrictions();
-      saveRestrictions(restrictions);
-      generation++;
-      pending = false;
-      decision = null;
-      choices = deniedChoices();
-      clearStored();
-      cleanDenied(choices, true);
-      reconcile();
-      recordSignal();
-    } else deny(null);
-    emit();
+    if (signal) recordSignal();
+    else {
+      cancelDelivery();
+      restore(standing());
+      resumeDelivery();
+    }
   }
   function recordSignal(): void {
     if (destroyed || !gpc()) return;
-    // Record the signal as a denial, never as a refreshed affirmative decision.
-    void controller.decide(deniedChoices(), locale, effectiveRestrictions());
-    if (decision) {
-      decision.source = "privacy_signal";
-      save(decision);
-      emit();
-    }
+    // Carry unrelated grants forward without renewing them or converting an automatic signal to a human choice.
+    void controller.decide(
+      { ...choices, marketing: false },
+      locale,
+      effectiveRestrictions(),
+      "privacy_signal",
+    );
   }
   function recordInitialSignal(): void {
     if (gpc() && !decision?.privacy_signals?.gpc) recordSignal();
+    else resumeDelivery();
   }
+  const onOnline = () => {
+    if (failedDelivery || !healthy) void controller.retry();
+  };
+  events.addEventListener("online", onOnline);
   const onFocus = () => synchronizePrivacy();
   events.addEventListener("storage", onStorage);
   events.addEventListener("pageshow", onPageShow);
@@ -729,15 +1012,15 @@ export function createConsent(options: ConsentOptions): ConsentController {
   restrictions = effectiveRestrictions();
   if (gpc()) saveRestrictions(restrictions);
   decision = read();
-  choices = decision ? { ...decision.choices } : deniedChoices();
-  cleanDenied(choices, decision !== null);
+  choices = activeChoices(decision);
+  cleanDenied(choices);
   const interval = setInterval(() => {
     synchronizePrivacy();
-    if (decision && decision.expires_at <= now()) deny(null);
+    if (decision && decision.expires_at <= now()) expire();
     if (configURL && now() - lastCheck >= config.recheck_after_seconds * 1000)
       void controller.recheck();
   }, 1000);
-  if (configURL)
+  if (configURL && !freshFromServer)
     void Promise.resolve().then(async () => {
       if (await controller.recheck()) recordInitialSignal();
     });

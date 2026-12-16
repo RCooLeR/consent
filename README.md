@@ -43,6 +43,28 @@ Hosts are responsible for privacy notices, applicable requirements, durable
 storage, retention and deletion, backup lifecycle, and deployment security.
 This project does not certify legal compliance.
 
+## Remembering a choice
+
+Each browser profile stores the latest decision in local storage for the site's
+origin, site identifier and installation epoch. Normal restarts do not renew or
+discard it. A failed policy check pauses services and leaves the decision intact.
+An interrupted save resumes with the same event ID. Clearing site data, using a
+private window or moving to another browser or origin can leave no local record.
+
+For sites that can keep the choice until it changes, set
+`remember_until_change: true` in a **new policy version**. In Go use
+`RememberUntilChange: true`. The examples enable this mode. An earlier server
+expiry, a new policy or installation, or a different trusted regional selection
+can still end a grant. A refusal survives a change of location. Existing timed
+policies keep their configured lifetime. Before using open-ended choices check
+the required renewal interval and implement [evidence retention](httpapi/README.md#store-and-operations).
+
+Every registered service needs an explicit, reviewed `processing` declaration.
+Missing declarations, sensitive uses and `requires_authorization: true` stay
+blocked even on Accept all. Classify services before upgrading. Keep prohibited
+uses out of the page and account pipelines. Supply an independent workflow for
+separate permissions, guardianship and rights requests where relevant.
+
 ## Footer links
 
 Mark elements in the page's own markup, such as a footer navigation, and the
@@ -51,7 +73,7 @@ library connects them:
 ```html
 <nav aria-label="Privacy">
   <a href="/privacy" data-consent-open>Privacy preferences</a>
-  <a href="/privacy" data-consent-opt-out hidden>
+  <a href="/privacy" data-consent-opt-out>
     Do not sell or share my personal information
   </a>
 </nav>
@@ -60,19 +82,17 @@ library connects them:
 - `data-consent-open` opens the preferences dialog. Focus returns to the element
   when the dialog closes.
 - `data-consent-opt-out` opts out of sale, sharing and targeted advertising in one
-  step and switches optional categories off. It shows only where the
-  [visitor's region calls for it](docs/regional-consent.md#where-the-opt-out-link-appears).
+  step. Unrelated choices keep their original expiry. See
+  [when the control appears](docs/regional-consent.md#where-the-opt-out-link-appears).
 - Links and other elements get `role="button"` and a button's keyboard behaviour.
   A modified click still follows a link.
 - The library manages the `hidden` attribute on these elements, so each shows
-  only while it can act. Keep `hidden` on the opt-out in your markup so that it
-  never flashes. A list item whose only child is hidden collapses with it.
+  only while it can act. Give both links a working destination without JavaScript.
 - Until the library has loaded its configuration, a link keeps its `href`.
 - The library does not change your text; write it in the page's language.
 
-A page without a `data-consent-open` element keeps the floating buttons. A page
-with one has none, so add the opt-out link too; the dialog holds the opt-out
-choices either way. To force it, set `data-consent-shortcuts="always"` or
+Each floating shortcut gives way independently to its equivalent page link.
+To override automatic placement, set `data-consent-shortcuts="always"` or
 `"never"` on the script tag, or the `shortcuts` option in the package. With
 `never`, the page must offer its own way back to the preferences.
 
@@ -87,11 +107,9 @@ operator choice to load Google and Microsoft tags with denied signals earlier.
 
 Browser Global Privacy Control and `Sec-GPC` apply sale, sharing and targeted
 advertising restrictions. Visitors can also limit sensitive-data processing.
-Service data-use declarations determine enforcement across categories; unclassified
-optional services are blocked under restrictions. Signal changes never renew an
-affirmative choice, and removing a signal does not restore a grant. The persistent
-opt-out action disables optional categories; visitors may make a new explicit
-category choice while retaining their privacy restrictions.
+Privacy restrictions apply across categories. A signal or one-step opt-out never
+renews a grant. Removing GPC cannot restart suppressed marketing. To lift a
+restriction, use preferences and confirm the change separately.
 
 See [regional consent](docs/regional-consent.md) for supported profiles, source
 coverage and operational limits, and the [HTTP guide](httpapi/README.md#regional-selection-and-privacy-signals)

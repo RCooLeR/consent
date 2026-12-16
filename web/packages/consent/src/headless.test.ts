@@ -45,6 +45,12 @@ const config = (): PublicConfig => ({
         provider: "Example",
         category: "analytics",
         kind: "custom",
+        processing: {
+          sale: false,
+          sharing: false,
+          targeted_advertising: false,
+          sensitive_data: false,
+        },
         policy_url: "/privacy",
         storage: [],
       },
@@ -389,10 +395,10 @@ describe("consent state", () => {
     await controller.recheck();
     expect(controller.state.decided).toBe(true);
   });
-  it("keeps a refusal but not a grant through a failed revalidation, then recovers", async () => {
+  it("pauses services on failed revalidation and recovers the saved choice without another prompt", async () => {
     for (const [requested, kept] of [
       [none, true],
-      [all, false],
+      [all, true],
     ] as const) {
       const fetcher = vi.fn(() => Promise.resolve(json(config())));
       const { controller } = setup({ configURL: "/config", fetcher });
@@ -405,8 +411,36 @@ describe("consent state", () => {
       expect(await controller.recheck()).toBe(true);
       expect(controller.state.error).toBeNull();
       expect(controller.state.decided).toBe(kept);
-      expect(controller.isAllowed("analytics")).toBe(false);
+      expect(controller.isAllowed("analytics")).toBe(requested.analytics);
     }
+  });
+  it("keeps a grant when only JSON key order changes and invalidates it on a content change", async () => {
+    const fresh = config();
+    const fetcher = () => Promise.resolve(json(fresh));
+    const { controller } = setup({ configURL: "/config", fetcher });
+    await controller.recheck();
+    const activate = vi.fn();
+    controller.register("analytics", { activate });
+    await controller.decide(all);
+    const event = controller.state.event_id;
+    const service = fresh.policy.services[0]!;
+    fresh.policy.services[0] = {
+      ...service,
+      processing: {
+        sensitive_data: false,
+        targeted_advertising: false,
+        sharing: false,
+        sale: false,
+      },
+    };
+    await controller.recheck();
+    expect(controller.state.event_id).toBe(event);
+    expect(controller.isAllowed("analytics")).toBe(true);
+    expect(activate).toHaveBeenCalledOnce();
+    fresh.policy.services[0].description = "Another purpose.";
+    await controller.recheck();
+    expect(controller.state.decided).toBe(false);
+    expect(controller.isAllowed("analytics")).toBe(false);
   });
   it("restores a choice saved while the clock was advancing", async () => {
     const storage = new MemoryStorage();
@@ -483,4 +517,78 @@ describe("consent state", () => {
     const restored = setup({ storage, config: changed }).controller;
     expect(restored.isAllowed("analytics")).toBe(false);
   });
+});
+
+describe("durable consent", () => {
+  it("retries the same pending grant after a browser restart and requires acknowledgement", async () => {
+    const initial = { ...config(), receipt_url: "/receipts", receipt_version: 2 as const };
+    const sent: ReceiptRequest[] = [];
+    let online = false;
+    const fetcher: typeof fetch = async (_url, init) => {
+      const event = JSON.parse(init?.body as string) as ReceiptRequest;
+      sent.push(event);
+      if (!online) throw new Error("offline");
+      return Promise.resolve(receipt(event));
+    };
+    const storage = new MemoryStorage();
+    const first = setup({ config: initial, storage, fetcher }).controller;
+    expect(await first.decide(all, "en", undefined, "accept")).toBe(false);
+    expect(first.state.delivery).toBe("failed");
+    expect(first.state.decided).toBe(true);
+    expect(first.isAllowed("analytics")).toBe(false);
+    first.destroy();
+    online = true;
+    const second = setup({ config: initial, storage, fetcher }).controller;
+    expect(second.state.decided).toBe(true);
+    expect(second.isAllowed("analytics")).toBe(false);
+    await vi.waitFor(() => expect(second.isAllowed("analytics")).toBe(true));
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+    expect(sent[0]?.evidence).toMatchObject({ action: "accept", notices: { base: "en" } });
+    second.destroy();
+    const reopened = setup({ config: initial, storage, fetcher }).controller;
+    expect(reopened.isAllowed("analytics")).toBe(true);
+    expect(sent).toHaveLength(2);
+  });
+  it("replays an offline refusal on reconnect with the original ID", async () => {
+    const initial = { ...config(), receipt_url: "/receipts" };
+    const fetcher = vi.fn((_url: RequestInfo | URL, init?: RequestInit) =>
+      Promise.resolve(receipt(JSON.parse(init?.body as string) as ReceiptRequest)),
+    );
+    fetcher.mockRejectedValueOnce(new Error("offline"));
+    const { controller, events } = setup({ config: initial, fetcher });
+    expect(await controller.decide(none)).toBe(true);
+    await vi.waitFor(() => expect(controller.state.delivery).toBe("failed"));
+    events.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(controller.state.delivery).toBe("received"));
+    expect(fetcher.mock.calls[0]?.[1]?.body).toBe(fetcher.mock.calls[1]?.[1]?.body);
+    expect(controller.state.decided).toBe(true);
+  });
+  it("never promotes a public adapter to denied mode", async () => {
+    const initial = config();
+    initial.policy.vendors = { mode: "advanced" };
+    const { controller } = setup({ config: initial });
+    const activate = vi.fn();
+    controller.register("analytics", { loadWithoutConsent: true, activate });
+    expect(activate).not.toHaveBeenCalled();
+    await controller.decide(all);
+    expect(activate).toHaveBeenCalledOnce();
+  });
+});
+
+it("keeps an until-change choice across years and ends it on a new policy", async () => {
+  const initial = config();
+  initial.policy.remember_until_change = true;
+  let time = Date.now();
+  const { controller, storage } = setup({ config: initial, now: () => time });
+  await controller.decide(all);
+  controller.destroy();
+  time += 365 * 15 * 86400000;
+  const reopened = setup({ config: initial, storage, now: () => time }).controller;
+  expect(reopened.state.decided).toBe(true);
+  expect(reopened.isAllowed("analytics")).toBe(true);
+  initial.policy.version++;
+  const replaced = setup({ config: initial, storage, now: () => time }).controller;
+  expect(replaced.state.decided).toBe(false);
+  expect(replaced.isAllowed("analytics")).toBe(false);
 });

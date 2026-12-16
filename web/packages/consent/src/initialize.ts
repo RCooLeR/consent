@@ -1,4 +1,4 @@
-import { createConsent } from "./headless.js";
+import { createController } from "./headless.js";
 import type { ConsentOptions } from "./headless.js";
 import { mountDeclaredResources } from "./integrations.js";
 import { fetchJSON, sameOriginURL } from "./network.js";
@@ -32,7 +32,20 @@ export function initializeConsent(options: InitializeOptions): Promise<ConsentIn
       config = await fetchJSON(url, {}, options.fetcher);
     }
     if (!validateConfig(config)) throw new Error("Invalid consent configuration");
-    const controller = createConsent({ ...rest, ...(configURL ? { configURL } : {}), config });
+    const controller = createController(
+      {
+        ...rest,
+        ...(configURL ? { configURL } : {}),
+        config,
+        ...(options.translations
+          ? {
+              controlsLocale: options.locale ?? (document.documentElement.lang || "en"),
+              controlsRevision: options.controlsRevision ?? "custom",
+            }
+          : {}),
+      },
+      Boolean(configURL),
+    );
     const ui = mountConsent(controller, options);
     const cleanups = [registerVendors(controller), mountDeclaredResources(controller, ui)];
     return {

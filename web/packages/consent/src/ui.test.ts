@@ -95,6 +95,118 @@ describe("where the sale and sharing opt-out applies", () => {
   });
 });
 
+it("records the matching base locale when a supplement falls back to English", async () => {
+  const initial = config("us-ca");
+  initial.policy.notices.fr = {
+    title: "Confidentialité",
+    description: "Choisir",
+    privacy_url: "/fr",
+  };
+  initial.policy.regional!.notices = { "us-ca": { en: initial.policy.notices.en! } };
+  mount(initial, { locale: "fr-CA" });
+  find(".consent-banner button").click();
+  await settle();
+  const saved = JSON.parse(localStorage.getItem("rcooler.consent.v1.triggers")!) as {
+    locale: string;
+  };
+  expect(saved).toMatchObject({
+    locale: "fr",
+    evidence: { channel: "browser", notices: { base: "fr", "us-ca": "en" } },
+  });
+});
+
+describe("updating the visitor interface", () => {
+  it("keeps the opt-out available with a host preferences link, and requires separate confirmation", async () => {
+    footer('<a data-consent-open href="/privacy">Manage</a>');
+    const { controller, ui } = mount(config("us-ca"));
+    expect(shortcuts().hidden).toBe(false);
+    expect(floatingOptOut().hidden).toBe(false);
+    floatingOptOut().click();
+    await settle();
+    ui.open();
+    find('[name="restrict_sale"]').click();
+    const save = find(".consent-dialog .consent-actions button");
+    save.click();
+    expect(controller.state.restrictions.sale).toBe(true);
+    expect(save.textContent).toContain("Confirm");
+    save.click();
+    await settle();
+    expect(controller.state.restrictions.sale).toBe(false);
+  });
+  it("keeps the primary policy visible with supplements and records the refreshed locale", async () => {
+    const initial = config("us-ca");
+    const regional = initial.policy.regional!;
+    regional.notices = {
+      "us-ca": { en: { title: "California", description: "Rights", privacy_url: "/ca" } },
+    };
+    regional.profile_rights = { "us-ca": { fr: { request_url: "/ca/request" } } };
+    const fresh = structuredClone(initial);
+    fresh.policy.version++;
+    fresh.policy.notices.fr = {
+      title: "Confidentialité",
+      description: "Finalités",
+      privacy_url: "/fr",
+    };
+    fresh.policy.regional!.notices!["us-ca"]!.fr = {
+      title: "Californie",
+      description: "Droits",
+      privacy_url: "/ca/fr",
+    };
+    const controller = createConsent({
+      config: initial,
+      configURL: "/config",
+      storage: localStorage,
+      fetcher: () => Promise.resolve(Response.json(fresh)),
+    });
+    const ui = mountConsent(controller, { locale: "fr-CA" });
+    mounted.push({ controller, ui });
+    await controller.recheck();
+    expect(find(".consent-banner").textContent).toContain("Finalités");
+    expect(find(".consent-banner").textContent).toContain("Droits");
+    expect(find('.consent-dialog a[href="/ca/fr"]')).toBeTruthy();
+    expect(find('.consent-dialog a[href="/fr"]')).toBeTruthy();
+    expect(find('.consent-dialog a[href="/ca/request"]')).toBeTruthy();
+    find(".consent-banner button").click();
+    await settle();
+    expect(
+      JSON.parse(localStorage.getItem("rcooler.consent.v1.triggers")!) as { locale: string },
+    ).toMatchObject({ locale: "fr", evidence: { notices: { base: "fr", "us-ca": "fr" } } });
+  });
+  it("does not reopen a saved banner when a service fails", async () => {
+    const initial = config();
+    initial.policy.services = [
+      {
+        id: "broken",
+        kind: "custom",
+        provider: "Example",
+        name: "Metrics",
+        description: "Count",
+        category: "analytics",
+        storage: [],
+        processing: {
+          sale: false,
+          sharing: false,
+          targeted_advertising: false,
+          sensitive_data: false,
+        },
+        policy_url: "/privacy",
+      },
+    ];
+    initial.allowed_services = ["broken"];
+    const { controller } = mount(initial);
+    controller.register("broken", {
+      activate: () => {
+        throw new Error("provider failure");
+      },
+    });
+    find(".consent-banner button").click();
+    await settle();
+    expect(controller.state.error).toBe("service_failed");
+    expect(find(".consent-banner").hidden).toBe(true);
+    expect(find(".consent-status").textContent).toContain("could not start");
+  });
+});
+
 describe("floating shortcuts", () => {
   it("are the fallback for a page without triggers", () => {
     mount();

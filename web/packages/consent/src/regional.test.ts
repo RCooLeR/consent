@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { createConsent } from "./headless.js";
 import { noRestrictions } from "./types.js";
 import type { ConsentController, PublicConfig, ReceiptRequest, RegionSelection } from "./types.js";
-import { regionalNotices, regionalRulesVersion, serviceRestricted } from "./regional.js";
+import {
+  regionalProfiles,
+  previewRegion,
+  applicableProfiles,
+  regionalNotices,
+  regionalRulesVersion,
+  serviceRestricted,
+} from "./regional.js";
 import { validRegionSelection, validatePolicy } from "./validation.js";
 
 const all = { preferences: true, analytics: true, marketing: true };
@@ -41,6 +48,7 @@ function config(): PublicConfig {
           provider: "Example",
           category: "analytics",
           kind: "custom",
+          processing: { ...noRestrictions(), sale: true },
           policy_url: "/privacy",
           storage: [],
         },
@@ -144,7 +152,7 @@ describe("regional enforcement", () => {
     expect(c.isAllowed("service")).toBe(false);
     expect(cleanup).toHaveBeenCalledOnce();
     await update;
-    expect(c.state.choices.preferences).toBe(false);
+    expect(c.state.choices.preferences).toBe(true);
   });
 
   it("does not lift an opt-out using an old acknowledged category grant", async () => {
@@ -163,7 +171,8 @@ describe("regional enforcement", () => {
     release!();
     await first;
     expect(c.isAllowed("service")).toBe(false);
-    const lift = c.decide(all, "en", noRestrictions());
+    expect(await c.decide(all, "en", noRestrictions())).toBe(false);
+    const lift = c.decide(all, "en", noRestrictions(), "confirm");
     expect(c.isAllowed("service")).toBe(false);
     release!();
     expect(await lift).toBe(true);
@@ -277,7 +286,7 @@ describe("regional enforcement", () => {
     signal = false;
     expect(controller.isAllowed("service")).toBe(false);
     events.dispatchEvent(new Event("focus"));
-    expect(controller.state.decided).toBe(false);
+    expect(controller.state.decided).toBe(true);
     expect(controller.isAllowed("service")).toBe(false);
   });
 
@@ -321,4 +330,81 @@ describe("shared regional wire validation", () => {
   ) as { name: string; valid: boolean; selection: unknown }[];
   for (const fixture of fixtures)
     it(fixture.name, () => expect(validRegionSelection(fixture.selection)).toBe(fixture.valid));
+});
+
+describe("restoration and purpose limits", () => {
+  it("does not restore suppressed marketing after a restart without GPC", async () => {
+    const initial = config();
+    initial.policy.services[0]!.category = "marketing";
+    initial.policy.services[0]!.processing = noRestrictions();
+    const storage = memory();
+    const seed = setup({ config: initial, storage, privacySignal: () => true }).controller;
+    await seed.decide(all);
+    seed.destroy();
+    const next = setup({ config: initial, storage }).controller;
+    await next.recheck();
+    expect(next.state.decided).toBe(true);
+    expect(next.state.choices.marketing).toBe(false);
+    expect(next.isAllowed("service")).toBe(false);
+  });
+  it("preserves refusals across a location change", async () => {
+    const { storage, controller } = setup();
+    await controller.decide({ preferences: false, analytics: false, marketing: false });
+    controller.destroy();
+    const c = setup({ storage, config: { ...config(), region: region("us-co", "c") } }).controller;
+    expect(c.state.decided).toBe(true);
+    expect(c.isAllowed("service")).toBe(false);
+  });
+  it("inherits operator parents and rejects sensitive, unknown and regionally excluded uses", async () => {
+    const initial = config();
+    delete initial.region;
+    const regional = initial.policy.regional!;
+    regional.applicable_profiles = ["us-ca"];
+    regional.notices = { us: { en: { ...initial.policy.notices.en!, title: "Parent" } } };
+    expect(regionalNotices(initial, "en")[0]?.notice.title).toBe("Parent");
+    const service = initial.policy.services[0]!;
+    delete service.processing;
+    for (const kind of ["unknown", "sensitive", "authorization", "regional"]) {
+      if (kind === "sensitive") service.processing = { ...noRestrictions(), sensitive_data: true };
+      if (kind === "authorization") {
+        service.processing = noRestrictions();
+        service.requires_authorization = true;
+      }
+      if (kind === "regional") {
+        delete service.requires_authorization;
+        regional.blocked_services = { us: ["service"] };
+      }
+      const c = setup({ config: initial }).controller;
+      await c.decide(all);
+      expect(c.isEligible("service")).toBe(false);
+      expect(c.isAllowed("service")).toBe(false);
+    }
+  });
+  it("preserves unrelated preferences and the original expiry on opt-out", async () => {
+    const initial = config();
+    initial.policy.services[0]!.processing = noRestrictions();
+    let time = Date.now();
+    const { controller } = setup({ config: initial, now: () => time });
+    await controller.decide(all);
+    time += 170 * 86400000;
+    await controller.restrict(optOut);
+    expect(controller.isAllowed("service")).toBe(true);
+    time += 11 * 86400000;
+    expect(controller.isAllowed("service")).toBe(false);
+  });
+});
+
+it("matches every catalogue country and subdivision with its parent", () => {
+  const rows = JSON.parse(
+    readFileSync(new URL("../../../../testdata/jurisdictions.json", import.meta.url), "utf8"),
+  ) as [string, string, string][];
+  expect(rows).toHaveLength(327);
+  expect(regionalProfiles).toHaveLength(rows.length + 2);
+  for (const [code, id, parent] of rows) {
+    const region = previewRegion(id, []);
+    expect(region.subdivision ?? region.country).toBe(code);
+    expect(region.profile_id).toBe(id);
+    expect(validRegionSelection(region)).toBe(true);
+    expect(applicableProfiles({ ...config(), region })).toContain(parent);
+  }
 });

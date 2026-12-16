@@ -41,7 +41,7 @@ export function ConsentSettingsEditor({
     if (
       !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(newLocale) ||
       value.notices[newLocale] ||
-      languages.length >= 20
+      languages.length >= 256
     )
       return;
     onChange({
@@ -66,6 +66,30 @@ export function ConsentSettingsEditor({
             />
           )}
         </FormTableRow>
+        <FormTableRow label={t("Remember choices until changed or the policy is replaced")}>
+          {(control) => (
+            <input
+              {...control}
+              type="checkbox"
+              disabled={disabled}
+              checked={value.remember_until_change ?? false}
+              onChange={(event) =>
+                onChange({ ...value, remember_until_change: event.target.checked })
+              }
+            />
+          )}
+        </FormTableRow>
+        {value.remember_until_change && (
+          <FormTableRow label={t("Retention")}>
+            {() => (
+              <span>
+                {t(
+                  "Keep evidence while this policy is active. Check local renewal requirements first.",
+                )}
+              </span>
+            )}
+          </FormTableRow>
+        )}
         <FormTableRow label={t("Choice lifetime (days)")}>
           {(control) => (
             <input
@@ -76,7 +100,7 @@ export function ConsentSettingsEditor({
               max={3650}
               required
               value={value.choice_ttl_days}
-              disabled={disabled}
+              disabled={disabled || value.remember_until_change === true}
               onChange={(event) =>
                 onChange({ ...value, choice_ttl_days: Number(event.target.value) })
               }
@@ -89,7 +113,7 @@ export function ConsentSettingsEditor({
               {...control}
               className="form-control"
               type="number"
-              min={1}
+              min={value.remember_until_change ? 1 : value.choice_ttl_days}
               max={3650}
               required
               value={value.receipt_retention_days}
@@ -181,7 +205,7 @@ export function ConsentSettingsEditor({
                   disabled ||
                   !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(newLocale) ||
                   Boolean(value.notices[newLocale]) ||
-                  languages.length >= 20
+                  languages.length >= 256
                 }
                 onClick={addLanguage}
               >
@@ -226,6 +250,7 @@ export function ConsentSettingsEditor({
       {value.services.map((service, index) => (
         <ServiceEditor
           key={index}
+          language={language}
           service={service}
           disabled={disabled}
           t={t}

@@ -1,7 +1,13 @@
 // Adapters for Microsoft Clarity, Microsoft Advertising UET and the Meta, TikTok and LinkedIn
 // pixels, and the registration of every vendor service a policy declares.
-import { advertisingRestricted, registerGA4, registerGoogleAds, registerGTM } from "./google.js";
-import { appendScript, framed, requireService, watch } from "./tags.js";
+import {
+  advertisingRestricted,
+  destinationAllowed,
+  registerGA4,
+  registerGoogleAds,
+  registerGTM,
+} from "./google.js";
+import { appendScript, framed, requireService, vendorAdapter, watch } from "./tags.js";
 import type { Category, ConsentController, ConsentState, Service, ServiceKind } from "./types.js";
 
 /** Loads a vendor tag and returns its withdrawal, or undefined when the page already has one. */
@@ -17,27 +23,31 @@ function registerTag(
   requireService(controller, serviceID, kind);
   if (framed()) return () => undefined;
   let withdraw: (() => void) | undefined;
-  return controller.register(serviceID, {
-    loadWithoutConsent:
-      hasDeniedMode && controller.state.config.policy.vendors?.mode === "advanced",
-    // A loaded vendor script cannot be stopped in place.
-    get reloadOnRevoke() {
-      return withdraw !== undefined;
-    },
-    async activate(context) {
-      if (withdraw || !context.isAllowed()) return;
-      // Confirm the configuration again immediately before contacting the vendor.
-      if (!(await controller.recheck()) || withdraw || !context.isAllowed()) return;
-      withdraw = load(context.service.tag_id ?? "", context.signal, context.service);
-      return withdraw;
-    },
-  });
+  return controller.register(
+    serviceID,
+    vendorAdapter({
+      loadWithoutConsent:
+        hasDeniedMode && controller.state.config.policy.vendors?.mode === "advanced",
+      // A loaded vendor script cannot be stopped in place.
+      get reloadOnRevoke() {
+        return withdraw !== undefined;
+      },
+      async activate(context) {
+        if (withdraw || !context.isAllowed()) return;
+        // Confirm the configuration again immediately before contacting the vendor.
+        if (!(await controller.recheck()) || withdraw || !context.isAllowed()) return;
+        withdraw = load(context.service.tag_id ?? "", context.signal, context.service);
+        return withdraw;
+      },
+    }),
+  );
 }
 
 const grant = (granted: boolean) => (granted ? "granted" : "denied");
 /** Whether the visitor refused, as opposed to a tag stopping because configuration did. */
 const refused = (state: ConsentState, category: Category) =>
   category !== "necessary" &&
+  state.error !== "config_unavailable" &&
   (advertisingRestricted(state) || (state.decided && !state.choices[category]));
 
 type Queue = ((...args: unknown[]) => void) & { q?: unknown[] };
@@ -55,12 +65,10 @@ export function registerClarity(controller: ConsentController, serviceID: string
     const stop = watch(
       controller,
       (state) => {
-        const advertises = state.config.policy.services.some(
-          (service) => service.kind === "uet" && state.config.allowed_services.includes(service.id),
-        );
+        const advertises = destinationAllowed(state, "uet");
         return {
           ad_Storage: grant(advertises && state.choices.marketing && !advertisingRestricted(state)),
-          analytics_Storage: grant(state.choices.analytics),
+          analytics_Storage: grant(destinationAllowed(state, "clarity")),
         };
       },
       (value) => target.clarity?.("consentv2", value),
@@ -95,7 +103,9 @@ export function registerUET(controller: ConsentController, serviceID: string): (
       (state) => {
         decided ||= state.decided;
         if (!decided && !advertisingRestricted(state)) return undefined;
-        return { ad_storage: grant(state.choices.marketing && !advertisingRestricted(state)) };
+        return {
+          ad_storage: grant(destinationAllowed(state, "uet") && !advertisingRestricted(state)),
+        };
       },
       (value) => target.uetq?.push("consent", "update", value),
     );
@@ -493,9 +503,20 @@ const adapters: Partial<
 
 /** Connects every declared service which has a built-in tag adapter. */
 export function registerVendors(controller: ConsentController): () => void {
-  const disposers = controller.state.config.policy.services.flatMap((service) => {
-    const adapter = adapters[service.kind];
-    return adapter ? [adapter(controller, service.id)] : [];
+  let signature = "";
+  let disposers: (() => void)[] = [];
+  const unsubscribe = controller.subscribe(({ config }) => {
+    const next = JSON.stringify([config.policy.services, config.policy.vendors]);
+    if (signature === next) return;
+    signature = next;
+    disposers.forEach((dispose) => dispose());
+    disposers = config.policy.services.flatMap((service) => {
+      const adapter = adapters[service.kind];
+      return adapter ? [adapter(controller, service.id)] : [];
+    });
   });
-  return () => disposers.forEach((dispose) => dispose());
+  return () => {
+    unsubscribe();
+    disposers.forEach((dispose) => dispose());
+  };
 }

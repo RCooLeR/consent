@@ -1,15 +1,15 @@
 {
-  "schema_version": 1,
-  "last_reviewed": "2026-12-03",
+  "schema_version": 2,
+  "last_reviewed": "2026-12-16",
   "sources": [
     {
       "id": "edpb-technical",
-      "title": "EDPB: technical scope of ePrivacy article 5(3)",
-      "url": "https://www.edpb.europa.eu/system/files/2023-11/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_en.pdf",
+      "title": "EDPB Guidelines 2/2023, final version",
+      "url": "https://www.edpb.europa.eu/documents/guideline/guidelines-22023-on-technical-scope-of-art-53-of-eprivacy-directive_en",
       "jurisdictions": [
         "EEA"
       ],
-      "notes": "Storage and access technologies, including fingerprinting."
+      "notes": "Technical scope of Article 5(3) of the ePrivacy Directive."
     },
     {
       "id": "edpb-banner",
@@ -105,8 +105,8 @@
     },
     {
       "id": "us-in",
-      "title": "Indiana Attorney General: consumer data bill of rights",
-      "url": "https://secure.in.gov/attorneygeneral/files/Consumer_Data-Bill-of-Rights.pdf",
+      "title": "Indiana Attorney General consumer rights",
+      "url": "https://www.in.gov/attorneygeneral/files/Indiana-Consumer-Data-Protection_Consumer-Bill-of-Rights_CDPCBOR.pdf",
       "jurisdictions": [
         "US-IN"
       ],
@@ -135,12 +135,12 @@
     },
     {
       "id": "us-tn",
-      "title": "Tennessee code: Information Protection Act",
-      "url": "https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf",
+      "title": "Tennessee Attorney General guidance",
+      "url": "https://www.tn.gov/attorneygeneral/news/2025/4/30/pr25-25.html",
       "jurisdictions": [
         "US-TN"
       ],
-      "notes": "General effective date; verify current amendments.",
+      "notes": "Information Protection Act and controller responsibilities.",
       "effective_date": "2025-07-01"
     },
     {
@@ -190,12 +190,12 @@
     },
     {
       "id": "us-or",
-      "title": "Attorneys general settlement: state law exhibit",
-      "url": "https://www.attorneygeneral.gov/wp-content/uploads/10.29_GM_Consent-Order-merged.pdf",
+      "title": "Oregon Department of Justice privacy FAQ",
+      "url": "https://www.doj.state.or.us/consumer-protection/id-theft-data-breaches/privacy/privacy-law-faqs-for-consumers/",
       "jurisdictions": [
         "US-OR"
       ],
-      "notes": "Identifies Oregon law and effective date; rights not reviewed here.",
+      "notes": "Consumer requests and opt-out rights.",
       "effective_date": "2024-07-01"
     },
     {
@@ -221,7 +221,7 @@
     {
       "id": "us-ia",
       "title": "Iowa Code chapter 715D",
-      "url": "https://www.legis.iowa.gov/docs/code/2025/715D.html",
+      "url": "https://www.legis.iowa.gov/docs/code/2026/715D.html",
       "jurisdictions": [
         "US-IA"
       ],
@@ -240,12 +240,12 @@
     },
     {
       "id": "us-mt",
-      "title": "Montana Legislature: session laws chapter 681",
-      "url": "https://leg.mt.gov/content/Publications/sales/2023SessionLaws_VOL3.pdf",
+      "title": "Montana Code §30-14-2803",
+      "url": "https://mca.legmt.gov/bills/mca/title_0300/chapter_0140/part_0280/section_0030/0300-0140-0280-0030.html",
       "jurisdictions": [
         "US-MT"
       ],
-      "notes": "Act effective date; consult subsequent amendments.",
+      "notes": "Check current applicability separately from the original effective date.",
       "effective_date": "2024-10-01"
     },
     {
@@ -260,22 +260,22 @@
     },
     {
       "id": "us-nh",
-      "title": "Attorneys general settlement: state law exhibit",
-      "url": "https://cdn.attorneygeneral.gov/wp-content/uploads/10.29_GM_Consent-Order-merged.pdf",
+      "title": "New Hampshire RSA chapter 507-H",
+      "url": "https://gc.nh.gov/rsa/html/LII/507-H/507-H-mrg.htm",
       "jurisdictions": [
         "US-NH"
       ],
-      "notes": "Identifies law and date; consult current New Hampshire statute for details.",
+      "notes": "Check applicability and consumer rights.",
       "effective_date": "2025-01-01"
     },
     {
       "id": "us-nj",
-      "title": "New Jersey: Data Privacy Law overview",
-      "url": "https://www.nj.gov/grc/meetings/present/RMS%20GRC%20Annual%20OPRA%20seminar%20December%2011%202025.pdf",
+      "title": "New Jersey P.L. 2023 chapter 266",
+      "url": "https://pub.njleg.gov/Bills/2022/PL23/266_.HTM",
       "jurisdictions": [
         "US-NJ"
       ],
-      "notes": "Personal data rights and sensitive data.",
+      "notes": "Check the 2026 amendments separately.",
       "effective_date": "2025-01-15"
     },
     {
@@ -290,12 +290,12 @@
     },
     {
       "id": "us-ut",
-      "title": "Utah Legislature: Consumer Privacy Act",
-      "url": "https://le.utah.gov/Session/2022/bills/static/SB0227.html",
+      "title": "Utah Code §13-61-302",
+      "url": "https://le.utah.gov/xcode/Title13/Chapter61/C13-61-S302_2022050420231231.pdf",
       "jurisdictions": [
         "US-UT"
       ],
-      "notes": "Enrolled law and effective date.",
+      "notes": "Controller duties. Check later amendments.",
       "effective_date": "2023-12-31"
     },
     {
@@ -310,12 +310,12 @@
     },
     {
       "id": "us-fl",
-      "title": "Florida Attorney General: Digital Bill of Rights report",
-      "url": "https://www.myfloridalegal.com/sites/default/files/2025-01/digital-bill-of-rights-annual-report.pdf",
+      "title": "Florida Statutes §501.705",
+      "url": "https://www.flsenate.gov/Laws/Statutes/2026/501.705",
       "jurisdictions": [
         "US-FL"
       ],
-      "notes": "Different applicability thresholds and scope.",
+      "notes": "Consumer rights. Check controller definitions in §501.702.",
       "effective_date": "2024-07-01"
     },
     {
@@ -338,12 +338,12 @@
     },
     {
       "id": "fr-cnil",
-      "title": "CNIL: audience measurement",
-      "url": "https://www.cnil.fr/fr/node/677",
+      "title": "CNIL audience measurement",
+      "url": "https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience",
       "jurisdictions": [
         "FR"
       ],
-      "notes": "Audience measurement exemption depends on conditions."
+      "notes": "Assess the conditions for each measurement tool and its configuration."
     },
     {
       "id": "dk-dat",
@@ -372,6 +372,595 @@
         "US-MD"
       ],
       "notes": "Certain obligations apply prospectively to processing from 2026-04-01."
+    },
+    {
+      "id": "us-ca-regs",
+      "title": "California privacy regulations §§7013–15 and 7025–28",
+      "url": "https://cppa.ca.gov/regulations/pdf/ccpa_regs_coic.pdf",
+      "jurisdictions": [
+        "US-CA"
+      ],
+      "notes": "Check link placement, handling of opt-out signals and separate confirmation of requests to opt back in."
+    },
+    {
+      "id": "us-nj-amendment",
+      "title": "New Jersey P.L. 2026 chapter 25",
+      "url": "https://pub.njleg.gov/bills/2026/PL26/25_.HTM",
+      "jurisdictions": [
+        "US-NJ"
+      ],
+      "notes": "Reassess sensitive and minor processing before enabling an affected service."
+    },
+    {
+      "id": "us-al",
+      "title": "Alabama HB351",
+      "url": "https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB351-enr.pdf",
+      "jurisdictions": [
+        "US-AL"
+      ],
+      "notes": "Check §12 and separate scope conditions.",
+      "effective_date": "2027-05-01",
+      "status": "upcoming"
+    },
+    {
+      "id": "us-la",
+      "title": "Louisiana Act 502",
+      "url": "https://www.legis.la.gov/Legis/BillInfo.aspx?i=250945",
+      "jurisdictions": [
+        "US-LA"
+      ],
+      "notes": "Review the enrolled version and rights intake.",
+      "effective_date": "2027-01-01",
+      "status": "upcoming"
+    },
+    {
+      "id": "us-ok",
+      "title": "Oklahoma SB546",
+      "url": "https://www.oklegislature.gov/BillInfo.aspx?Bill=SB546",
+      "jurisdictions": [
+        "US-OK"
+      ],
+      "notes": "Confirm the operative text, scope and appeal channel.",
+      "effective_date": "2027-01-01",
+      "status": "upcoming"
+    },
+    {
+      "id": "us-vt",
+      "title": "Vermont 9 V.S.A. §2415b",
+      "url": "https://legislature.vermont.gov/statutes/section/09/061a/02415b",
+      "jurisdictions": [
+        "US-VT"
+      ],
+      "notes": "Review §2415b scope and separate health data obligations.",
+      "effective_date": "2028-01-01",
+      "status": "upcoming"
+    },
+    {
+      "id": "fr-duration",
+      "title": "CNIL recommendations, question 21",
+      "url": "https://cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/FAQ",
+      "jurisdictions": [
+        "FR"
+      ],
+      "notes": "Assess the lifetime for both acceptance and refusal before enabling an open-ended choice."
     }
-  ]
+  ],
+  "catalogue_version": "2026-12-16",
+  "jurisdictions": {
+    "AD": {"profile":"ad","status":"reference","references":[{"title":"Local","url":"https://www.apda.ad/storage/helps/b090S1LGln1k0StXyghFvQ5SeEdVmk3WrCFlfwU6.pdf"}]},
+    "AE": {"profile":"ae","status":"reference","references":[{"title":"Local","url":"https://www.uaelegislation.gov.ae/en/legislations/1972/download"},{"title":"DIFC","url":"https://u.ae/-/media/Documents-2022/Data_Protection_Law_final--DIFC.pdf"}]},
+    "AF": {
+      "profile": "af",
+      "status": "reference",
+      "scope": "Telecom and internet subscriber records. Article 53 requires providers to explain collection purposes in advance and restricts use and disclosure subject to exceptions.",
+      "deployment_check": "Check operator status, current ATRA rules and the separate basis for onward sharing. Keep subscriber records out of unrelated analytics.",
+      "references": [
+        {
+          "title": "Telecommunications Services Regulation Law, Gazette 1031, Arts. 51–53",
+          "url": "https://mcit.gov.af/sites/default/files/2020-07/%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%AA%D9%86%D8%B8%DB%8C%D9%85%20%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D9%85%D8%AE%D8%A7%D8%A8%D8%B1%D8%A7%D8%AA%DB%8C%20%DB%B1%DB%B3%DB%B8%DB%B9.pdf"
+        },
+        {
+          "title": "Central bank customer protection regulation, financial sector confidentiality only",
+          "url": "https://dab.gov.af/sites/default/files/2025-06/%D9%85%D9%82%D8%B1%D8%B1%D9%87%20%D8%AD%D9%85%D8%A7%DB%8C%D8%AA%20%D8%A7%D8%B2%20%D8%AD%D9%82%D9%88%D9%82%20%D9%85%D8%B4%D8%AA%D8%B1%DB%8C%D8%A7%D9%86%20%D8%AC%D8%AF%DB%8C%D8%AF%202.pdf"
+        }
+      ]
+    },
+    "AG": {"profile":"ag","status":"reference","references":[{"title":"Local","url":"https://laws.gov.ag/wp-content/uploads/2019/02/a2013-10.pdf"}]},
+    "AI": {"profile":"ai","status":"territorial_review","references":[{"title":"Electronic Transactions Act, power to regulate processing standards","url":"https://www.gov.ai/Legislation/Acts/E038-Electronic%20Transactions%20Act.pdf"}]},
+    "AL": {"profile":"al","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=AL&t=online-privacy"}]},
+    "AM": {"profile":"am","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=AM&t=online-privacy"}]},
+    "AO": {"profile":"ao","status":"secondary_reference","references":[{"title":"Guide 2021","url":"https://www.dlapiperdataprotection.com/?c=AO&t=online-privacy"}]},
+    "AQ": {"profile":"aq","status":"territorial_review","references":[{"title":"Antarctic Treaty Secretariat website policy only, determine operator jurisdiction","url":"https://www.ats.aq/privacy.html"}]},
+    "AR": {"profile":"ar","status":"reference","references":[{"title":"Local","url":"https://www.argentina.gob.ar/normativa/nacional/64790/actualizacion"},{"title":"Art 27","url":"https://www.argentina.gob.ar/normativa/nacional/64790/texto"}]},
+    "AS": {"profile":"as","status":"territorial_review","references":[{"title":"FTC Western Region, territorial remit","url":"https://www.ftc.gov/about-ftc/bureaus-offices/regional-offices/western-region-los-angeles"},{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "AT": {"profile":"at","status":"reference","references":[{"title":"Austria · DSB FAQ","url":"https://dsb.gv.at/faqs/datenschutz-cookies"}]},
+    "AU": {"profile":"au","status":"reference","references":[{"title":"OAIC tracking-pixel guidance","url":"https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/organisations/tracking-pixels-and-privacy-obligations"}]},
+    "AW": {"profile":"aw","status":"territorial_review","references":[{"title":"Overlap","url":"https://trade.ec.europa.eu/access-to-markets/en/content/overseas-countries-and-territories-0"}]},
+    "AX": {"profile":"ax","status":"territorial_review","references":[{"title":"Overlap","url":"https://www.regeringen.ax/sites/default/files/attachments/page/LFxx20232024_041024.pdf"}]},
+    "AZ": {"profile":"az","status":"reference","references":[{"title":"Local","url":"https://frameworks.e-qanun.az/19/f_19675.html"}]},
+    "BA": {"profile":"ba","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=BA&t=online-privacy"}]},
+    "BB": {"profile":"bb","status":"secondary_reference","references":[{"title":"Guide 2024","url":"https://www.dlapiperdataprotection.com/?c=BB&t=online-privacy"}]},
+    "BD": {"profile":"bd","status":"reference","references":[{"title":"Local","url":"https://bdlaws.minlaw.gov.bd/act-print-1692/section-print-57267.html"}]},
+    "BE": {"profile":"be","status":"reference","references":[{"title":"Belgium · APD checklist","url":"https://dataprotectionauthority.be/publications/checklist-cookies.pdf"}]},
+    "BF": {"profile":"bf","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=BF&t=online-privacy"}]},
+    "BG": {"profile":"bg","status":"reference","references":[{"title":"Bulgaria · CPDP","url":"https://cpdp.bg/%D1%81%D0%BF%D0%B5%D1%86%D0%B8%D1%84%D0%B8%D1%87%D0%BD%D0%B8-%D0%BD%D0%B0%D1%81%D0%BE%D0%BA%D0%B8-%D0%B7%D0%B0-%D1%80%D0%B0%D0%B7%D0%BB%D0%B8%D1%87%D0%BD%D0%B8-%D1%81%D0%B5%D0%BA%D1%82%D0%BE%D1%80/"}]},
+    "BH": {"profile":"bh","status":"reference","references":[{"title":"Local","url":"https://www.pdp.gov.bh/en/assets/pdf/regulations.pdf"}]},
+    "BI": {"profile":"bi","status":"secondary_reference","references":[{"title":"Guide 2024","url":"https://www.dlapiperdataprotection.com/?c=BI&t=online-privacy"}]},
+    "BJ": {"profile":"bj","status":"reference","references":[{"title":"Local","url":"https://archive.apdp.bj/wp-content/uploads/2023/07/Formulaire-complementaire-site-web-.pdf"}]},
+    "BL": {"profile":"bl","status":"territorial_review","references":[{"title":"Overlap","url":"https://cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes"},{"title":"French territorial provisions","url":"https://www.cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes"}]},
+    "BM": {"profile":"bm","status":"reference","references":[{"title":"Local","url":"https://www.privacy.bm/consent"}]},
+    "BN": {"profile":"bn","status":"reference","references":[{"title":"Local","url":"https://pdp.aiti.gov.bn/media/tndpduml/s-1_2025-e.pdf?v=20261125063902"}]},
+    "BO": {"profile":"bo","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=BO&t=online-privacy"}]},
+    "BQ": {"profile":"bq","status":"reference","references":[{"title":"Local","url":"https://www.rijksdienstcn.com/actueel/nieuws/2025/oktober/16/cbp-bes-start-toezicht-op-naleving-van-privacyverklaring-bij-ind"}]},
+    "BR": {"profile":"br","status":"reference","references":[{"title":"LGPD","url":"https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"},{"title":"ANPD cookie guide","url":"https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/processo-guia-orientativo-cookies-e-protecao-de-dados-pessoais.pdf"},{"title":"ECA Digital guidance","url":"https://www.gov.br/anpd/pt-br/assuntos/eca-digital"}]},
+    "BS": {"profile":"bs","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=BS&t=online-privacy"}]},
+    "BT": {"profile":"bt","status":"reference","references":[{"title":"Local","url":"https://oag.gov.bt/wp-content/uploads/2026/08/Bhutan-Information-Communications-and-Media-Act-2006English.pdf"}]},
+    "BV": {"profile":"bv","status":"territorial_review","references":[{"title":"Norwegian government guidance on the geographical scope of legislation","url":"https://www.regjeringen.no/no/tema/utenrikssaker/folkerett/hvor-gjelder-norsk-lovgivning/id446714/"}]},
+    "BW": {"profile":"bw","status":"reference","references":[{"title":"Local","url":"https://elaws.gov.bw/PDF/Bulletin/2024Actpdf/018.pdf"}]},
+    "BY": {"profile":"by","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=BY&t=online-privacy"}]},
+    "BZ": {"profile":"bz","status":"monitor","references":[{"title":"Watch","url":"https://agm.gov.bz/uploads/laws/63977162f1707_Act_No-45-of-2021-Data-Protection-Act.pdf"}]},
+    "CA": {"profile":"ca","status":"reference","references":[{"title":"Federal OPC behavioral advertising guidance","url":"https://www.priv.gc.ca/en/privacy-topics/technology/online-privacy-tracking-cookies/tracking-and-ads/bg_ba_1206/"}]},
+    "CC": {"profile":"cc","status":"territorial_review","references":[{"title":"Overlap","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "CD": {"profile":"cd","status":"reference","references":[{"title":"Local","url":"https://www.droitcongolais.info/files/972.03.23-Ordonnance-loi-du-12-mars-2023_Code-du-numerique.pdf"}]},
+    "CF": {"profile":"cf","status":"reference","references":[{"title":"Local","url":"https://www.arcep.cf/page.php?slug=lois-ordonnances"}]},
+    "CG": {"profile":"cg","status":"reference","references":[{"title":"Local","url":"https://sgg.cg/JO/2019/congo-jo-2019-45.pdf"}]},
+    "CH": {"profile":"ch","status":"reference","references":[{"title":"FDPIC factsheet","url":"https://www.edoeb.admin.ch/en/factsheet-cookies"},{"title":"guidance","url":"https://www.edoeb.admin.ch/dam/de/sd-web/brLL9rM3ny9d/Leitfaden%20des%20ED%C3%96B%20betreffend%20Datenbearbeitungen%20mittels%20Cookies%20und%20%C3%A4hnlichen%20Technologien%20V.%201.1%20vom%2006.10.2025_DE.pdf"},{"title":"cantonal public-sector jurisdiction","url":"https://www.edoeb.admin.ch/en/tasks-data-protection"}]},
+    "CI": {"profile":"ci","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=CI&t=online-privacy"}]},
+    "CK": {"profile":"ck","status":"reference","references":[{"title":"Local","url":"https://www.pmoffice.gov.ck/data-protection-and-privacy-policy/"}]},
+    "CL": {"profile":"cl","status":"reference","references":[{"title":"Local","url":"https://www.bcn.cl/leychile/Navegar/imprimir?idNorma=1209272&idParte=10527471&idVersion=2026-12-01"}]},
+    "CM": {"profile":"cm","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=CM&t=online-privacy"}]},
+    "CN": {"profile":"cn","status":"reference","references":[{"title":"Local","url":"https://sdca.miit.gov.cn/zwgk/fgbz/art/2026/art_3e2ad39014b743d58bab7a6815640aee.html"}]},
+    "CO": {"profile":"co","status":"reference","references":[{"title":"Local","url":"https://sedeelectronica.sic.gov.co/sites/default/files/estados/072022/RE14015-2021.pdf"}]},
+    "CR": {"profile":"cr","status":"reference","references":[{"title":"Local","url":"https://www.pgrweb.go.cr/DOCS/NORMAS/1/NOVIGEN/D/2010-2019/2010-2014/2012/12270/ECA61.HTML"}]},
+    "CU": {"profile":"cu","status":"secondary_reference","references":[{"title":"Guide 2022","url":"https://www.dlapiperdataprotection.com/?c=CU&t=online-privacy"}]},
+    "CV": {"profile":"cv","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=CV&t=online-privacy"}]},
+    "CW": {"profile":"cw","status":"territorial_review","references":[{"title":"Overlap","url":"https://trade.ec.europa.eu/access-to-markets/en/content/overseas-countries-and-territories-0"}]},
+    "CX": {"profile":"cx","status":"territorial_review","references":[{"title":"Overlap","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "CY": {"profile":"cy","status":"reference","references":[{"title":"Cyprus · Commissioner's notice","url":"https://www.dataprotection.gov.cy/dataprotection/dataprotection.nsf/All/5965455A70E86229C22587880031BF14"}]},
+    "CZ": {"profile":"cz","status":"reference","references":[{"title":"Czechia · ÚOOÚ FAQ","url":"https://uoou.gov.cz/verejnost/qa-otazky-a-odpovedi/cookies"}]},
+    "DE": {"profile":"de","status":"reference","references":[{"title":"Germany · TDDDG §25","url":"https://www.gesetze-im-internet.de/ttdsg/__25.html"},{"title":"Land or federal authority","url":"https://www.bfdi.bund.de/SharedDocs/Downloads/DE/Broschueren/INFO1.pdf?__blob=publicationFile&v=61"}]},
+    "DJ": {"profile":"dj","status":"reference","references":[{"title":"Local","url":"https://www.journalofficiel.dj/wp-content/uploads/2025/09/code-numerique.pdf"}]},
+    "DK": {"profile":"dk","status":"reference","references":[{"title":"Denmark · Datatilsynet","url":"https://www.datatilsynet.dk/regler-og-vejledning/cookies-og-lignende-teknologier/gode-raad-ved-brug-af-cookies-og-lignende-teknologier"},{"title":"later GDPR processing of own statistics","url":"https://www.datatilsynet.dk/regler-og-vejledning/gdpr-univers-for-smaa-virksomheder/cookies-og-gdpr"}]},
+    "DM": {"profile":"dm","status":"secondary_reference","references":[{"title":"University of the West Indies review of privacy legislation","url":"https://uwi.edu/data-protection/node/31"}]},
+    "DO": {"profile":"do","status":"reference","references":[{"title":"Local","url":"https://indotel.gob.do/wp-content/uploads/2023/10/guia-comercio-e-1-1.pdf"}]},
+    "DZ": {"profile":"dz","status":"reference","references":[{"title":"Local","url":"https://plaintes.anpdp.dz/notice.php"}]},
+    "EC": {"profile":"ec","status":"reference","references":[{"title":"Local","url":"https://spdp.gob.ec/wp-content/uploads/2024/12/04.pdf.pdf"},{"title":"cookie authorization guidance","url":"https://www.dlapiperdataprotection.com/?c=EC&t=online-privacy"}]},
+    "EE": {"profile":"ee","status":"reference","references":[{"title":"Estonia · AKI","url":"https://www.aki.ee/isikuandmed/kkk/interneti-ja-veebitegevused"}]},
+    "EG": {"profile":"eg","status":"reference","references":[{"title":"Local","url":"https://pdpc.gov.eg/assets/pdf-data/Guidelines/DSConsent.pdf"}]},
+    "EH": {"profile":"eh","status":"territorial_review","references":[{"title":"UN territory listing, assess governing law separately","url":"https://www.un.org/sites/un2.un.org/files/quick_guide_un_and_decolonization.pdf"}]},
+    "ER": {
+      "profile": "er",
+      "status": "reference",
+      "scope": "Article 46 covers communications, use of the service and technical information handled by operators, suppliers and installers.",
+      "deployment_check": "Keep identifiable traffic data out of analytics. Assess the narrow exception for fully anonymous network statistics that reveal no device or technical details.",
+      "references": [
+        {
+          "title": "Telecommunications Proclamation 102/1998, Art. 46",
+          "url": "https://tile.loc.gov/storage-services/service/ll/lleritrea/eritrean-proc-102-1998/eritrean-proc-102-1998.pdf"
+        },
+        {
+          "title": "Data Protection Africa country overview",
+          "url": "https://dataprotection.africa/eritrea/"
+        }
+      ]
+    },
+    "ES": {"profile":"es","status":"reference","references":[{"title":"Spain · AEPD guide","url":"https://www.aepd.es/es/documento/guia-cookies.pdf"}]},
+    "ET": {"profile":"et","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=ET&t=online-privacy"}]},
+    "FI": {"profile":"fi","status":"reference","references":[{"title":"Finland · Traficom guidance","url":"https://www.traficom.fi/files/media/file/Guidance_on_the_use_of_web_cookies_for_the_service_providers.pdf"}]},
+    "FJ": {"profile":"fj","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=FJ&t=online-privacy"}]},
+    "FK": {"profile":"fk","status":"territorial_review","references":[{"title":"Falkland Islands Government data protection policy, public sector only","url":"https://falklands.gov.fk/policy/downloads?catid=3&id=97%3Afig-data-protection-policy&task=download.send"}]},
+    "FM": {"profile":"fm","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=FM&t=online-privacy"}]},
+    "FO": {"profile":"fo","status":"reference","references":[{"title":"Local","url":"https://www.dat.fo/fyritoekur-og-stovnar/vidgerd-a-internetinum/kennifilur"}]},
+    "FR": {"profile":"fr","status":"reference","references":[{"title":"France · CNIL recommendations","url":"https://www.cnil.fr/sites/default/files/2026-01/recommandation_cookies_consolidee.pdf"},{"title":"limited measurement exception","url":"https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience"},{"title":"multi-device recommendation","url":"https://www.cnil.fr/sites/default/files/2026-01/recommandation_multi-terminaux.pdf"}]},
+    "GA": {"profile":"ga","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=GA&t=online-privacy"}]},
+    "GB": {"profile":"uk","status":"reference","references":[{"title":"ICO on PECR storage and access","url":"https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/"}]},
+    "GD": {"profile":"gd","status":"monitor","references":[{"title":"Watch","url":"https://laws.gov.gd/index.php/acts/971-act-no-1-of-2023-data-protection-2023"}]},
+    "GE": {"profile":"ge","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=GE&t=online-privacy"}]},
+    "GF": {"profile":"gf","status":"territorial_review","references":[{"title":"Overlap","url":"https://ec.europa.eu/regional_policy/policy/what/glossary/outermost-regions_en"},{"title":"CNIL recommendations","url":"https://www.cnil.fr/sites/default/files/2026-01/recommandation_cookies_consolidee.pdf"}]},
+    "GG": {"profile":"gg","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=GG&t=online-privacy"}]},
+    "GH": {"profile":"gh","status":"reference","references":[{"title":"Local","url":"https://dataprotection.org.gh/wp-content/uploads/2025/05/Data-Protection-Act-2012-Act-843.pdf"}]},
+    "GI": {"profile":"gi","status":"secondary_reference","references":[{"title":"Guide 2024","url":"https://www.dlapiperdataprotection.com/?c=GI&t=online-privacy"}]},
+    "GL": {"profile":"gl","status":"reference","references":[{"title":"Local","url":"https://cdn.datatilsynet.dk/datatilsynet/media/7656/vejledning-om-persondataloven-for-groenland.pdf"}]},
+    "GM": {"profile":"gm","status":"monitor","references":[{"title":"Watch","url":"https://assets.contentstack.io/v3/assets/blt5775cc69c999c255/blt7a10e6071e9d3fad/69d554b553df724b615c685d/personal-data-protection-and-privacy-act-2025.pdf"}]},
+    "GN": {"profile":"gn","status":"secondary_reference","references":[{"title":"Guide 2021","url":"https://www.dlapiperdataprotection.com/?c=GN&t=online-privacy"}]},
+    "GP": {"profile":"gp","status":"territorial_review","references":[{"title":"Overlap","url":"https://ec.europa.eu/regional_policy/policy/what/glossary/outermost-regions_en"}]},
+    "GQ": {"profile":"gq","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=GQ&t=online-privacy"}]},
+    "GR": {"profile":"gr","status":"reference","references":[{"title":"Greece · HDPA","url":"https://www.dpa.gr/el/enimerwtiko/thematikes_enotites/electronikesepikoinwnies/cookies/enimerwsh_kai_sugatathesi_cookies"}]},
+    "GS": {"profile":"gs","status":"territorial_review","references":[{"title":"Territory government cookie policy, example only","url":"https://gov.gs/cookie-policy-for-gsgssi/"}]},
+    "GT": {"profile":"gt","status":"secondary_reference","references":[{"title":"Guide 2021","url":"https://www.dlapiperdataprotection.com/?c=GT&t=online-privacy"}]},
+    "GU": {"profile":"gu","status":"territorial_review","references":[{"title":"FTC Western Region, territorial remit","url":"https://www.ftc.gov/about-ftc/bureaus-offices/regional-offices/western-region-los-angeles"},{"title":"Guam consumer protection statute","url":"https://www.guamcourts.org/CompilerofLaws/GCA/05gca/5gc032.pdf"}]},
+    "GW": {"profile":"gw","status":"secondary_reference","references":[{"title":"ECOWAS personal data protection framework, verify national implementation","url":"https://www.ecodob.ecowas.int/legal_texts/journal_en/SIGNED_Data_Protection_Act.pdf"},{"title":"Data Protection Africa country overview","url":"https://dataprotection.africa/guinea-bissau/"}]},
+    "GY": {"profile":"gy","status":"monitor","references":[{"title":"Watch","url":"https://officialegazette.gov.gy/publications/8c58dcd0-d965-40bc-98dc-d0d965f0bce7"}]},
+    "HK": {"profile":"hk","status":"reference","references":[{"title":"Local","url":"https://www.pcpd.org.hk/english/resources_centre/publications/publications_by_topics/files/online_tracking_e.pdf"}]},
+    "HM": {"profile":"hm","status":"territorial_review","references":[{"title":"Australian Privacy Act 1988 §5A, external territories","url":"https://www.legislation.gov.au/C2004A03712/2026-06-04/2026-06-04/text/original/epub/OEBPS/document_1/document_1.html"}]},
+    "HN": {"profile":"hn","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=HN&t=online-privacy"}]},
+    "HR": {"profile":"hr","status":"reference","references":[{"title":"Croatia · AZOP","url":"https://azop.hr/obrada-osobnih-podataka-kolacici/"}]},
+    "HT": {"profile":"ht","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=HT&t=online-privacy"}]},
+    "HU": {"profile":"hu","status":"reference","references":[{"title":"Hungary · NAIH-hosted training material","url":"https://naih.hu/files/dr-Kiss-Attila_A-honlapok-adatvedelmi-beallitasai-es-a-sutik_STARII-zarokonferencia.pdf"}]},
+    "ID": {"profile":"id","status":"reference","references":[{"title":"Local","url":"https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf"}]},
+    "IE": {"profile":"ie","status":"reference","references":[{"title":"Ireland · DPC guidance","url":"https://www.dataprotection.ie/sites/default/files/uploads/2020-04/Guidance%20note%20on%20cookies%20and%20other%20tracking%20technologies.pdf"}]},
+    "IL": {"profile":"il","status":"reference","references":[{"title":"Local","url":"https://www.gov.il/he/pages/duty_to_notify"},{"title":"Amendment 13","url":"https://www.gov.il/he/pages/13_amendment"}]},
+    "IM": {"profile":"im","status":"territorial_review","references":[{"title":"Isle of Man Data Protection Act 2018, check amendments","url":"https://consult.gov.im/cabinet-office/new-data-protection-bill/supporting_documents/DataProtectionAct2018_1%201.pdf"}]},
+    "IN": {"profile":"in","status":"reference","references":[{"title":"DPDP commencement notification","url":"https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"},{"title":"Rules","url":"https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf?v=20261014064559"},{"title":"Act","url":"https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"}]},
+    "IO": {"profile":"io","status":"territorial_review","references":[{"title":"Territory administration privacy and cookie notice, example only","url":"https://www.biot.gov.io/privacy-and-cookies/"}]},
+    "IQ": {
+      "profile": "iq",
+      "status": "local_review_needed",
+      "scope": "Constitutional protections cover private life and correspondence. The CMC platform framework lists online advertising and e-commerce and refers providers to applicable data rules.",
+      "deployment_check": "Check the current CMC instrument, regulatory category and any registration or local sector requirements. Confirm the basis for each use of browsing history.",
+      "references": [
+        {
+          "title": "Constitution of Iraq, Arts. 17 and 40",
+          "url": "https://iq.parliament.iq/en/wp-content/uploads/sites/3/2024/04/Constitution-of-the-Republic-of-Iraq.pdf"
+        },
+        {
+          "title": "CMC Framework Regulations for Digital Platforms and Services, Arts. 4–6 and 6.1.3",
+          "url": "https://cmc.iq/ar/wp-content/uploads/2025/03/Framework-regulations-for-digital-platforms-and-services-en.pdf"
+        },
+        {
+          "title": "Ministry of Justice explanation of personal data including browsing history",
+          "url": "https://moj.gov.iq/view.9935/"
+        }
+      ]
+    },
+    "IR": {"profile":"ir","status":"secondary_reference","references":[{"title":"Guide 2019","url":"https://www.dlapiperdataprotection.com/?c=IR&t=online-privacy"}]},
+    "IS": {"profile":"is","status":"reference","references":[{"title":"Iceland · Electronic Communications Act 70/2022","url":"https://www.althingi.is/lagasafn/pdf/156b/2022070.pdf"}]},
+    "IT": {"profile":"it","status":"reference","references":[{"title":"Italy · Garante FAQ","url":"https://www.garanteprivacy.it/faq/cookie"}]},
+    "JE": {"profile":"je","status":"reference","references":[{"title":"Local","url":"https://jerseyoic.org/media/mdqcrxf1/42_tk_what-is-a-cookie.pdf"}]},
+    "JM": {"profile":"jm","status":"reference","references":[{"title":"Local","url":"https://www.oic.gov.jm/page/data-protection-standards"}]},
+    "JO": {"profile":"jo","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=JO&t=online-privacy"}]},
+    "JP": {"profile":"jp","status":"reference","references":[{"title":"PPC questions on APPI Art 31","url":"https://www.ppc.go.jp/personalinfo/faq/APPI_QA/"},{"title":"Telecommunications Business Act Art 27-12","url":"https://www.japaneselawtranslation.go.jp/en/laws/download/4450/09/s59Aa000860404en15.0_r4A70.pdf"}]},
+    "KE": {"profile":"ke","status":"reference","references":[{"title":"Local","url":"https://www.odpc.go.ke/wp-content/uploads/2026/04/Guidance-Note-for-the-Transport-Sector.pdf"}]},
+    "KG": {"profile":"kg","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=KG&t=online-privacy"}]},
+    "KH": {"profile":"kh","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=KH&t=online-privacy"}]},
+    "KI": {"profile":"ki","status":"monitor","references":[{"title":"Watch","url":"https://www.mict.gov.ki/sites/default/files/publications/Data%20Protection%20Act%202025.pdf"}]},
+    "KM": {"profile":"km","status":"monitor","references":[{"title":"Watch","url":"https://justice.gouv.km/wp-content/pdfjs/web/viewer.html?file=https%3A%2F%2Fjustice.gouv.km%2Fwp-content%2Fuploads%2F2025%2F03%2Floi-du-26-juin-2014-portant-protection-des-donnees-a-caractere-personnel.pdf"}]},
+    "KN": {"profile":"kn","status":"reference","references":[{"title":"Local","url":"https://lawcommission.gov.kn/wp-content/documents/Annual-Laws/2018/ACTs/Act-5-of-2018-Data-Protection-Act-2018.pdf"}]},
+    "KP": {
+      "profile": "kp",
+      "status": "local_review_needed",
+      "scope": "Article 24 of the 2021 information security text addresses identity registration by organizations operating networked systems. It limits excess collection, leakage and reuse.",
+      "deployment_check": "Verify the current text, operator and territorial scope independently. Keep identity records separate from analytics and review transfers before activation.",
+      "references": [
+        {
+          "title": "Korean statutory compilation, 2022 volume I, p. 516, Information Security Law Art. 24",
+          "url": "https://www.nis.go.kr/resources/down/2022_north_law_01.pdf"
+        },
+        {
+          "title": "NK Law translation of the November 2021 text",
+          "url": "https://nklaw.org/en/laws/055/"
+        }
+      ]
+    },
+    "KR": {"profile":"kr","status":"reference","references":[{"title":"PIPC decision","url":"https://pipc.go.kr/eng/user/ltn/new/noticeDetail.do?bbsId=BBSMSTR_000000000001&nttId=2272"}]},
+    "KW": {"profile":"kw","status":"reference","references":[{"title":"Local","url":"https://www.citra.gov.kw/sites/ar/LegalReferences/%D9%82%D8%B1%D8%A7%D8%B1%2026%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%95%D8%B5%D8%AF%D8%A7%D8%B1%20%D9%84%D8%A7%D9%8A%D9%94%D8%AD%D8%A9%20%D8%AD%D9%85%D8%A7%D9%8A%D8%A9%20%D8%AE%D8%B5%D9%88%D8%B5%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA.pdf"}]},
+    "KY": {"profile":"ky","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=KY&t=online-privacy"}]},
+    "KZ": {"profile":"kz","status":"reference","references":[{"title":"Local","url":"https://adilet.zan.kz/eng/docs/V2000021498"}]},
+    "LA": {"profile":"la","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=LA&t=online-privacy"}]},
+    "LB": {"profile":"lb","status":"secondary_reference","references":[{"title":"Guide 2022","url":"https://www.dlapiperdataprotection.com/?c=LB&t=online-privacy"}]},
+    "LC": {"profile":"lc","status":"reference","references":[{"title":"Local","url":"https://www.govt.lc/privacy-data-prot"}]},
+    "LI": {"profile":"li","status":"reference","references":[{"title":"Liechtenstein · Datenschutzstelle","url":"https://www.datenschutzstelle.li/datenschutz/themen-z/cookies"}]},
+    "LK": {"profile":"lk","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=LK&t=online-privacy"}]},
+    "LR": {"profile":"lr","status":"secondary_reference","references":[{"title":"Guide 2024","url":"https://www.dlapiperdataprotection.com/?c=LR&t=online-privacy"}]},
+    "LS": {"profile":"ls","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=LS&t=online-privacy"}]},
+    "LT": {"profile":"lt","status":"reference","references":[{"title":"Lithuania · VDAI","url":"https://vdai.lrv.lt/lt/naujienos/vdai-primena-butina-uztikrinti-tinkama-slapuku-ir-kitu-sekimo-technologiju-naudojima-Xad/"}]},
+    "LU": {"profile":"lu","status":"reference","references":[{"title":"Luxembourg · CNPD","url":"https://cnpd.public.lu/fr/dossiers-thematiques/cookies0/cookies.html"}]},
+    "LV": {"profile":"lv","status":"reference","references":[{"title":"Latvia · DVI","url":"https://www.dvi.gov.lv/lv/jaunums/dviskaidro-ka-nodrosinat-lietotajiem-iespeju-viegli-atsaukt-piekrisanu-sikdatnem"}]},
+    "LY": {"profile":"ly","status":"secondary_reference","references":[{"title":"Guide 2024","url":"https://www.dlapiperdataprotection.com/?c=LY&t=online-privacy"}]},
+    "MA": {"profile":"ma","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=MA&t=online-privacy"}]},
+    "MC": {"profile":"mc","status":"reference","references":[{"title":"Local","url":"https://apdp.mc/faq/"}]},
+    "MD": {"profile":"md","status":"reference","references":[{"title":"Local","url":"https://datepersonale.md/wp-content/uploads/2026/11/NEWSLETTER_CNPDCP.pdf"}]},
+    "ME": {"profile":"me","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=ME&t=online-privacy"}]},
+    "MF": {"profile":"mf","status":"territorial_review","references":[{"title":"Overlap","url":"https://ec.europa.eu/regional_policy/policy/what/glossary/outermost-regions_en"}]},
+    "MG": {"profile":"mg","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=MG&t=online-privacy"}]},
+    "MH": {"profile":"mh","status":"reference","references":[{"title":"Nitijela legislation register, Personal Data Protection Act 2025","url":"https://rmiparliament.org/cms/index.php?Itemid=199&option=com_legislation&view=acts_by_category"}]},
+    "MK": {"profile":"mk","status":"reference","references":[{"title":"Local","url":"https://azlp.mk/wp-content/uploads/2022/12/%D0%92%D0%BE%D0%B4%D0%B8%D1%87-%D0%B7%D0%B0-%D0%BA%D0%BE%D1%80%D0%B8%D1%81%D1%82%D0%B5%D1%9A%D0%B5-%D0%BD%D0%B0-%D0%BA%D0%BE%D0%BB%D0%B0%D1%87%D0%B8%D1%9A%D0%B0.pdf"}]},
+    "ML": {"profile":"ml","status":"reference","references":[{"title":"Local","url":"https://apdp.ml/documents/repertoires_traitements/Repertoire_des_TDP_actualise_juillet_2024.pdf"}]},
+    "MM": {"profile":"mm","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=MM&t=online-privacy"}]},
+    "MN": {"profile":"mn","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=MN&t=online-privacy"}]},
+    "MO": {"profile":"mo","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=MO&t=online-privacy"}]},
+    "MP": {"profile":"mp","status":"territorial_review","references":[{"title":"FTC Western Region, territorial remit","url":"https://www.ftc.gov/about-ftc/bureaus-offices/regional-offices/western-region-los-angeles"},{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "MQ": {"profile":"mq","status":"territorial_review","references":[{"title":"Overlap","url":"https://ec.europa.eu/regional_policy/policy/what/glossary/outermost-regions_en"}]},
+    "MR": {"profile":"mr","status":"reference","references":[{"title":"Local","url":"https://www.apd.mr/fr/wp-content/uploads/2024/04/Guide-de-conformite-Fr.pdf"}]},
+    "MS": {"profile":"ms","status":"territorial_review","references":[{"title":"Electronic Transactions Act, regulation of processing standards","url":"https://www.gov.ms/wp-content/uploads/2026/02/11.32-Electronic-Transactions-Act.pdf"}]},
+    "MT": {"profile":"mt","status":"reference","references":[{"title":"Malta · IDPC","url":"https://idpc.org.mt/idpc-publications/guidance-note-on-cookies-consent-requirements/"}]},
+    "MU": {"profile":"mu","status":"reference","references":[{"title":"Local","url":"https://dataprotection.govmu.org/Pages/Downloads/Publications%20and%20Guidelines/Guidelines.pdf"}]},
+    "MV": {"profile":"mv","status":"monitor","references":[{"title":"Watch","url":"https://majlis.gov.mv/en/news-event/135"}]},
+    "MW": {"profile":"mw","status":"reference","references":[{"title":"Local","url":"https://www.dpa.mw/download/data-protection-act-2024/"}]},
+    "MX": {"profile":"mx","status":"reference","references":[{"title":"Local","url":"https://dof.gob.mx/abrirPDF.php?anio=2013&archivo=17012013-MAT.pdf&repo=repositorio%2F"},{"title":"2025 federal reforms","url":"https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf"}]},
+    "MY": {"profile":"my","status":"reference","references":[{"title":"Local","url":"https://pdp.gov.my/wp-content/uploads/2024/07/UNDANG-UNDANG-MALAYSIA_AKTA_PERLINDUNGAN_DATA_PERIBADI_2010_709_MALAY_AND-ENG_V2022.pdf"}]},
+    "MZ": {"profile":"mz","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=MZ&t=online-privacy"}]},
+    "NA": {"profile":"na","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=NA&t=online-privacy"}]},
+    "NC": {"profile":"nc","status":"territorial_review","references":[{"title":"Overlap","url":"https://cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes"}]},
+    "NE": {"profile":"ne","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=NE&t=online-privacy"}]},
+    "NF": {"profile":"nf","status":"territorial_review","references":[{"title":"Overlap","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "NG": {"profile":"ng","status":"reference","references":[{"title":"Local","url":"https://ndpc.gov.ng/wp-content/uploads/2025/03/NDP-ACT-GAID-2025-MARCH-20TH.pdf"},{"title":"withdrawal information","url":"https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf"}]},
+    "NI": {"profile":"ni","status":"secondary_reference","references":[{"title":"Guide 2024","url":"https://www.dlapiperdataprotection.com/?c=NI&t=online-privacy"}]},
+    "NL": {"profile":"nl","status":"reference","references":[{"title":"Netherlands · AP","url":"https://autoriteitpersoonsgegevens.nl/themas/internet-slimme-apparaten/cookies/trackingcookies"}]},
+    "NO": {"profile":"no","status":"reference","references":[{"title":"Norway · Datatilsynet","url":"https://www.datatilsynet.no/personvern-pa-ulike-omrader/internett-og-apper/bruk-av-informasjonskapsler-og-andre-sporingsteknologier/innledning/"}]},
+    "NP": {"profile":"np","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=NP&t=online-privacy"}]},
+    "NR": {
+      "profile": "nr",
+      "status": "reference",
+      "scope": "Sections 48–49 regulate communications providers, including written permission for disclosure unless required by law, subscriber correction or removal and billing retention.",
+      "deployment_check": "Separate subscriber billing records from visitor choices. Check amendments and any provider-specific retention rule before configuring a store.",
+      "references": [
+        {
+          "title": "WIPO Lex, Communications and Broadcasting Act 2018, ss. 48–49",
+          "url": "https://www.wipo.int/wipolex/en/legislation/details/20557"
+        },
+        {
+          "title": "Consumer Protection Act 2024, check sector and conduct covered",
+          "url": "https://ronlaw.gov.nr/assets/docs%2Facts%2F2024%2FConsumer%20Protection%20Act%202024_serv4%20%283%29.pdf"
+        }
+      ]
+    },
+    "NU": {
+      "profile": "nu",
+      "status": "reference",
+      "scope": "Act 386 covers licensed communications providers and overseas providers to the extent regulations specify. It requires confidentiality for consumer information, with limited exceptions.",
+      "deployment_check": "Check licensing, overseas coverage and regulations under section 22. Keep consumer records out of optional vendor calls unless independently authorized.",
+      "references": [
+        {
+          "title": "Niue Communications Act 2026, ss. 2, 20–22 and 40",
+          "url": "https://gov.nu/media/pages/information/7bd384fb96-1784587806/act-386-communications-act-2026.pdf"
+        },
+        {
+          "title": "Niue government legislation index",
+          "url": "https://gov.nu/information"
+        }
+      ]
+    },
+    "NZ": {"profile":"nz","status":"reference","references":[{"title":"OPC notice advice","url":"https://www.privacy.org.nz/resources-and-learning/a-z-topics/whats-the-difference-between-a-privacy-statement-notice-and-policy/"},{"title":"IPP 3A","url":"https://www.privacy.org.nz/assets/DOCUMENTS/20251216-IPP3A-guidance-finalised-for-web-A1135067.pdf"}]},
+    "OM": {"profile":"om","status":"reference","references":[{"title":"Local","url":"https://mtcit.gov.om/library-3/legislations-policies-8/laws-75/royal-decree-68-2026-amending-some-provisions-of-the-personal-data-protection-law-1481"}]},
+    "PA": {"profile":"pa","status":"reference","references":[{"title":"Local","url":"https://www.antai.gob.pa/wp-content/uploads/2021/05/Reglamentacio%CC%81n-de-Ley-81-de-Proteccio%CC%81n-de-Datos-Personales.pdf"}]},
+    "PE": {"profile":"pe","status":"reference","references":[{"title":"Local","url":"https://cdn.www.gob.pe/uploads/document/file/3293989/RD%2004-2021.pdf.pdf"}]},
+    "PF": {"profile":"pf","status":"territorial_review","references":[{"title":"Overlap","url":"https://cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes"},{"title":"Polynesian materials","url":"https://www.service-public.pf/chsp/wp-content/uploads/sites/49/2020/04/190520_Guide-de-sensibilisation-%C3%A0-la-protection-des-donn%C3%A9es-personnelles.pdf"}]},
+    "PG": {"profile":"pg","status":"monitor","references":[{"title":"Watch","url":"https://www.ict.gov.pg/data-governance-and-data-protection-bill-2026/"}]},
+    "PH": {"profile":"ph","status":"reference","references":[{"title":"Local","url":"https://privacy.gov.ph/wp-content/uploads/2022/01/3rdToolkit_0618.pdf"}]},
+    "PK": {"profile":"pk","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=PK&t=online-privacy"}]},
+    "PL": {"profile":"pl","status":"reference","references":[{"title":"Poland · Electronic Communications Law Art 399","url":"https://eli.gov.pl/api/acts/DU/2024/1221/text/O/D20241221.pdf"}]},
+    "PM": {"profile":"pm","status":"territorial_review","references":[{"title":"Overlap","url":"https://cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes"}]},
+    "PN": {"profile":"pn","status":"territorial_review","references":[{"title":"Pitcairn Constitution Order 2010 §11 on private life","url":"https://www.legislation.gov.uk/uksi/2010/244/made"}]},
+    "PR": {"profile":"pr","status":"territorial_review","references":[{"title":"Puerto Rico Act 39-2012, privacy policy notification","url":"https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/39-2012.pdf"}]},
+    "PS": {"profile":"ps","status":"monitor","references":[{"title":"Watch","url":"https://mjr.ogb.gov.ps/Decrees/Download/?d=%D9%82%D8%B1%D8%A7%D8%B1-%D8%A8%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%B1%D9%82%D9%85-24-%D9%84%D8%B3%D9%86%D8%A9-2026-%D9%85-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D8%B4%D8%AE%D8%B5%D9%8A%D8%A9-%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86&p=16654ade-0051-425f-ad90-72d1243911bb.pdf"}]},
+    "PT": {"profile":"pt","status":"reference","references":[{"title":"Portugal · CNPD note","url":"https://www.cnpd.pt/media/x2zdus50/nota-informativa-cnpd_cookies_20210625.pdf"}]},
+    "PW": {
+      "profile": "pw",
+      "status": "reference",
+      "scope": "The Privacy Act governs defined public and quasi-government agencies. It addresses necessary collection, notice and disclosure. Section 212 requires notice and consent before an agency transfers personal information abroad.",
+      "deployment_check": "Identify the agency, data recipients and destination first. Check notice to the Minister of State and the individual, consent and any transfer prohibition before enabling a foreign vendor.",
+      "references": [
+        {
+          "title": "Palau National Code, Title 6, Chapter 2, §§201–207 and 212",
+          "url": "https://www.paclii.org/pw/legis/consol_act/alt6244.pdf"
+        },
+        {
+          "title": "Digital Residency Program regulation, reference to Privacy Act 6 PNCA §§205–206",
+          "url": "https://palaugov.pw/wp-content/uploads/Digital-Residency-Program-Cyber-Security-Regulation.pdf"
+        }
+      ]
+    },
+    "PY": {"profile":"py","status":"reference","references":[{"title":"Local","url":"https://www.bacn.gov.py/leyes-paraguayas/961/ley-n-4868-comercio-"}]},
+    "QA": {"profile":"qa","status":"reference","references":[{"title":"Local","url":"https://assurance.ncsa.gov.qa/sites/default/files/library/2022-09/Privacy%20Notice%20-%20Guideline%20for%20Regulated%20Entities%20%28English%29_0.pdf"}]},
+    "RE": {"profile":"re","status":"territorial_review","references":[{"title":"Overlap","url":"https://ec.europa.eu/regional_policy/policy/what/glossary/outermost-regions_en"}]},
+    "RO": {"profile":"ro","status":"reference","references":[{"title":"Romania · ANSPDCP enforcement example","url":"https://www.dataprotection.ro/index.jsp?lang=ro&page=Comunicat_Presa_22_12_2025"}]},
+    "RS": {"profile":"rs","status":"reference","references":[{"title":"Local","url":"https://www.ratel.rs/storage/upload/2024/09/Zakon%20o%20elektronskim%20komunikacijama%20-%20pre%C4%8Di%C5%A1%C4%87en%20tekst.pdf"}]},
+    "RU": {"profile":"ru","status":"reference","references":[{"title":"Local","url":"https://www.consultant.ru/document/cons_doc_LAW_61801/6c94959bc017ac80140621762d2ac59f6006b08c/"},{"title":"local database requirements","url":"https://www.consultant.ru/document/cons_doc_LAW_511584/"}]},
+    "RW": {"profile":"rw","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=RW&t=online-privacy"}]},
+    "SA": {"profile":"sa","status":"reference","references":[{"title":"Local","url":"https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulation.pdf"}]},
+    "SB": {
+      "profile": "sb",
+      "status": "reference",
+      "scope": "Sections 72–73 govern telecom service providers. Subject to specified exceptions, they require consumer consent, purpose disclosure, safeguards and correction access.",
+      "deployment_check": "Check Commission directions, retention and any subsequent privacy law. Exclude undisclosed uses and separate optional tracking from provision of service.",
+      "references": [
+        {
+          "title": "Telecommunications Act 2009, ss. 72–73, authorized reprint",
+          "url": "https://attorneygenerals.gov.sb/wp-content/uploads/2024/10/Telecommunications-Act-2009-No.-20-of-2009-v4_as-at-050224.pdf"
+        },
+        {
+          "title": "Government e-commerce strategy, measure 4.1.5 on privacy legislation",
+          "url": "https://ecommerce.gov.sb/national-strategy/priority/4"
+        }
+      ]
+    },
+    "SC": {"profile":"sc","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=SC&t=online-privacy"}]},
+    "SD": {"profile":"sd","status":"secondary_reference","references":[{"title":"Data Protection Africa country overview","url":"https://dataprotection.africa/sudan/"}]},
+    "SE": {"profile":"se","status":"reference","references":[{"title":"Sweden · PTS","url":"https://www.pts.se/internet-och-telefoni/kakor-cookies"}]},
+    "SG": {"profile":"sg","status":"reference","references":[{"title":"Local","url":"https://www.pdpc.gov.sg/-/media/Files/PDPC/PDF-Files/Advisory-Guidelines/AG-on-Selected-Topics/Advisory-Guidelines-on-the-PDPA-for-Selected-Topics-4-Oct-2021.pdf?la=en"}]},
+    "SH": {"profile":"sh","status":"territorial_review","references":[{"title":"St Helena Communications Ordinance §100, licensee obligations","url":"https://www.sainthelena.gov.sh/wp-content/uploads/2025/07/20250702_Communications-Ordinance_CONSOLIDATED.pdf"}]},
+    "SI": {"profile":"si","status":"reference","references":[{"title":"Slovenia · IP guidance","url":"https://www.ip-rs.si/fileadmin/user_upload/Pdf/smernice/SMERNICE%20O%20UPORABI%20PI%C5%A0KOTKOV%20IN%20PODOBNIH%20SLEDILNIH%20TEHNOLOGIJ_2023.pdf"}]},
+    "SJ": {"profile":"sj","status":"reference","references":[{"title":"Local","url":"https://lovdata.no/nav/forskrift/2018-06-15-876"}]},
+    "SK": {"profile":"sk","status":"reference","references":[{"title":"Slovakia · telecom regulator FAQ","url":"https://www.teleoff.gov.sk/files/urad/informacie-urade/najcastejsie-otazky/problematika-cookies-osdek/6-ake-pravidla-postupy-zakonne-podmienky-som-mal-dodrziavat-pri-pouzivani-cookies-ako-prevadzkovatel-webovej-stranky/52493_stanovisko-k-ziskavaniu-suhlasu-podla-ustanovenia-109-ods-8-zakona-c.pdf"}]},
+    "SL": {"profile":"sl","status":"monitor","references":[{"title":"Watch","url":"https://moice.gov.sl/data-protection-and-right-to-access-information-bill-passes-second-reading-in-parliament/"}]},
+    "SM": {"profile":"sm","status":"reference","references":[{"title":"Data protection authority, Law 171 of 2018","url":"https://www.garanteprivacy.sm/pub1/dam/jcr%3A5bfff8ec-b3d3-4c2b-8624-3f0ccfa26e6e/Legge%2021%20dicembre%202018%20n.pdf"}]},
+    "SN": {"profile":"sn","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=SN&t=online-privacy"}]},
+    "SO": {"profile":"so","status":"reference","references":[{"title":"Local","url":"https://dpa.gov.so/forms/data-protection-act-2023.pdf"}]},
+    "SR": {"profile":"sr","status":"monitor","references":[{"title":"Watch","url":"https://www.sris.sr/wp-content/uploads/2020/11/Ontwerpwet-Bescherming-Privacy-en-Persoonsgegevens.pdf"}]},
+    "SS": {"profile":"ss","status":"secondary_reference","references":[{"title":"Data Protection Africa country overview","url":"https://dataprotection.africa/south-sudan/"}]},
+    "ST": {"profile":"st","status":"reference","references":[{"title":"Government assessment discussing Law 03/2016 and the supervisory authority","url":"https://back-inic.gov.st/uploads/Inteligencia_Artificial_em_Sao_Tome_e_Principe_Relatorio_de_Avaliacao_de_Prontidao_7dcec9999f.pdf"},{"title":"Data protection authority processing form referring to Articles 7 and 8","url":"https://anpdp.st/docs_comprimidos/formularios/dados_gerais/dados_gerais.pdf"}]},
+    "SV": {"profile":"sv","status":"reference","references":[{"title":"Local","url":"https://www.asamblea.gob.sv/leyes-y-decretos/view/6054"}]},
+    "SX": {"profile":"sx","status":"territorial_review","references":[{"title":"Overlap","url":"https://trade.ec.europa.eu/access-to-markets/en/content/overseas-countries-and-territories-0"}]},
+    "SY": {
+      "profile": "sy",
+      "status": "reference",
+      "scope": "Law 12/2024 sets a 1 January 2025 commencement date. It addresses explicit consent or other legal authority, withdrawal, sensitive and child data, transfers and direct electronic marketing.",
+      "deployment_check": "Confirm current implementing rules and required permissions. Keep direct marketing evidence tied to the last communication and separate from browser choice expiry and cross-border authorization.",
+      "references": [
+        {
+          "title": "Official Gazette 15, Part 1, Law 12/2024, Arts. 3–7, 13, 15–18 and 46",
+          "url": "https://odd.syria-report.com/wp-content/uploads/2021/03/2024-04-16-Issue15-Part1.pdf"
+        },
+        {
+          "title": "Arabic text of Law 12/2024, including Art. 18 recordkeeping",
+          "url": "https://www.bunud.ai/sy/laws/personal-data-protection-law"
+        }
+      ]
+    },
+    "SZ": {"profile":"sz","status":"reference","references":[{"title":"Local","url":"https://edpa.org.sz/assets/documents/DATA%20PROTECTION%20ACT.pdf"}]},
+    "TC": {"profile":"tc","status":"territorial_review","references":[{"title":"Territory constitution, privacy and family life","url":"https://www.gov.tc/agc/component/edocman/01-01-tci-constitution-2-3/fdocument?Itemid=9999"}]},
+    "TD": {"profile":"td","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=TD&t=online-privacy"}]},
+    "TF": {"profile":"tf","status":"territorial_review","references":[{"title":"Overlap","url":"https://cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes"}]},
+    "TG": {"profile":"tg","status":"reference","references":[{"title":"Local","url":"https://ipdcp.tg/ipdcp/cadre-juridique/"}]},
+    "TH": {"profile":"th","status":"reference","references":[{"title":"Local","url":"https://gppc.pdpc.or.th/wp-content/uploads/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AD%E0%B8%AD%E0%B8%81%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%83%E0%B8%8A%E0%B9%89%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%B8%E0%B8%81%E0%B8%81%E0%B8%B5%E0%B9%89%E0%B9%81%E0%B8%9A%E0%B8%99%E0%B9%80%E0%B8%99%E0%B8%AD%E0%B8%A3%E0%B9%8C.pdf"}]},
+    "TJ": {"profile":"tj","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=TJ&t=online-privacy"}]},
+    "TK": {"profile":"tk","status":"territorial_review","references":[{"title":"Tokelau Act 1948 §§6–7, territorial application of legislation","url":"https://www.legislation.govt.nz/act/public/1948/24/en/latest/"}]},
+    "TL": {"profile":"tl","status":"reference","references":[{"title":"Timor-Leste Constitution §38 on personal data","url":"https://www.mj.gov.tl/jornal/lawsTL/RDTL-Law/RDTL-Constitution.pdf"}]},
+    "TM": {"profile":"tm","status":"secondary_reference","references":[{"title":"Guide 2022","url":"https://www.dlapiperdataprotection.com/?c=TM&t=online-privacy"}]},
+    "TN": {"profile":"tn","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=TN&t=online-privacy"}]},
+    "TO": {"profile":"to","status":"secondary_reference","references":[{"title":"Guide 2022","url":"https://www.dlapiperdataprotection.com/?c=TO&t=online-privacy"}]},
+    "TR": {"profile":"tr","status":"reference","references":[{"title":"Local","url":"https://www.kvkk.gov.tr/Icerik/7408/Summary-of-the-Board-Decision-on-the-processing-of-personal-data-by-the-data-controller-operating-in-e-commerce-sector-through-cookies-used-by-the-websites-mobile-applications-"}]},
+    "TT": {"profile":"tt","status":"reference","references":[{"title":"Local","url":"https://agla.gov.tt/downloads/laws/22.04.pdf"}]},
+    "TV": {
+      "profile": "tv",
+      "status": "monitor",
+      "scope": "National ICT Policy 5.7.2 describes a legislative objective. A general data protection statute could not be confirmed in the legislation index.",
+      "deployment_check": "Recheck enacted laws, commencement and sector obligations. Use strict opt-in and provide a practical access and correction route.",
+      "references": [
+        {
+          "title": "Department of ICT, National ICT Policy, section 5.7.2",
+          "url": "https://ict.gov.tv/wp-content/uploads/2024/11/Tuvalu-National-ICT-Policy_final-y.pdf"
+        },
+        {
+          "title": "Tuvalu government alphabetical legislation index",
+          "url": "https://tuvalu-legislation.tv/cms/legislation/index/by-alphabetical.html"
+        },
+        {
+          "title": "UNCTAD Pacific cyberlaw survey, Tuvalu country section",
+          "url": "https://unctad.org/system/files/official-document/dtlecde2024d6_en.pdf"
+        }
+      ]
+    },
+    "TW": {"profile":"tw","status":"reference","references":[{"title":"Local","url":"https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=I0050022"}]},
+    "TZ": {"profile":"tz","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=TZ&t=online-privacy"}]},
+    "UA": {"profile":"ua","status":"reference","references":[{"title":"Local","url":"https://www.tax.gov.ua/fizichnim-osobam/reestratsiya-ta-oblik-fiz/normativno--pravovi-akti/72600.html"},{"title":"confidential information","url":"https://zakon.rada.gov.ua/laws/show/2657-12"},{"title":"Ombudsman guidance","url":"https://ombudsman.gov.ua/uk/zahist-personalnih-danih-faq"}]},
+    "UG": {"profile":"ug","status":"reference","references":[{"title":"Local","url":"https://pdpo.go.ug/media/2022/02/Guidance_note_on_lodging_complaints.pdf"}]},
+    "UM": {"profile":"um","status":"territorial_review","references":[{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "US": {"profile":"us","status":"reference","references":[{"title":"FTC Act §§4–5, commerce and unfair or deceptive practices","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"},{"title":"FTC guidance on the COPPA Rule","url":"https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions"}]},
+    "UY": {"profile":"uy","status":"reference","references":[{"title":"Local","url":"https://www.gub.uy/unidad-reguladora-control-datos-personales/comunicacion/publicaciones/guia-de-cookies-y-perfiles"}]},
+    "UZ": {"profile":"uz","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=UZ&t=online-privacy"}]},
+    "VA": {"profile":"va","status":"reference","references":[{"title":"Local","url":"https://vaticanstate.va/phocadownload/leggi-decreti/normativa-generale/N.%20DCLVII.pdf"}]},
+    "VC": {"profile":"vc","status":"secondary_reference","references":[{"title":"University of the West Indies review of public authority privacy rules","url":"https://www.uwi.edu/data-protection/resources-external-svg"}]},
+    "VE": {"profile":"ve","status":"secondary_reference","references":[{"title":"Guide 2022","url":"https://www.dlapiperdataprotection.com/?c=VE&t=online-privacy"}]},
+    "VG": {"profile":"vg","status":"secondary_reference","references":[{"title":"Guide 2025","url":"https://www.dlapiperdataprotection.com/?c=VG&t=online-privacy"}]},
+    "VI": {"profile":"vi","status":"territorial_review","references":[{"title":"FTC Northeast Region, territorial remit","url":"https://www.ftc.gov/about-ftc/bureaus-offices/regional-offices/northeast-region"},{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "VN": {"profile":"vn","status":"reference","references":[{"title":"Local","url":"https://english.luatvietnam.vn/dan-su/law-on-personal-data-protection-law-no-91-2025-qh15-405135-d1.html"},{"title":"Decree 356","url":"https://english.luatvietnam.vn/decree-no-356-2025-nd-cp-dated-december-31-2025-of-the-government-detailing-a-number-of-articles-and-measures-for-the-implementation-of-the-law-on-p-422896-doc1.html/"}]},
+    "VU": {"profile":"vu","status":"reference","references":[{"title":"Local","url":"https://digital.gov.vu/images/Docs/legislation/Data_Protection_and_Privacy_Act_No13_of_2024-EN.pdf"}]},
+    "WF": {"profile":"wf","status":"territorial_review","references":[{"title":"Overlap","url":"https://cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes"}]},
+    "WS": {
+      "profile": "ws",
+      "status": "reference",
+      "scope": "Sections 48–49 concern telecom customer information, permitted disclosure, correction and retention. Section 48(4) provides a written regulatory approval route for additional uses such as marketing.",
+      "deployment_check": "Confirm written permissions and any regulator approval before disclosing or reusing subscriber records. Keep these records separate from ordinary site analytics.",
+      "references": [
+        {
+          "title": "Attorney General, Telecommunications Act 2005, Part 9, ss. 48–49",
+          "url": "https://www.ag.gov.ws/wp-content/uploads/2024/02/Telecommunications-Act-2005.pdf"
+        },
+        {
+          "title": "Government consultation on national data governance",
+          "url": "https://mpmc.gov.ws/pr-consultation-and-capacity-development-workshop-on-a-national-data-governance-framework/"
+        }
+      ]
+    },
+    "YE": {
+      "profile": "ye",
+      "status": "local_review_needed",
+      "scope": "Law 13/2012 defines public, mixed and publicly funded bodies. Its personal data provisions cover necessary and purpose-limited use, written permission for disclosure subject to exceptions, transfers, notice and correction.",
+      "deployment_check": "Check which entities and territory are covered, including any private processing. Confirm written consent requirements and destination safeguards before third-party disclosure.",
+      "references": [
+        {
+          "title": "Right of Access to Information Law 13/2012, Arts. 2, 26 and 50–57",
+          "url": "https://www.undp-aciac.org/publications/Yemen_acc_info.pdf"
+        },
+        {
+          "title": "WIPO Lex, Law 13/2012",
+          "url": "https://www.wipo.int/wipolex/en/legislation/details/20003"
+        }
+      ]
+    },
+    "YT": {"profile":"yt","status":"territorial_review","references":[{"title":"Overlap","url":"https://ec.europa.eu/regional_policy/policy/what/glossary/outermost-regions_en"}]},
+    "ZA": {"profile":"za","status":"reference","references":[{"title":"Information Regulator on POPIA §69","url":"https://inforegulator.org.za/wp-content/uploads/2020/07/GUIDANCE-NOTE-ON-DIRECT-MARKETING-IN-TERMS-OF-THE-PROTECTION-OF-PERSONAL-INFORMATION-ACT-4-OF-2013-POPIA.pdf"}]},
+    "ZM": {"profile":"zm","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=ZM&t=online-privacy"}]},
+    "ZW": {"profile":"zw","status":"secondary_reference","references":[{"title":"Guide 2026","url":"https://www.dlapiperdataprotection.com/?c=ZW&t=online-privacy"}]},
+    "US-AL": {"profile":"us-al","status":"reference","references":[{"title":"HB351 enrolled","url":"https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB351-enr.pdf"}]},
+    "US-AK": {"profile":"us-ak","status":"reference","references":[{"title":"Location settlement","url":"https://www.law.alaska.gov/press/releases/2022/111522-Google.html"}]},
+    "US-AZ": {"profile":"us-az","status":"reference","references":[{"title":"AG litigation position","url":"https://www.azag.gov/sites/default/files/2025-05/State_s_Response_to_Google_s_Motion_for_Summary_Judgment_%28Redacted%29.pdf"}]},
+    "US-AR": {"profile":"us-ar","status":"reference","references":[{"title":"2022 multistate assurance on Google location controls, case-specific terms","url":"https://www.naag.org/wp-content/uploads/2025/08/2022.11.14-Multistate-Assurance-of-Voluntary-Compliance.pdf"}]},
+    "US-CA": {"profile":"us-ca","status":"reference","references":[{"title":"California threshold adjustments","url":"https://cppa.ca.gov/regulations/cpi_adjustment"},{"title":"California consumer rights and opt-outs","url":"https://privacy.ca.gov/california-privacy-rights/rights-under-the-california-consumer-privacy-act/"},{"title":"CCPA regulations, choice design and signals","url":"https://cppa.ca.gov/regulations/pdf/ccpa_regs_coic.pdf"}]},
+    "US-CO": {"profile":"us-co","status":"reference","references":[{"title":"AG","url":"https://coag.gov/resources/colorado-privacy-act/"},{"title":"rules","url":"https://coag.gov/app/uploads/2023/03/FINAL-CLEAN-2023.03.15-Official-CPA-Rules.pdf"}]},
+    "US-CT": {"profile":"us-ct","status":"reference","references":[{"title":"From July 2026","url":"https://www.cga.ct.gov/2026/sup/chap_743jj.htm"},{"title":"AG","url":"https://portal.ct.gov/ag/press-releases/2026-press-releases/attorney-general-tong-announces-bipartisan-privacy-sweep-to-enforce-consumer-rights"}]},
+    "US-DE": {"profile":"us-de","status":"reference","references":[{"title":"§12D-103","url":"https://delcode.delaware.gov/title6/c012D/index.html"},{"title":"DOJ","url":"https://attorneygeneral.delaware.gov/fraud/personal-data-privacy-portal/frequently-asked-questions/"}]},
+    "US-DC": {"profile":"us-dc","status":"reference","references":[{"title":"DC location settlement","url":"https://oag.dc.gov/sites/default/files/2022-12/2022.12.29%20DC-Google%20Settlement%20Agreement%20%5Bfor%20signature%5D.pdf"}]},
+    "US-FL": {"profile":"us-fl","status":"reference","references":[{"title":"Controller definition","url":"https://www.flsenate.gov/Laws/Statutes/2026/501.702"},{"title":"§501.705","url":"https://www.flsenate.gov/Laws/Statutes/2026/501.705"}]},
+    "US-GA": {"profile":"us-ga","status":"reference","references":[{"title":"AG settlement","url":"https://law.georgia.gov/press-releases/2022-11-14/carr-georgia-joins-historic-3915-million-multistate-settlement-google"}]},
+    "US-HI": {"profile":"us-hi","status":"reference","references":[{"title":"2022 multistate assurance on Google location controls, case-specific terms","url":"https://www.naag.org/wp-content/uploads/2025/08/2022.11.14-Multistate-Assurance-of-Voluntary-Compliance.pdf"}]},
+    "US-ID": {"profile":"us-id","status":"reference","references":[{"title":"AG settlement","url":"https://www.ag.idaho.gov/newsroom/40-attorneys-general-announce-historic-google-settlement-over-location-tracking-practices/"}]},
+    "US-IL": {"profile":"us-il","status":"reference","references":[{"title":"BIPA §15","url":"https://www.ilga.gov/documents/legislation/ilcs/documents/074000140K15.htm"}]},
+    "US-IN": {"profile":"us-in","status":"reference","references":[{"title":"AG","url":"https://www.in.gov/attorneygeneral/files/Indiana-Consumer-Data-Protection_Consumer-Bill-of-Rights_CDPCBOR.pdf"},{"title":"Rights","url":"https://www.in.gov/attorneygeneral/files/Indiana-Consumer-Data-Protection-Consumer-Bill-of-Rights_Web.pdf"}]},
+    "US-IA": {"profile":"us-ia","status":"reference","references":[{"title":"Ch 715D","url":"https://www.legis.iowa.gov/docs/code/2026/715D.html"}]},
+    "US-KS": {"profile":"us-ks","status":"reference","references":[{"title":"2022 multistate assurance on Google location controls, case-specific terms","url":"https://www.naag.org/wp-content/uploads/2025/08/2022.11.14-Multistate-Assurance-of-Voluntary-Compliance.pdf"}]},
+    "US-KY": {"profile":"us-ky","status":"reference","references":[{"title":"Scope","url":"https://apps.legislature.ky.gov/law/acts/25RS/documents/0013.pdf"},{"title":"AG","url":"https://www.ag.ky.gov/about/Office-Divisions/ODP/Pages/default.aspx"}]},
+    "US-LA": {"profile":"us-la","status":"reference","references":[{"title":"Act 502","url":"https://www.legis.la.gov/Legis/BillInfo.aspx?i=250945"},{"title":"legislative digest","url":"https://legis.la.gov/Legis/ViewDocument.aspx?d=1483793"}]},
+    "US-ME": {"profile":"us-me","status":"reference","references":[{"title":"Title 35-A §9301","url":"https://legislature.maine.gov/statutes/35-a/title35-Asec9301-3.pdf"}]},
+    "US-MD": {"profile":"us-md","status":"reference","references":[{"title":"AG","url":"https://oag.maryland.gov/Resources-Info/Pages/data-privacy.aspx"},{"title":"processing cutoff of 2026-04-01","url":"https://mgaleg.maryland.gov/2024RS/fnotes/bil_0001/sb0541.pdf"},{"title":"§14-4707","url":"https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcl&enactments=false&section=14-4707"}]},
+    "US-MA": {"profile":"us-ma","status":"reference","references":[{"title":"Health geofencing settlement","url":"https://www.mass.gov/news/ag-reaches-settlement-with-advertising-company-prohibiting-geofencing-around-massachusetts-healthcare-facilities"},{"title":"S.2619","url":"https://malegislature.gov/Bills/194/S2619/Committees"}]},
+    "US-MI": {"profile":"us-mi","status":"reference","references":[{"title":"MCL 445.1712","url":"https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-445-1712"}]},
+    "US-MN": {"profile":"us-mn","status":"reference","references":[{"title":"§325M.12","url":"https://www.revisor.mn.gov/statutes/cite/325M/full"},{"title":"§325M.14","url":"https://www.revisor.mn.gov/statutes/cite/325M.14/pdf"}]},
+    "US-MS": {"profile":"us-ms","status":"reference","references":[{"title":"Historical cookie settlement","url":"https://www.ago.state.ms.us/wp-content/uploads/2020/07/AGO-FY2014-Annual-Report.pdf"}]},
+    "US-MO": {"profile":"us-mo","status":"reference","references":[{"title":"2022 multistate assurance on Google location controls, case-specific terms","url":"https://www.naag.org/wp-content/uploads/2025/08/2022.11.14-Multistate-Assurance-of-Voluntary-Compliance.pdf"}]},
+    "US-MT": {"profile":"us-mt","status":"reference","references":[{"title":"Amended §30-14-2803","url":"https://mca.legmt.gov/bills/mca/title_0300/chapter_0140/part_0280/section_0030/0300-0140-0280-0030.html"},{"title":"Current code","url":"https://mca.legmt.gov/bills/mca/title_0300/chapter_0140/part_0280/section_0090/0300-0140-0280-0090.html"}]},
+    "US-NE": {"profile":"us-ne","status":"reference","references":[{"title":"Small business test","url":"https://nebraskalegislature.gov/laws/display_html.php?begin_section=87-1101&end_section=87-1130"},{"title":"§87-1111","url":"https://nebraskalegislature.gov/laws/statutes.php?print=true&statute=87-1111"}]},
+    "US-NV": {"profile":"us-nv","status":"reference","references":[{"title":"NRS 603A","url":"https://www.leg.state.nv.us/NRS/NRS-603A.html"}]},
+    "US-NH": {"profile":"us-nh","status":"reference","references":[{"title":"§507-H:2","url":"https://gc.nh.gov/rsa/html/LII/507-H/507-H-2.htm"},{"title":"Chapter 507-H","url":"https://gc.nh.gov/rsa/html/LII/507-H/507-H-mrg.htm"}]},
+    "US-NJ": {"profile":"us-nj","status":"reference","references":[{"title":"P.L.2023 c.266","url":"https://pub.njleg.gov/Bills/2022/PL23/266_.HTM"},{"title":"AG enforcement","url":"https://www.njoag.gov/new-jersey-joins-sweep-targeting-businesses-that-disregard-consumers-data-privacy-rights/"},{"title":"2026 c.25 §§1 and 8","url":"https://pub.njleg.gov/bills/2026/PL26/25_.HTM"}]},
+    "US-NM": {"profile":"us-nm","status":"reference","references":[{"title":"2022 multistate assurance on Google location controls, case-specific terms","url":"https://www.naag.org/wp-content/uploads/2025/08/2022.11.14-Multistate-Assurance-of-Voluntary-Compliance.pdf"}]},
+    "US-NY": {"profile":"us-ny","status":"reference","references":[{"title":"Child Data Protection Act guidance","url":"https://ag.ny.gov/resources/individuals/consumer-issues/technology/protecting-children-online"},{"title":"AG technical guidance","url":"https://ag.ny.gov/resources/organizations/business-guidance/website-privacy-controls"}]},
+    "US-NC": {"profile":"us-nc","status":"reference","references":[{"title":"AG location settlement","url":"https://ncdoj.gov/attorney-general-josh-stein-reaches-391-5-million-multistate-settlement-with-google/"}]},
+    "US-ND": {"profile":"us-nd","status":"reference","references":[{"title":"AG settlement","url":"https://attorneygeneral.nd.gov/?p=2582"}]},
+    "US-OH": {"profile":"us-oh","status":"reference","references":[{"title":"AG location settlement","url":"https://www.ohioattorneygeneral.gov/Media/News-Releases/November-2022/Yost-39-Colleagues-Reach-Historic-Privacy-Settleme"}]},
+    "US-OK": {"profile":"us-ok","status":"reference","references":[{"title":"SB546 history","url":"https://www.oklegislature.gov/BillInfo.aspx?Bill=SB546"},{"title":"enrolled text","url":"https://legiscan.com/OK/text/SB546/id/3396737/Oklahoma-2026-SB546-Enrolled.pdf"}]},
+    "US-OR": {"profile":"us-or","status":"reference","references":[{"title":"AG","url":"https://www.doj.state.or.us/consumer-protection/id-theft-data-breaches/privacy/privacy-law-faqs-for-consumers/"},{"title":"AG","url":"https://www.doj.state.or.us/consumer-protection/id-theft-data-breaches/privacy/privacy-law-faqs-for-consumers/"}]},
+    "US-PA": {"profile":"us-pa","status":"reference","references":[{"title":"AG vehicle-data action","url":"https://www.attorneygeneral.gov/taking-action/attorney-general-sunday-secures-220-million-national-settlement-over-allegations-that-general-motors-shared-drivers-private-data/"}]},
+    "US-RI": {"profile":"us-ri","status":"reference","references":[{"title":"§6-48.1-4","url":"https://webserver.rilegislature.gov/Statutes/TITLE6/6-48.1/6-48.1-4.htm"},{"title":"§3","url":"https://webserver.rilegislature.gov/Statutes/TITLE6/6-48.1/6-48.1-3.htm"},{"title":"§5 rights","url":"https://webserver.rilegislature.gov/Statutes/TITLE6/6-48.1/6-48.1-5.htm"}]},
+    "US-SC": {"profile":"us-sc","status":"reference","references":[{"title":"AG location settlement","url":"https://www.scag.gov/about-the-office/news/attorney-general-alan-wilson-announces-sc-is-part-of-historic-google-settlement-over-location-tracking-practices/"}]},
+    "US-SD": {"profile":"us-sd","status":"reference","references":[{"title":"AG vehicle-data action","url":"https://atg.sd.gov/OurOffice/Media/pressreleasesdetail.aspx?id=3182"}]},
+    "US-TN": {"profile":"us-tn","status":"reference","references":[{"title":"AG","url":"https://www.tn.gov/attorneygeneral/news/2025/4/30/pr25-25.html"}]},
+    "US-TX": {"profile":"us-tx","status":"reference","references":[{"title":"AG","url":"https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint/consumer-privacy-rights/texas-data-privacy-and-security-act"},{"title":"§541.055(e)","url":"https://statutes.capitol.texas.gov/GetStatute.aspx?Code=BC&Value=541.055"}]},
+    "US-UT": {"profile":"us-ut","status":"reference","references":[{"title":"2027 vehicle scope changes","url":"https://le.utah.gov/xcode/Title13/Chapter61/C13-61-S102_2026050620270101.pdf"},{"title":"Sale and targeting rights","url":"https://le.utah.gov/xcode/Title13/Chapter61/C13-61-S201_2026070120250507.pdf"},{"title":"§302","url":"https://le.utah.gov/xcode/Title13/Chapter61/C13-61-S302_2022050420231231.pdf"}]},
+    "US-VT": {"profile":"us-vt","status":"reference","references":[{"title":"§2415b","url":"https://legislature.vermont.gov/statutes/section/09/061a/02415b"},{"title":"S.71","url":"https://legislature.vermont.gov/bill/status/2026/S.71"}]},
+    "US-VA": {"profile":"us-va","status":"reference","references":[{"title":"§59.1-576","url":"https://law.lis.virginia.gov/vacode/title59.1/chapter53/section59.1-576/"},{"title":"§59.1-578","url":"https://law.lis.virginia.gov/vacode/title59.1/chapter53/section59.1-578/"}]},
+    "US-WA": {"profile":"us-wa","status":"reference","references":[{"title":"My Health My Data","url":"https://www.atg.wa.gov/protecting-washingtonians-personal-health-data-and-privacy"}]},
+    "US-WV": {"profile":"us-wv","status":"reference","references":[{"title":"West Virginia Code §46A-6-104, deceptive practices","url":"https://code.wvlegislature.gov/46a-6-104/"}]},
+    "US-WI": {"profile":"us-wi","status":"reference","references":[{"title":"AG location settlement","url":"https://www.wisdoj.gov/PressReleases/11.14.22_Google_Settlement.pdf"}]},
+    "US-WY": {"profile":"us-wy","status":"reference","references":[{"title":"Wyoming Attorney General, consumer protection and unfair practices","url":"https://ag.wyo.gov/law-office-division/consumer-protection-and-antitrust-unit/consumer-complaints"}]},
+    "US-AS": {"profile":"us-as","status":"territorial_review","references":[{"title":"FTC Western Region, territorial remit","url":"https://www.ftc.gov/about-ftc/bureaus-offices/regional-offices/western-region-los-angeles"},{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "US-GU": {"profile":"us-gu","status":"reference","references":[{"title":"consumer protection legislation","url":"https://www.guamcourts.org/CompilerofLaws/GCA/05gca/5gc032.pdf"}]},
+    "US-MP": {"profile":"us-mp","status":"territorial_review","references":[{"title":"FTC Western Region, territorial remit","url":"https://www.ftc.gov/about-ftc/bureaus-offices/regional-offices/western-region-los-angeles"},{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "US-PR": {"profile":"us-pr","status":"reference","references":[{"title":"Act 39-2012","url":"https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/39-2012.pdf"}]},
+    "US-UM": {"profile":"us-um","status":"territorial_review","references":[{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "US-VI": {"profile":"us-vi","status":"territorial_review","references":[{"title":"FTC Northeast Region, territorial remit","url":"https://www.ftc.gov/about-ftc/bureaus-offices/regional-offices/northeast-region"},{"title":"FTC Act §§4–5, check territorial and commerce scope","url":"https://uscode.house.gov/us/usc/t15/chapter2-subchapterI.html"}]},
+    "CA-AB": {"profile":"ca-ab","status":"reference","references":[{"title":"PIPA","url":"https://www.alberta.ca/personal-information-protection-act"}]},
+    "CA-BC": {"profile":"ca-bc","status":"reference","references":[{"title":"BC PIPA","url":"https://www.oipc.bc.ca/documents/guidance-documents/2164"}]},
+    "CA-MB": {"profile":"ca-mb","status":"reference","references":[{"title":"OPC overview of Manitoba public sector and health records","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-NB": {"profile":"ca-nb","status":"reference","references":[{"title":"OPC overview of New Brunswick public sector and health information","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-NL": {"profile":"ca-nl","status":"reference","references":[{"title":"OPC overview of Newfoundland and Labrador health records and public sector","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-NS": {"profile":"ca-ns","status":"reference","references":[{"title":"PHIA","url":"https://oipc.novascotia.ca/sites/default/files/PHIA/PHIA%20Chief%20Privacy%20Officer%20Training%20Toolkit%202020%2001%2028.pdf"}]},
+    "CA-NT": {"profile":"ca-nt","status":"reference","references":[{"title":"OPC overview of Northwest Territories health records and public sector","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-NU": {"profile":"ca-nu","status":"reference","references":[{"title":"OPC overview of Nunavut public sector","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-ON": {"profile":"ca-on","status":"reference","references":[{"title":"OPC overview of Ontario provincial, municipal and health information","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-PE": {"profile":"ca-pe","status":"reference","references":[{"title":"OPC overview of Prince Edward Island public sector and health records","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-QC": {"profile":"ca-qc","status":"reference","references":[{"title":"Private-sector Act §§8.1, 12 and 14","url":"https://www.legisquebec.gouv.qc.ca/en/pdf/cs/P-39.1.pdf"},{"title":"CAI guidance","url":"https://www.cai.gouv.qc.ca/protection-renseignements-personnels/sujets-et-domaines-dinteret/principaux-changements-loi-25"},{"title":"OQLF","url":"https://www.oqlf.gouv.qc.ca/francisation/entreprises/memo-assistant-francisation/publications/fiche-medias-sociaux-sites-web-doc-publicitaires.pdf"}]},
+    "CA-SK": {"profile":"ca-sk","status":"reference","references":[{"title":"OPC overview of Saskatchewan public sector and health information","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "CA-YT": {"profile":"ca-yt","status":"reference","references":[{"title":"OPC overview of Yukon public sector and health information","url":"https://www.priv.gc.ca/en/about-the-opc/what-we-do/provincial-and-territorial-collaboration/provincial-and-territorial-privacy-laws-and-oversight"}]},
+    "AU-ACT": {"profile":"au-act","status":"reference","references":[{"title":"OAIC overview of ACT agency privacy and health records","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "AU-NSW": {"profile":"au-nsw","status":"reference","references":[{"title":"OAIC overview of NSW public sector and health records","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "AU-NT": {"profile":"au-nt","status":"reference","references":[{"title":"OAIC overview of NT Information Act and public sector privacy","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "AU-QLD": {"profile":"au-qld","status":"reference","references":[{"title":"OAIC overview of Queensland public sector","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "AU-SA": {"profile":"au-sa","status":"reference","references":[{"title":"Information Privacy Principles Instruction","url":"https://www.archives.sa.gov.au/managing-information/privacy-in-south-australia/information-privacy-principles-instruction"}]},
+    "AU-TAS": {"profile":"au-tas","status":"reference","references":[{"title":"OAIC overview of Tasmanian public sector and public hospitals","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "AU-VIC": {"profile":"au-vic","status":"reference","references":[{"title":"OAIC overview of Victorian public sector and health records","url":"https://www.oaic.gov.au/privacy/privacy-legislation/state-and-territory-privacy-legislation"}]},
+    "AU-WA": {"profile":"au-wa","status":"reference","references":[{"title":"PRIS Act guidance","url":"https://www.wa.gov.au/organisation/state-records-office-of-western-australia/privacy-and-responsible-information-sharing-act-2024-and-record-keeping-obligations"}]}
+  }
 }

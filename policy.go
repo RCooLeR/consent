@@ -52,31 +52,43 @@ type Storage struct {
 }
 
 type Service struct {
-	ID            string      `json:"id"`
-	Name          string      `json:"name"`
-	Description   string      `json:"description"`
-	Provider      string      `json:"provider"`
-	Category      string      `json:"category"`
-	Kind          string      `json:"kind"`
-	Destination   string      `json:"destination,omitempty"`
-	MeasurementID string      `json:"measurement_id,omitempty"`
-	TagID         string      `json:"tag_id,omitempty"`
-	PolicyURL     string      `json:"policy_url"`
-	Storage       []Storage   `json:"storage"`
-	Processing    *Processing `json:"processing,omitempty"`
+	Descriptions          map[string]string `json:"descriptions,omitempty"`
+	RequiresAuthorization bool              `json:"requires_authorization,omitempty"`
+	ID                    string            `json:"id"`
+	Name                  string            `json:"name"`
+	Description           string            `json:"description"`
+	Provider              string            `json:"provider"`
+	Category              string            `json:"category"`
+	Kind                  string            `json:"kind"`
+	Destination           string            `json:"destination,omitempty"`
+	MeasurementID         string            `json:"measurement_id,omitempty"`
+	TagID                 string            `json:"tag_id,omitempty"`
+	PolicyURL             string            `json:"policy_url"`
+	Storage               []Storage         `json:"storage"`
+	Processing            *Processing       `json:"processing,omitempty"`
 }
 
 type Policy struct {
-	SchemaVersion    int               `json:"schema_version"`
-	Site             string            `json:"site"`
-	Epoch            string            `json:"epoch"`
-	Version          int64             `json:"version"`
-	ExpiresAfterDays int               `json:"expires_after_days"`
-	RetentionDays    int               `json:"retention_days"`
-	Notices          map[string]Notice `json:"notices"`
-	Services         []Service         `json:"services"`
-	Regional         *RegionalPolicy   `json:"regional,omitempty"`
-	Vendors          *VendorSettings   `json:"vendors,omitempty"`
+	RememberUntilChange bool              `json:"remember_until_change,omitempty"`
+	SchemaVersion       int               `json:"schema_version"`
+	Site                string            `json:"site"`
+	Epoch               string            `json:"epoch"`
+	Version             int64             `json:"version"`
+	ExpiresAfterDays    int               `json:"expires_after_days"`
+	RetentionDays       int               `json:"retention_days"`
+	Notices             map[string]Notice `json:"notices"`
+	Services            []Service         `json:"services"`
+	Regional            *RegionalPolicy   `json:"regional,omitempty"`
+	Vendors             *VendorSettings   `json:"vendors,omitempty"`
+}
+
+// ChoiceExpiry is the upper bound for an acknowledgement. An earlier server
+// expiry always wins. Until-change policies retain evidence while active.
+func (p Policy) ChoiceExpiry(decidedAt time.Time) time.Time {
+	if p.RememberUntilChange {
+		return time.Date(9999, time.December, 31, 23, 59, 59, 0, time.UTC)
+	}
+	return decidedAt.UTC().Add(time.Duration(p.ExpiresAfterDays) * 24 * time.Hour)
 }
 
 // DecodePolicy applies defaults only to omitted duration fields, and rejects
@@ -109,8 +121,11 @@ func (p Policy) Validate() error {
 	if p.ExpiresAfterDays < 1 || p.ExpiresAfterDays > 3650 || p.RetentionDays < 1 || p.RetentionDays > 3650 {
 		return errors.New("policy durations must be between 1 and 3650 days")
 	}
-	if len(p.Notices) < 1 || len(p.Notices) > 20 {
-		return errors.New("policy requires between 1 and 20 notices")
+	if !p.RememberUntilChange && p.RetentionDays < p.ExpiresAfterDays {
+		return errors.New("receipt retention must cover the choice lifetime")
+	}
+	if len(p.Notices) < 1 || len(p.Notices) > 256 {
+		return errors.New("policy requires between 1 and 256 notices")
 	}
 	for locale, n := range p.Notices {
 		if !localePattern.MatchString(locale) || !textValid(n.Title, 120) || !textValid(n.Description, 4000) || !ValidURL(n.PrivacyURL, true) {
@@ -130,6 +145,14 @@ func (p Policy) Validate() error {
 		seen[s.ID] = true
 		if !textValid(s.Name, 120) || !textValid(s.Description, 4000) || !textValid(s.Provider, 200) || !ValidURL(s.PolicyURL, true) {
 			return fmt.Errorf("invalid service %q", s.ID)
+		}
+		if len(s.Descriptions) > 256 {
+			return errors.New("too many service descriptions")
+		}
+		for lang, description := range s.Descriptions {
+			if !localePattern.MatchString(lang) || !textValid(description, 4000) {
+				return errors.New("invalid localized service description")
+			}
 		}
 		switch s.Category {
 		case "necessary", "preferences", "analytics", "marketing":
@@ -190,6 +213,15 @@ func (p Policy) Validate() error {
 				return errors.New("duplicate storage declaration")
 			}
 			storageSeen[key] = true
+		}
+	}
+	if p.Regional != nil {
+		for _, ids := range p.Regional.BlockedServices {
+			for _, id := range ids {
+				if !seen[id] {
+					return errors.New("unknown excluded service")
+				}
+			}
 		}
 	}
 	if err := p.validateGA4Delivery(); err != nil {

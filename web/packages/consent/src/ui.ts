@@ -1,7 +1,9 @@
 import type { Category, ConsentController, ConsentState } from "./types.js";
-import { resolveNoticeLocale } from "./validation.js";
+
 import {
   regionalNotices,
+  localized,
+  blockedInRegion,
   regionalRights,
   restrictionNames,
   saleOptOutApplies,
@@ -26,6 +28,17 @@ export interface Labels {
   storage: string;
   pending: string;
   failed: string;
+  unavailable: string;
+  storageFailed: string;
+  serviceFailed: string;
+  frameFailed: string;
+  retry: string;
+  confirm: string;
+  updated: string;
+  restricted: string;
+  advanced: string;
+  change: string;
+  optOutSaved: string;
   inventory: string;
   sale: string;
   sharing: string;
@@ -65,21 +78,34 @@ export const english: Labels = {
   destination: "Destination",
   storage: "Storage",
   pending: "Saving your choice…",
-  failed: "Your choice could not be saved. Optional services remain off. Please try again.",
+  failed:
+    "Your choice is saved in this browser. The site has not confirmed it yet. New permissions are on hold.",
+  unavailable: "Privacy settings are temporarily unavailable. Optional services are paused.",
+  storageFailed: "This browser could not store your choice. Check your site storage settings.",
+  serviceFailed: "An optional service could not start. Your privacy choices are unchanged.",
+  frameFailed: "The site could not confirm permission for this content. Try loading it again.",
+  retry: "Retry",
+  confirm: "Confirm lifting these privacy restrictions",
+  updated: "Your choices changed elsewhere. Review the updated settings before saving.",
+  restricted: "This service is unavailable through category consent.",
+  advanced:
+    "These providers may receive requests before you choose and after refusal with storage signals set to denied",
+  change: "You can change your choice at any time in Privacy preferences.",
+  optOutSaved:
+    "Sale, sharing and targeted advertising are restricted for this site's services in this browser.",
   inventory: "Services and storage",
   sale: "Do not sell my personal information",
   sharing: "Do not share my personal information for cross-context advertising",
   targeted_advertising: "Opt out of targeted advertising",
   sensitive_data: "Limit use of sensitive personal information",
   optOut: "Do not sell or share my personal information",
-  gpc: "Global Privacy Control is active. Sale, sharing and targeted advertising are blocked.",
+  gpc: "Global Privacy Control is active. This browser restricts sale, sharing, targeted advertising and marketing on this site.",
   privacyRights: "Your privacy choices",
   requestRights: "Request access, correction or deletion",
   appeal: "Appeal a privacy decision",
-  processingUnknown:
-    "Data uses have not been classified. Privacy opt-outs block this optional service.",
+  processingUnknown: "This service is off until its data uses are reviewed.",
   embedBlocked: "This content requires your permission.",
-  embedMessage: "Loading this content contacts {provider}.",
+  embedMessage: "Load this item for this page only. It contacts {provider} and may use storage.",
   loadContent: "Load content",
   region: "Privacy region",
   globalStrict: "Unknown or unreviewed location — optional services require consent",
@@ -107,21 +133,35 @@ export const ukrainian: Labels = {
   destination: "Призначення",
   storage: "Сховище",
   pending: "Зберігаємо ваш вибір…",
-  failed: "Не вдалося зберегти вибір. Необов’язкові сервіси вимкнені. Спробуйте ще раз.",
+  failed:
+    "Ваш вибір збережено в цьому браузері. Сайт ще не підтвердив його. Нові дозволи поки не діють.",
+  unavailable: "Налаштування приватності тимчасово недоступні. Необов’язкові сервіси призупинено.",
+  storageFailed: "Браузер не зміг зберегти вибір. Перевірте налаштування сховища сайту.",
+  serviceFailed: "Не вдалося запустити додатковий сервіс. Ваш вибір не змінився.",
+  frameFailed: "Сайт не підтвердив дозвіл на цей вміст. Спробуйте завантажити його знову.",
+  retry: "Повторити",
+  confirm: "Підтвердити зняття цих обмежень приватності",
+  updated: "Ваш вибір змінився в іншому вікні. Перевірте оновлені налаштування перед збереженням.",
+  restricted: "Дозвіл на категорію не вмикає цей сервіс.",
+  advanced:
+    "Ці постачальники можуть отримувати запити до вашого вибору та після відмови із сигналом заборони збереження",
+  change: "Свій вибір можна будь-коли змінити в налаштуваннях приватності.",
+  optOutSaved:
+    "У цьому браузері для сервісів сайту обмежено продаж, передавання даних і цільову рекламу.",
   inventory: "Сервіси та сховища",
   sale: "Не продавати мої персональні дані",
   sharing: "Не передавати мої персональні дані для міжконтекстної реклами",
   targeted_advertising: "Відмовитися від цільової реклами",
   sensitive_data: "Обмежити використання чутливих персональних даних",
   optOut: "Не продавати й не передавати мої персональні дані",
-  gpc: "Global Privacy Control активний. Продаж, передавання даних і цільову рекламу заблоковано.",
+  gpc: "Global Privacy Control активний. У цьому браузері обмежено продаж, передавання даних, цільову рекламу та маркетинг на цьому сайті.",
   privacyRights: "Ваш вибір щодо приватності",
   requestRights: "Запит на доступ, виправлення або видалення",
   appeal: "Оскаржити рішення щодо приватності",
-  processingUnknown:
-    "Використання даних не класифіковано. Відмова блокує цей необов’язковий сервіс.",
+  processingUnknown: "Сервіс вимкнено до перевірки використання даних.",
   embedBlocked: "Для цього вмісту потрібен ваш дозвіл.",
-  embedMessage: "Завантаження цього вмісту звертається до {provider}.",
+  embedMessage:
+    "Цей вміст завантажиться лише на цій сторінці зі зверненням до {provider} і може використовувати сховище.",
   loadContent: "Завантажити вміст",
   region: "Регіон приватності",
   globalStrict: "Невідоме або не перевірене місце — необов’язкові сервіси потребують згоди",
@@ -138,8 +178,7 @@ export interface UIOptions {
   translations?: Partial<Labels>;
   container?: HTMLElement;
   /**
-   * Floating shortcuts. "auto" (default) shows them only while the page has no
-   * `data-consent-open` element of its own.
+   * In auto mode each shortcut gives way to its own host trigger.
    */
   shortcuts?: "auto" | "always" | "never";
 }
@@ -166,16 +205,14 @@ function button(text: string, action: () => void): HTMLButtonElement {
 }
 export function mountConsent(controller: ConsentController, options: UIOptions = {}): ConsentUI {
   const requestedLocale = options.locale ?? (document.documentElement.lang || "en");
-  const locale =
-    regionalNotices(controller.state.config, requestedLocale)[0]?.locale ??
-    resolveNoticeLocale(controller.state.config.policy, requestedLocale);
+  const locale = requestedLocale;
   const labels = {
     ...(locale.toLowerCase().startsWith("uk") ? ukrainian : english),
     ...options.translations,
   };
   const host = element("div");
   host.className = options.container ? "consent-root consent-preview" : "consent-root";
-  host.lang = locale;
+  host.lang = options.translations ? locale : locale.toLowerCase().startsWith("uk") ? "uk" : "en";
   host.dir = options.direction ?? (document.documentElement.dir === "rtl" ? "rtl" : "ltr");
   const banner = element("section");
   banner.className = "consent-banner";
@@ -191,18 +228,66 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
   const actions = element("div");
   actions.className = "consent-actions";
   const accept = button(labels.accept, () => {
-    void controller.decide({ preferences: true, analytics: true, marketing: true }, locale);
+    const services = controller.state.config.policy.services;
+    const used = (category: string) =>
+      services.some(
+        (service) =>
+          service.category === category &&
+          service.processing &&
+          !service.requires_authorization &&
+          !service.processing.sensitive_data &&
+          !blockedInRegion(controller.state.config, service.id),
+      );
+    void controller.decide(
+      {
+        preferences: used("preferences"),
+        analytics: used("analytics"),
+        marketing: used("marketing"),
+      },
+      locale,
+      undefined,
+      "accept",
+    );
   });
   const reject = button(labels.reject, () => {
-    void controller.decide({ preferences: false, analytics: false, marketing: false }, locale);
+    void controller.decide(
+      { preferences: false, analytics: false, marketing: false },
+      locale,
+      undefined,
+      "reject",
+    );
     closeDialog();
   });
   const customize = button(labels.customize, () => openDialog(customize));
   actions.append(accept, reject, customize);
-  banner.append(title, description, privacy, actions);
+  const supplements = element("div");
+  const contact = element("p");
+  const retry = button(labels.retry, () => {
+    void controller.retry();
+  });
+  const dialogRetry = button(labels.retry, () => {
+    void controller.retry();
+  });
+  const message = element("span");
+  const dismiss = button(labels.close, () => {
+    optOutRequested = false;
+    status.hidden = true;
+  });
+  status.append(message, retry, dismiss);
+  banner.append(
+    title,
+    description,
+    privacy,
+    supplements,
+    contact,
+    element("p", labels.change),
+    actions,
+  );
   const settings = button(labels.settings, () => openDialog(settings));
   settings.className = "consent-action consent-preferences";
+  let optOutRequested = false;
   const restrictSale = () => {
+    optOutRequested = true;
     void controller.restrict(
       { sale: true, sharing: true, targeted_advertising: true, sensitive_data: false },
       locale,
@@ -264,7 +349,27 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
   banner.insertBefore(bannerSignal, actions);
   const rights = element("div");
   rights.className = "consent-rights";
+  let revision = "";
+  let confirmation = "";
+  let saving = false;
+  const changed = element("p");
+  changed.setAttribute("role", "status");
   const save = button(labels.save, () => {
+    if (revision !== draftRevision(controller.state)) {
+      refreshInputs(controller.state);
+      changed.textContent = labels.updated;
+      return;
+    }
+    const lifting = restrictionNames.filter(
+      (name) => controller.state.restrictions[name] && !restrictionInputs.get(name)!.checked,
+    );
+    if (lifting.length && confirmation !== JSON.stringify(lifting)) {
+      confirmation = JSON.stringify(lifting);
+      changed.textContent = lifting.map((name) => labels[name]).join(" · ");
+      save.textContent = labels.confirm;
+      return;
+    }
+    saving = true;
     void controller
       .decide(
         {
@@ -279,13 +384,20 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
           targeted_advertising: restrictionInputs.get("targeted_advertising")?.checked === true,
           sensitive_data: restrictionInputs.get("sensitive_data")?.checked === true,
         },
+        lifting.length ? "confirm" : "preferences",
       )
       .then((saved) => {
+        saving = false;
         if (saved) closeDialog();
       });
   });
   const dialogReject = button(labels.reject, () => {
-    void controller.decide({ preferences: false, analytics: false, marketing: false }, locale);
+    void controller.decide(
+      { preferences: false, analytics: false, marketing: false },
+      locale,
+      undefined,
+      "reject",
+    );
     closeDialog();
   });
   const dialogActions = element("div");
@@ -306,7 +418,9 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     fields,
     element("h3", labels.inventory),
     inventory,
+    changed,
     failure,
+    dialogRetry,
     dialogActions,
   );
   host.append(banner, shortcuts, status, dialog);
@@ -321,18 +435,37 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     if (dialog.open || host.hidden) return;
     opener =
       source ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    const state = controller.state;
+    refreshInputs(controller.state);
+    dialog.showModal();
+    (fields.querySelector<HTMLInputElement>("input:enabled") ?? close).focus();
+  }
+  function resetConfirmation() {
+    confirmation = "";
+    changed.textContent = "";
+    save.textContent = labels.save;
+  }
+  dialog.addEventListener("change", resetConfirmation);
+  function draftRevision(state: ConsentState) {
+    return JSON.stringify([
+      state.event_id,
+      state.choices,
+      state.restrictions,
+      state.privacy_signals,
+      state.config,
+    ]);
+  }
+  function refreshInputs(state: ConsentState) {
+    revision = draftRevision(state);
+    resetConfirmation();
     for (const category of ["preferences", "analytics", "marketing"] as const) {
       const input = inputs.get(category);
-      if (input) input.checked = state.choices[category];
+      if (input) input.checked = !input.disabled && state.choices[category];
     }
     for (const name of restrictionNames) {
       const input = restrictionInputs.get(name)!;
       input.checked = state.restrictions[name];
       input.disabled = state.privacy_signals.gpc && name !== "sensitive_data";
     }
-    dialog.showModal();
-    inputs.get("preferences")?.focus();
   }
   dialog.addEventListener("close", () => {
     if (!opener?.isConnected) return;
@@ -347,8 +480,9 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     optOut: restrictSale,
     placed(hasOpener, hasOptOut) {
       const mode = options.shortcuts ?? "auto";
-      shortcuts.hidden = mode === "never" || (mode === "auto" && hasOpener);
+      settings.hidden = mode === "auto" && hasOpener;
       optOut.hidden = !offerOptOut || (mode === "auto" && hasOptOut);
+      shortcuts.hidden = mode === "never" || (settings.hidden && optOut.hidden);
       host.classList.toggle("consent-no-shortcuts", shortcuts.hidden);
     },
   });
@@ -359,23 +493,51 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     offerOptOut = saleOptOutApplies(state.config);
     page.refresh();
     const notices = regionalNotices(state.config, requestedLocale);
-    const notice = notices[0]?.notice;
+    const base = notices.find((item) => !item.profile);
+    const notice = base?.notice;
     if (notice) {
       title.textContent = notice.title;
       description.textContent = notice.description;
       banner.setAttribute("aria-label", notice.title);
       privacy.href = notice.privacy_url;
       dialogDescription.textContent = notice.description;
-      host.lang = notices[0]?.locale ?? locale;
+      title.lang = description.lang = dialogDescription.lang = base?.locale ?? locale;
     }
     const bannerFocused = banner.contains(document.activeElement);
-    banner.hidden = state.decided && !state.error;
+    banner.hidden = state.decided;
+    if (dialog.open && revision !== draftRevision(state)) {
+      refreshInputs(state);
+      if (!saving) changed.textContent = labels.updated;
+    }
     // Hiding the focused control would drop keyboard users back to the start of the page.
-    if (bannerFocused && banner.hidden) settings.focus();
+    if (bannerFocused && banner.hidden)
+      (settings.hidden
+        ? document.querySelector<HTMLElement>("[data-consent-open]")
+        : settings
+      )?.focus();
     accept.disabled = state.pending;
     save.disabled = state.pending;
-    status.textContent = state.pending ? labels.pending : state.error ? labels.failed : "";
-    failure.textContent = state.error ? labels.failed : "";
+    const issue =
+      state.error === "storage_unavailable"
+        ? labels.storageFailed
+        : state.error === "config_unavailable"
+          ? labels.unavailable
+          : state.delivery === "failed"
+            ? labels.failed
+            : state.error === "service_failed"
+              ? labels.serviceFailed
+              : state.error === "frame_failed"
+                ? labels.frameFailed
+                : "";
+    if (!state.restrictions.sale) optOutRequested = false;
+    message.textContent =
+      issue ||
+      (state.delivery === "pending" ? labels.pending : optOutRequested ? labels.optOutSaved : "");
+    status.hidden = !message.textContent;
+    dismiss.hidden = !optOutRequested || !!issue || state.delivery === "pending";
+    retry.hidden = dialogRetry.hidden =
+      state.delivery !== "failed" && state.error !== "config_unavailable";
+    failure.textContent = issue;
     signal.textContent = bannerSignal.textContent = state.privacy_signals.gpc ? labels.gpc : "";
     signal.hidden = bannerSignal.hidden = !state.privacy_signals.gpc;
     for (const name of restrictionNames) {
@@ -383,13 +545,51 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
       input.disabled = state.privacy_signals.gpc && name !== "sensitive_data";
       if (input.disabled || !dialog.open) input.checked = state.restrictions[name];
     }
-    const fingerprint = JSON.stringify([policy, state.config.region]);
+    const fingerprint = JSON.stringify([
+      policy,
+      state.config.region,
+      state.config.allowed_services,
+      state.privacy_signals,
+    ]);
     if (lastPolicy === fingerprint) return;
     lastPolicy = fingerprint;
+    for (const [category, input] of inputs) {
+      if (category === "necessary") continue;
+      const used = policy.services.some(
+        (service) =>
+          service.category === category &&
+          service.processing &&
+          !service.processing.sensitive_data &&
+          !service.requires_authorization &&
+          !blockedInRegion(state.config, service.id),
+      );
+      input.disabled = !used || (category === "marketing" && state.privacy_signals.gpc);
+      input.parentElement!.hidden = !used;
+      if (input.disabled) input.checked = false;
+    }
+    const vendors = policy.services.filter(
+      (service) =>
+        state.config.allowed_services.includes(service.id) &&
+        ["ga4", "gtm", "google_ads", "clarity", "uet"].includes(service.kind) &&
+        service.processing &&
+        !service.processing.sensitive_data &&
+        !service.requires_authorization &&
+        !blockedInRegion(state.config, service.id),
+    );
+    contact.hidden = policy.vendors?.mode !== "advanced" || !vendors.length;
+    contact.textContent =
+      labels.advanced + " — " + [...new Set(vendors.map((service) => service.provider))].join(", ");
     regional.replaceChildren();
+    supplements.replaceChildren();
     const location = state.config.region?.subdivision ?? state.config.region?.country;
     regional.append(element("p", location ? `${labels.region}: ${location}` : labels.globalStrict));
-    for (const extra of notices.slice(1)) {
+    if (base) {
+      const primaryLink = element("a", labels.privacy);
+      primaryLink.href = base.notice.privacy_url;
+      primaryLink.rel = "noopener noreferrer";
+      regional.append(primaryLink);
+    }
+    for (const extra of notices.filter((item) => item.profile)) {
       const section = element("section");
       section.lang = extra.locale;
       const link = element("a", labels.privacy);
@@ -400,6 +600,7 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
         element("p", extra.notice.description),
         link,
       );
+      supplements.append(section.cloneNode(true));
       regional.append(section);
     }
     rights.replaceChildren();
@@ -418,7 +619,9 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
     for (const service of policy.services) {
       const section = element("section");
       const heading = element("h4", service.name);
-      const body = element("p", service.description);
+      const copy = localized(service.descriptions ?? {}, requestedLocale);
+      const body = element("p", copy?.value ?? service.description);
+      if (copy) body.lang = copy.locale;
       const provider = element(
         "p",
         `${labels.provider}: ${service.provider} · ${labels[service.category]}`,
@@ -427,6 +630,12 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
       link.href = service.policy_url;
       link.rel = "noopener noreferrer";
       section.append(heading, body, provider, link);
+      if (
+        service.requires_authorization ||
+        service.processing?.sensitive_data ||
+        blockedInRegion(state.config, service.id)
+      )
+        section.append(element("p", labels.restricted));
       if (service.processing) {
         const declared = restrictionNames
           .filter((name) => service.processing?.[name])
@@ -440,8 +649,7 @@ export function mountConsent(controller: ConsentController, options: UIOptions =
               })[name],
           );
         if (declared.length) section.append(element("p", declared.join(" · ")));
-      } else if (service.category !== "necessary")
-        section.append(element("p", labels.processingUnknown));
+      } else section.append(element("p", labels.processingUnknown));
       if (service.destination)
         section.append(element("p", `${labels.destination}: ${service.destination}`));
       if (service.storage.length) {

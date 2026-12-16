@@ -13,7 +13,7 @@ afterEach(() => {
 it("previews a regional notice without network or provider activation", async () => {
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
-  vi.stubGlobal("navigator", { ...navigator, globalPrivacyControl: true });
+
   const initial: ConsentSettingsValue = {
     enabled: true,
     choice_ttl_days: 180,
@@ -41,11 +41,9 @@ it("previews a regional notice without network or provider activation", async ()
   fireEvent.change(screen.getByLabelText("Preview profile", { exact: true }), {
     target: { value: "us-ca" },
   });
-  fireEvent.change(screen.getByLabelText("Preview country code", { exact: true }), {
-    target: { value: "US" },
-  });
+
   fireEvent.click(screen.getByLabelText("Preview Global Privacy Control"));
-  await waitFor(() => expect(screen.getByText("California notice")).toBeTruthy());
+  await waitFor(() => expect(screen.getAllByText("California notice")[0]).toBeTruthy());
   expect(screen.getAllByText(/Global Privacy Control is active/).length).toBeGreaterThan(0);
   expect(fetcher).not.toHaveBeenCalled();
   expect(document.querySelectorAll("script[src],iframe[src],link[rel=preconnect]")).toHaveLength(0);

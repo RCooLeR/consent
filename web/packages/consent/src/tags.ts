@@ -1,5 +1,21 @@
 // Shared parts of the built-in vendor adapters.
-import type { ConsentController, ConsentState, Service, ServiceKind } from "./types.js";
+import type {
+  ConsentController,
+  ConsentState,
+  Service,
+  ServiceKind,
+  ServiceAdapter,
+} from "./types.js";
+
+// Membership is private to the built-in adapters, never inferred from a public option.
+const deniedMode = new WeakSet<ServiceAdapter>();
+export function vendorAdapter(adapter: ServiceAdapter): ServiceAdapter {
+  if (adapter.loadWithoutConsent) deniedMode.add(adapter);
+  return adapter;
+}
+export function supportsDeniedMode(adapter: ServiceAdapter, kind: ServiceKind): boolean {
+  return deniedMode.has(adapter) && ["ga4", "gtm", "google_ads", "clarity", "uet"].includes(kind);
+}
 
 /** Vendor tags never load inside a frame. */
 export const framed = (): boolean => window.top !== window.self;

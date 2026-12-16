@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"slices"
 	"time"
 )
 
@@ -36,8 +37,113 @@ func (c *Choices) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// Evidence identifies variants in the immutable policy without a URL, IP or user ID.
+type Evidence struct {
+	ControlsRevision string            `json:"controls_revision,omitempty"`
+	Channel          string            `json:"channel,omitempty"`
+	Descriptions     map[string]string `json:"descriptions,omitempty"`
+	Action           string            `json:"action"`
+	Notices          map[string]string `json:"notices"`
+	ServiceID        string            `json:"service_id,omitempty"`
+	Controls         string            `json:"controls,omitempty"`
+}
+
+func (e Evidence) validate(p Policy, s Submission) error {
+	invalid := errors.New("invalid consent evidence")
+	if e.Controls != "" && !localePattern.MatchString(e.Controls) {
+		return invalid
+	}
+	if e.ControlsRevision != "" && !identifierPattern.MatchString(e.ControlsRevision) {
+		return invalid
+	}
+	if e.Channel != "" {
+		channel := "browser"
+		if e.Action == "privacy_signal" {
+			channel = "signal"
+		} else if e.Action == "embed" {
+			channel = "embed"
+		}
+		if e.Channel != channel {
+			return invalid
+		}
+	}
+	for id, language := range e.Descriptions {
+		found := false
+		for _, service := range p.Services {
+			if service.ID == id {
+				_, found = service.Descriptions[language]
+				break
+			}
+		}
+		if !found {
+			return invalid
+		}
+	}
+	if e.Action != "embed" && e.ServiceID != "" {
+		return invalid
+	}
+	switch e.Action {
+	case "embed":
+		if s.Choices != (Choices{}) || e.ServiceID == "" {
+			return invalid
+		}
+		found := false
+		for _, service := range p.Services {
+			if service.ID == e.ServiceID && (service.Kind == "youtube" || service.Kind == "google_maps") {
+				found = true
+			}
+		}
+		if !found {
+			return invalid
+		}
+	case "privacy_signal":
+		if s.PrivacySignals == nil || !s.PrivacySignals.GPC || s.Choices.Marketing {
+			return invalid
+		}
+	case "reject":
+		if s.Choices != (Choices{}) {
+			return invalid
+		}
+	case "opt_out":
+		if s.Restrictions == nil || !s.Restrictions.Any() {
+			return invalid
+		}
+	case "accept", "preferences", "confirm":
+	default:
+		return invalid
+	}
+	if _, ok := p.Notices[e.Notices["base"]]; !ok {
+		return invalid
+	}
+	displayed := e.Notices["base"] == s.Locale
+	for profile, language := range e.Notices {
+		if profile == "base" {
+			continue
+		}
+		if p.Regional == nil || s.Region == nil || !slices.Contains(s.Region.ApplicableProfiles, profile) {
+			return invalid
+		}
+		if _, ok := p.Regional.Notices[profile][language]; !ok {
+			return invalid
+		}
+		displayed = displayed || language == s.Locale
+	}
+	if !displayed {
+		return invalid
+	}
+	if p.Regional != nil && s.Region != nil {
+		for _, id := range s.Region.ApplicableProfiles {
+			if len(p.Regional.Notices[id]) > 0 && e.Notices[id] == "" {
+				return invalid
+			}
+		}
+	}
+	return nil
+}
+
 // Submission is an unauthenticated report of a browser choice, not proof of identity.
 type Submission struct {
+	Evidence          *Evidence        `json:"evidence,omitempty"`
 	EventID           string           `json:"event_id"`
 	PreviousReceiptID string           `json:"previous_receipt_id,omitempty"`
 	Site              string           `json:"site"`
@@ -78,6 +184,11 @@ func (s Submission) Validate(p Policy, now time.Time) error {
 	if !identifierPattern.MatchString(s.EventID) || (s.PreviousReceiptID != "" && !identifierPattern.MatchString(s.PreviousReceiptID)) || s.Sequence < 1 || s.Sequence > MaxSafeInteger {
 		return errors.New("invalid event identity")
 	}
+	if s.Evidence != nil {
+		if err := s.Evidence.validate(p, s); err != nil {
+			return err
+		}
+	}
 	if !NoticeLocaleAvailable(p, s.Region, s.Locale) {
 		return errors.New("unsupported notice locale")
 	}
@@ -98,6 +209,7 @@ type Receipt struct {
 }
 
 type Config struct {
+	ReceiptVersion      int              `json:"receipt_version,omitempty"`
 	Enabled             bool             `json:"enabled"`
 	Policy              Policy           `json:"policy"`
 	AllowedServices     []string         `json:"allowed_services"`
@@ -110,6 +222,9 @@ type Config struct {
 func (c Config) Validate() error {
 	if err := c.Policy.Validate(); err != nil {
 		return err
+	}
+	if c.ReceiptVersion != 0 && c.ReceiptVersion != 2 {
+		return errors.New("invalid receipt version")
 	}
 	if c.RecheckAfterSeconds < 1 || c.RecheckAfterSeconds > 3600 {
 		return errors.New("invalid recheck interval")

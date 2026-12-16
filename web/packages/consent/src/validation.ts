@@ -1,5 +1,11 @@
 import type { Category, Choices, Policy, PublicConfig, ServiceKind } from "./types.js";
-import { regionalProfiles, regionalRulesVersion, validRestrictions } from "./regional.js";
+import {
+  legacyRulesVersion,
+  localized,
+  regionalProfiles,
+  regionalRulesVersion,
+  validRestrictions,
+} from "./regional.js";
 
 const slug = /^[a-z0-9][a-z0-9_-]{0,62}$/;
 const identifier = /^[A-Za-z0-9_-]{1,128}$/;
@@ -123,10 +129,7 @@ export function validChoices(value: unknown): value is Choices {
   );
 }
 export function resolveNoticeLocale(policy: Policy, requested: string): string {
-  if (Object.hasOwn(policy.notices, requested)) return requested;
-  const base = requested.split("-")[0] ?? "en";
-  if (Object.hasOwn(policy.notices, base)) return base;
-  return Object.hasOwn(policy.notices, "en") ? "en" : (Object.keys(policy.notices)[0] ?? "en");
+  return localized(policy.notices, requested)?.locale ?? "en";
 }
 function validNotice(notice: unknown): boolean {
   return (
@@ -148,37 +151,60 @@ function profileList(value: unknown, maximum: number): value is string[] {
 export function validRegionalPolicy(value: unknown): boolean {
   if (
     !object(value) ||
-    !keys(value, ["rules_version", "applicable_profiles", "notices", "rights"]) ||
-    value.rules_version !== regionalRulesVersion ||
-    !profileList(value.applicable_profiles, 32)
+    !keys(value, [
+      "rules_version",
+      "applicable_profiles",
+      "notices",
+      "rights",
+      "profile_rights",
+      "blocked_services",
+    ]) ||
+    (value.rules_version !== regionalRulesVersion && value.rules_version !== legacyRulesVersion) ||
+    !profileList(value.applicable_profiles, regionalProfiles.length)
   )
     return false;
   if (value.notices !== undefined) {
-    if (!object(value.notices) || Object.keys(value.notices).length > 32) return false;
+    if (!object(value.notices) || Object.keys(value.notices).length > regionalProfiles.length)
+      return false;
     for (const [profile, notices] of Object.entries(value.notices)) {
       if (
         !regionalProfiles.includes(profile) ||
         !object(notices) ||
         Object.keys(notices).length < 1 ||
-        Object.keys(notices).length > 20 ||
+        Object.keys(notices).length > 256 ||
         !Object.entries(notices).every(([tag, notice]) => locale.test(tag) && validNotice(notice))
       )
         return false;
     }
   }
-  if (value.rights !== undefined) {
-    if (!object(value.rights) || Object.keys(value.rights).length > 20) return false;
-    for (const [tag, links] of Object.entries(value.rights)) {
-      if (
-        !locale.test(tag) ||
-        !object(links) ||
-        !keys(links, ["request_url", "appeal_url"]) ||
-        Object.keys(links).length < 1 ||
-        !Object.values(links).some((url) => typeof url === "string" && url !== "") ||
-        !Object.values(links).every((url) => url === "" || safeURL(url, true))
-      )
-        return false;
-    }
+  if (value.rights !== undefined && !validRights(value.rights)) return false;
+  if (value.profile_rights !== undefined && !validProfilesMap(value.profile_rights, validRights))
+    return false;
+  if (
+    value.blocked_services !== undefined &&
+    !validProfilesMap(value.blocked_services, (list) => distinct(list, 64, (id) => slug.test(id)))
+  )
+    return false;
+  return true;
+}
+function validProfilesMap(value: unknown, valid: (v: unknown) => boolean) {
+  return (
+    object(value) &&
+    Object.entries(value).every(([id, item]) => regionalProfiles.includes(id) && valid(item))
+  );
+}
+function validRights(rights: unknown) {
+  if (!object(rights) || Object.keys(rights).length > 256) return false;
+  for (const [tag, links] of Object.entries(rights)) {
+    if (
+      !locale.test(tag) ||
+      !object(links) ||
+      !keys(links, ["request_url", "appeal_url"]) ||
+      Object.keys(links).length < 1 ||
+      !Object.values(links).some((url) => typeof url === "string" && url !== "") ||
+      !Object.values(links).every((url) => url === "" || safeURL(url, true))
+    )
+      return false;
   }
   return true;
 }
@@ -198,8 +224,8 @@ export function validRegionSelection(value: unknown): boolean {
     ["unknown", "host", "trusted_proxy"].includes(String(value.source)) &&
     typeof value.profile_id === "string" &&
     regionalProfiles.includes(value.profile_id) &&
-    profileList(value.applicable_profiles, 64) &&
-    value.rules_version === regionalRulesVersion &&
+    profileList(value.applicable_profiles, regionalProfiles.length) &&
+    (value.rules_version === regionalRulesVersion || value.rules_version === legacyRulesVersion) &&
     value.applicable_profiles.includes("global-strict") &&
     value.applicable_profiles.includes(value.profile_id) &&
     typeof value.selection_id === "string" &&
@@ -297,6 +323,7 @@ export function validatePolicy(value: unknown): value is Policy {
       "epoch",
       "version",
       "expires_after_days",
+      "remember_until_change",
       "retention_days",
       "notices",
       "services",
@@ -311,9 +338,13 @@ export function validatePolicy(value: unknown): value is Policy {
     !integer(value.version, Number.MAX_SAFE_INTEGER) ||
     !integer(value.expires_after_days, 3650) ||
     !integer(value.retention_days, 3650) ||
+    (value.remember_until_change !== undefined &&
+      typeof value.remember_until_change !== "boolean") ||
+    (!value.remember_until_change &&
+      Number(value.retention_days) < Number(value.expires_after_days)) ||
     !object(value.notices) ||
     Object.keys(value.notices).length < 1 ||
-    Object.keys(value.notices).length > 20 ||
+    Object.keys(value.notices).length > 256 ||
     !Array.isArray(value.services) ||
     value.services.length > 64 ||
     (value.regional !== undefined && !validRegionalPolicy(value.regional)) ||
@@ -350,6 +381,8 @@ export function validatePolicy(value: unknown): value is Policy {
         "policy_url",
         "storage",
         "processing",
+        "descriptions",
+        "requires_authorization",
       ]) ||
       typeof service.id !== "string" ||
       !slug.test(service.id) ||
@@ -367,6 +400,14 @@ export function validatePolicy(value: unknown): value is Policy {
         !safeURL(service.destination)) ||
       !Array.isArray(service.storage) ||
       service.storage.length > 32 ||
+      (service.requires_authorization !== undefined &&
+        typeof service.requires_authorization !== "boolean") ||
+      (service.descriptions !== undefined &&
+        (!object(service.descriptions) ||
+          Object.keys(service.descriptions).length > 256 ||
+          !Object.entries(service.descriptions).every(
+            ([lang, copy]) => locale.test(lang) && text(copy, 4000),
+          ))) ||
       (service.processing !== undefined &&
         (!validRestrictions(service.processing) ||
           (service.category === "necessary" && Object.values(service.processing).some(Boolean))))
@@ -436,6 +477,9 @@ export function validatePolicy(value: unknown): value is Policy {
     ids.add(service.id);
   }
   return (
+    Object.values((value as unknown as Policy).regional?.blocked_services ?? {}).every((list) =>
+      list.every((id) => ids.has(id)),
+    ) &&
     consistentGA4Delivery(value) &&
     bytes(
       JSON.stringify(value).replace(
@@ -453,6 +497,7 @@ export function validateConfig(value: unknown): value is PublicConfig {
       "policy",
       "allowed_services",
       "receipt_url",
+      "receipt_version",
       "recheck_after_seconds",
       "region",
       "privacy_signals",
@@ -467,6 +512,7 @@ export function validateConfig(value: unknown): value is PublicConfig {
         typeof id === "string" &&
         (value.policy as Policy).services.some((service) => service.id === id),
     ) &&
+    (value.receipt_version === undefined || value.receipt_version === 2) &&
     (value.receipt_url === undefined ||
       (typeof value.receipt_url === "string" &&
         value.receipt_url.startsWith("/") &&

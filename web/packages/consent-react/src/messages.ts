@@ -1,6 +1,11 @@
 // English source messages and the built-in Ukrainian administration catalog.
 const ukrainian: Record<string, string> = {
   "Enable consent controls": "Увімкнути керування згодою",
+  "Remember choices until changed or the policy is replaced":
+    "Зберігати вибір до його зміни або заміни політики",
+  Retention: "Зберігання",
+  "Keep evidence while this policy is active. Check local renewal requirements first.":
+    "Зберігайте підтвердження під час дії політики. Спершу перевірте місцеві вимоги до поновлення згоди.",
   "Choice lifetime (days)": "Строк дії вибору (днів)",
   "Receipt retention (days)": "Зберігання записів згоди (днів)",
   "Notice language": "Мова повідомлення",
@@ -98,8 +103,16 @@ const ukrainian: Record<string, string> = {
   "Region codes": "Коди регіонів",
   "Add regional default": "Додати регіональне значення",
   "Remove regional default": "Видалити регіональне значення",
-  "A regional default lets Google tags assume permission there before a choice. This is your legal decision.":
-    "Регіональне значення дозволяє тегам Google вважати, що в цьому регіоні дозвіл є ще до вибору. Це ваше юридичне рішення.",
+  "Denied signals can still send data to vendors before permission. Review every destination.":
+    "Навіть із сигналом відмови дані можуть надсилатися постачальникам до отримання дозволу. Перевірте всіх одержувачів.",
+  "Remove ignored regional grants": "Видалити регіональні дозволи, які більше не застосовуються",
+  "Block services in this profile": "Заблокувати сервіси для цього профілю",
+  "Localized service description": "Переклад опису сервісу",
+  "Requires separate authorization": "Потребує окремого дозволу",
+  "Services stay off until reviewed. Sensitive uses and uses requiring separate authorization stay off after category consent.":
+    "Сервіси вимкнено до перевірки. Згода на категорію не дозволяє обробку чутливих даних або використання, яке потребує окремого дозволу.",
+  "These rights links apply to the selected profile and language. Global links provide the fallback.":
+    "Посилання діють для вибраного профілю та мови. За відсутності посилання використовується глобальне.",
 };
 
 /** Hosts may supply their own catalog; built-in text falls back to English. */

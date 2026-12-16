@@ -1,7 +1,8 @@
 export * from "./types.js";
 export * from "./regional.js";
 export * from "./validation.js";
-export * from "./headless.js";
+export { createConsent } from "./headless.js";
+export type { ConsentOptions } from "./headless.js";
 export * from "./ui.js";
 export * from "./google.js";
 export * from "./vendors.js";

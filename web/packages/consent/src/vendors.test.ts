@@ -2,6 +2,7 @@
 // Vendor adapters against local stubs: no vendor script ever loads. Each inserted script records
 // what its vendor queue held at that moment, which proves the order of consent calls.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { googleSignals } from "./google.js";
 import { createConsent } from "./headless.js";
 import { mountDeclaredResources, mountIframePlaceholder } from "./integrations.js";
 import type { ConsentController, PublicConfig, Service, VendorSettings } from "./types.js";
@@ -35,6 +36,7 @@ function service(id: string, fields: Partial<Service> & Pick<Service, "kind">): 
     description: "Optional service",
     provider: "Example",
     category: "marketing",
+    processing: { sale: false, sharing: false, targeted_advertising: false, sensitive_data: false },
     policy_url: "/privacy",
     storage: [],
     ...fields,
@@ -125,6 +127,48 @@ beforeEach(() => {
     append(...nodes);
   });
 });
+
+describe("vendor policy changes", () => {
+  it("discards advanced privileges on a switch to basic and on ID reuse", async () => {
+    let data = config([clarity], { mode: "advanced" });
+    data.allowed_services = [];
+    const { controller } = start(data, {
+      configURL: "/config",
+      fetcher: () => Promise.resolve(Response.json(data)),
+    });
+    await controller.recheck();
+    data = config([clarity], { mode: "basic" });
+    data.policy.version = 2;
+    await controller.recheck();
+    await settle();
+    expect(sources()).toEqual([]);
+    data = config([{ ...meta, id: clarity.id }], { mode: "basic" });
+    data.policy.version = 3;
+    await controller.recheck();
+    await controller.decide(all);
+    await vi.waitFor(() =>
+      expect(sources()).toEqual(["https://connect.facebook.net/en_US/fbevents.js"]),
+    );
+  });
+  it("does not grant shared ad signals for a restricted destination", async () => {
+    const limited = {
+      sale: false,
+      sharing: false,
+      targeted_advertising: false,
+      sensitive_data: true,
+    };
+    const { controller } = start(
+      config([ga4, { ...ads, processing: limited }, clarity, { ...uet, processing: limited }]),
+    );
+    await controller.decide(all, "en", limited);
+    await vi.waitFor(() => expect(sources()).toHaveLength(2));
+    expect(googleSignals(controller.state).ad_storage).toBe("denied");
+    expect(queued().clarity?.[0]).toEqual([
+      "consentv2",
+      { ad_Storage: "denied", analytics_Storage: "granted" },
+    ]);
+  });
+});
 afterEach(() => {
   controllers.splice(0).forEach((controller) => controller.destroy());
   vi.restoreAllMocks();
@@ -170,8 +214,8 @@ describe("Google Consent Mode", () => {
       {
         ...adsGranted,
         analytics_storage: "granted",
-        functionality_storage: "granted",
-        personalization_storage: "granted",
+        functionality_storage: "denied",
+        personalization_storage: "denied",
         security_storage: "granted",
       },
     ]);
@@ -208,8 +252,8 @@ describe("Google Consent Mode", () => {
         {
           ...denied,
           analytics_storage: "granted",
-          functionality_storage: "granted",
-          personalization_storage: "granted",
+          functionality_storage: "denied",
+          personalization_storage: "denied",
         },
       ],
     ]);
@@ -233,20 +277,13 @@ describe("Google Consent Mode", () => {
     const before = inserted[0]!.before.dataLayer!;
     expect(before).toEqual([
       ["consent", "default", { ...denied, wait_for_update: 500 }],
-      [
-        "consent",
-        "default",
-        { ...denied, analytics_storage: "granted", region: ["US"], wait_for_update: 500 },
-      ],
       ["set", "ads_data_redaction", true],
       ["set", "url_passthrough", true],
       {
         event: "rcooler_consent_update",
         rcooler_consent: { decided: false, ...none },
-      },
-      {
-        rcooler_ga4_measurement_id: "G-A1",
-        rcooler_page_location: location.origin + location.pathname,
+        rcooler_ga4_measurement_id: null,
+        rcooler_page_location: null,
       },
       { "gtm.start": expect.any(Number) as number, event: "gtm.js" },
     ]);
@@ -261,6 +298,8 @@ describe("Google Consent Mode", () => {
     expect(after.at(-1)).toEqual({
       event: "rcooler_consent_update",
       rcooler_consent: { decided: true, ...none },
+      rcooler_ga4_measurement_id: null,
+      rcooler_page_location: null,
     });
     expect(after.at(-2)).toEqual(["consent", "update", denied]);
     expect(inserted).toHaveLength(1);
@@ -285,7 +324,7 @@ describe("Google Consent Mode", () => {
     });
   });
 
-  it("keeps Google cookies under a regional default only until the visitor refuses", async () => {
+  it("cleans Google cookies before choice despite legacy regional defaults", async () => {
     const measured: Service = { ...ga4, storage: [{ name: "_ga", type: "cookie", path: "/" }] };
     const expired: string[] = [];
     const cookies = {
@@ -304,7 +343,7 @@ describe("Google Consent Mode", () => {
       { cookies },
     );
     await settle();
-    expect(expired).toEqual([]);
+    expect(expired).toContain("_ga");
     await controller.decide(none);
     expect(expired).toContain("_ga");
   });
@@ -525,7 +564,20 @@ describe("embeds and generic gating", () => {
 
   it("offers only the preferences while a privacy restriction blocks the embed", () => {
     const open = vi.fn();
-    const { controller } = start(config([video]), { privacySignal: () => true });
+    const { controller } = start(
+      config([
+        {
+          ...video,
+          processing: {
+            sale: true,
+            sharing: false,
+            targeted_advertising: false,
+            sensitive_data: false,
+          },
+        },
+      ]),
+      { privacySignal: () => true },
+    );
     const container = document.createElement("div");
     document.body.append(container);
     mountIframePlaceholder(controller, "video", container, {

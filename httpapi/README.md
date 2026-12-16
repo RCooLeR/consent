@@ -32,6 +32,12 @@ product defaults. Policy version is a positive JavaScript-safe integer. The host
 increments it for material policy changes and changes `Epoch` after a restore or
 reset. Reusing a version for different policy content violates the store contract.
 
+Receipt retention must cover the whole timed choice. For an approved
+until-change policy set `RememberUntilChange` and keep the numeric fields
+valid for compatibility. Use `Policy.ChoiceExpiry(decidedAt)` to implement
+the default acknowledgement bound. The year 9999 denotes no scheduled
+renewal. A host can always acknowledge an earlier expiry.
+
 ## HTTP protocol
 
 `GET /consent/config` returns the public `consent.Config` directly. A zero recheck
@@ -77,9 +83,10 @@ ahead of the configurable server clock. The request body is limited to 16 KiB;
 unknown fields, duplicate keys, null values and trailing JSON are rejected.
 
 Success returns HTTP 200 with exactly `receipt_id`, `event_id`, `received_at` and
-`expires_at`. Times are RFC 3339 strings. The browser limits its grant to the earlier
-of that receipt expiry and the decision time plus `expires_after_days`; receipt
-retention must never extend a visitor's choice. An identical retry returns
+`expires_at`. Times are RFC 3339 strings. The browser respects the earlier of
+the server expiry and the policy's `ChoiceExpiry` bound. Only timed policies
+add `expires_after_days` to the decision time. Receipt retention must never
+extend a visitor's choice. An identical retry within the submission window returns
 the original acknowledgement. A changed submission using the same event ID
 returns HTTP 409.
 
@@ -90,7 +97,34 @@ Invalid or stale choices never reach successful persistence. The browser must
 await successful persistence before enabling an optional service. Rejection and
 withdrawal take effect locally even when recording fails.
 
+A configuration with `receipt_version: 2` supports `evidence`. Its `action` is
+`accept`, `reject`, `preferences`, `opt_out`, `confirm`, `privacy_signal` or
+`embed`. The `notices` map records the displayed language for `base` and
+each applicable supplement. `controls` identifies the controls language.
+`controls_revision` identifies the host copy or built-in revision. Preserve
+the exact translation bundle alongside its revision. `descriptions` names
+localized service variants. `channel` distinguishes browser, embed and signal.
+An `embed` action supplies `service_id` with all category bits false. Check
+the named service against page eligibility and restrictions before issuing
+this scoped acknowledgement. Never treat an embed as a general withdrawal
+or an opt-out event as a new category permission. Keep the server and
+browser assets in step. Older strict clients reject unfamiliar config keys.
+
 ## Store and operations
+
+For until-change policies retain evidence while the policy remains active.
+The example store keeps records for at least the configured retention duration
+and only purges them after policy replacement. Agree a retirement and deletion
+schedule before enabling this mode. Anonymous previous receipt IDs cannot
+authorize erasure of somebody else's evidence.
+
+When a user is known, propagate their latest applicable restrictions to the
+account, queued jobs, advertising recipients and other processors. A durable
+store can write a downstream work item atomically with the receipt, keyed by
+the same event ID. Deduplicate delivery and process withdrawals before grants.
+A browser acknowledgement alone cannot prove downstream completion.
+Use `Config.ServiceAllowed` with trusted eligibility and the active decision
+for server-side gates. Enforce any age or role limits separately.
 
 `ReceiptStore.Record` must compare the supplied policy against the currently
 active policy inside the same transaction that deduplicates the event and stores
@@ -105,13 +139,16 @@ removes snapshots only when no retained receipt references them, and manages
 backup retention. The library does not start background tasks. Receipts report
 choices and do not authorize other APIs or establish visitor identity.
 
-The default limiter is a single token bucket per handler: 20 requests per second,
-burst 100, shared by configuration reads and receipt writes. It stores no IP
-addresses. Configure `NewLimiter` or supply `RateLimiter` to match host traffic and
-abuse controls: every open page rechecks its configuration each
-`recheck_after_seconds`, and a rejected recheck stops optional services and asks
-visitors who had allowed them to choose again. The host also owns transport
-security, timeouts, administration authorization and database lifecycle.
+The default limiter shares a single bucket across configuration reads and
+receipt writes for each handler. It allows 20 requests per second with a burst
+of 100 and stores no IP addresses. Configure `NewLimiter` or supply `RateLimiter`
+to accommodate both saves and polls from each open page every
+`recheck_after_seconds`. A failed poll pauses optional services and keeps the
+choice for the next successful check. An interrupted submission retries with
+its original event ID and decision time. After 24 hours a fresh submission
+may be needed. A local withdrawal remains in force during the outage.
+The host also owns transport security, timeouts, administration authorization
+and database lifecycle.
 
 `browser.Assets()` serves the generated script and stylesheet without a Node
 runtime. The stable filenames revalidate against content tags. Hosts can
@@ -165,11 +202,12 @@ signal requires sale, sharing and targeted-advertising restrictions to be true;
 a contradictory report returns `privacy_signals_changed` (409) for revalidation.
 GPC does not imply a sensitive-data assertion. Category choices and independent
 restrictions are both recorded. `Service.processing` declares the same four
-booleans: missing declarations conservatively block optional services under any
-restriction, and declared processing is blocked when its matching restriction is
-active. GPC always blocks marketing. Necessary services cannot declare restricted
+booleans. Missing declarations, sensitive data and `requires_authorization`
+block activation even after a category grant. Every other declared use is
+blocked when its matching restriction is active. GPC always blocks marketing. Necessary services cannot declare restricted
 processing. `consent.ServiceAllowed` applies these conditions to a service and
-explicit category choices; host page eligibility remains a separate condition.
+explicit category choices. Use `Config.ServiceAllowed` to include page
+eligibility, regional exclusions and server privacy signals.
 
 Historical nil-regional policies and receipts retain their original JSON shape.
 Legacy local-only inline configurations remain supported. Newly served HTTP

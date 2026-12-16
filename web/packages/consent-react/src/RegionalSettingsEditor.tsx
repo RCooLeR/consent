@@ -19,10 +19,18 @@ export function RegionalSettingsEditor({ value, onChange, locale, disabled, t }:
     rules_version: regionalRulesVersion,
     applicable_profiles: [],
   };
-  const languages = Object.keys(value.notices);
+  const languages = [
+    ...new Set([
+      ...Object.keys(value.notices),
+      ...Object.keys(regional.notices?.[profile] ?? {}),
+      ...Object.keys(regional.profile_rights?.[profile] ?? {}),
+    ]),
+  ];
   const language = languages.includes(selected) ? selected : (languages[0] ?? "en");
   const notice = regional.notices?.[profile]?.[language];
-  const rights = regional.rights?.[language] ?? {};
+  const shared = profile === "global-strict";
+  const destinations = shared ? regional.rights : regional.profile_rights?.[profile];
+  const rights = destinations?.[language] ?? {};
   const update = (next: RegionalPolicy) => onChange({ ...value, regional: next });
   const setNotice = (next: Notice | undefined) => {
     const notices = { ...regional.notices };
@@ -34,13 +42,19 @@ export function RegionalSettingsEditor({ value, onChange, locale, disabled, t }:
     update({ ...regional, notices });
   };
   const setRight = (key: keyof RightsLinks, text: string) => {
-    const all = { ...regional.rights };
+    const all = { ...destinations };
     const links = { ...all[language] };
     if (text) links[key] = text;
     else delete links[key];
     if (Object.keys(links).length) all[language] = links;
     else delete all[language];
-    update({ ...regional, rights: all });
+    if (shared) update({ ...regional, rights: all });
+    else {
+      const map = { ...regional.profile_rights };
+      if (Object.keys(all).length) map[profile] = all;
+      else delete map[profile];
+      update({ ...regional, profile_rights: map });
+    }
   };
   return (
     <fieldset disabled={disabled}>
@@ -74,7 +88,7 @@ export function RegionalSettingsEditor({ value, onChange, locale, disabled, t }:
               checked={regional.applicable_profiles.includes(profile)}
               disabled={
                 !regional.applicable_profiles.includes(profile) &&
-                regional.applicable_profiles.length >= 32
+                regional.applicable_profiles.length >= regionalProfiles.length
               }
               onChange={(event) =>
                 update({
@@ -104,14 +118,36 @@ export function RegionalSettingsEditor({ value, onChange, locale, disabled, t }:
           )}
         </FormTableRow>
       </FormTable>
+      <fieldset>
+        <legend>{t("Block services in this profile")}</legend>
+        {value.services
+          .filter((service) => service.id)
+          .map((service) => (
+            <label key={service.id}>
+              <input
+                type="checkbox"
+                checked={regional.blocked_services?.[profile]?.includes(service.id) ?? false}
+                onChange={(event) => {
+                  const map = { ...regional.blocked_services };
+                  const ids = map[profile] ?? [];
+                  const next = event.target.checked
+                    ? [...ids, service.id]
+                    : ids.filter((id) => id !== service.id);
+                  if (next.length) map[profile] = next;
+                  else delete map[profile];
+                  update({ ...regional, blocked_services: map });
+                }}
+              />{" "}
+              {service.name}
+            </label>
+          ))}
+      </fieldset>
       <p>{t("Regional notices supplement the main notice.")}</p>
       {!notice && (
         <button
           type="button"
           className="rc-button"
-          disabled={
-            Object.keys(regional.notices ?? {}).length >= 32 && !regional.notices?.[profile]
-          }
+          disabled={!value.notices[language]}
           onClick={() => setNotice({ ...value.notices[language]! })}
         >
           {t("Add regional notice")}
@@ -162,6 +198,11 @@ export function RegionalSettingsEditor({ value, onChange, locale, disabled, t }:
           </button>
         </>
       )}
+      <p>
+        {t(
+          "These rights links apply to the selected profile and language. Global links provide the fallback.",
+        )}
+      </p>
       <FormTable>
         <FormTableRow label={t("Privacy rights request URL")}>
           {(control) => (

@@ -1,11 +1,6 @@
 // The real visitor UI with isolated, temporary storage and no activation adapters.
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  createConsent,
-  mountConsent,
-  regionalProfiles,
-  regionalRulesVersion,
-} from "@rcooler/consent";
+import { createConsent, mountConsent, regionalProfiles, previewRegion } from "@rcooler/consent";
 import type { Service } from "@rcooler/consent";
 import { previewPolicy, validSettings } from "./settings.js";
 import type { ConsentSettingsValue } from "./settings.js";
@@ -43,36 +38,25 @@ export function ConsentPreview({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const profileId = useId();
-  const countryId = useId();
+
   const [profile, setProfile] = useState("global-strict");
-  const [country, setCountry] = useState("");
+
   const [gpc, setGpc] = useState(false);
   const t = settingsTranslator(locale);
   const valid = validSettings(value, managedServices);
   useEffect(() => {
     if (!container.current || !valid) return;
-    const hasCountry = /^[A-Z]{2}$/.test(country);
-    const selectedProfile = hasCountry ? profile : "global-strict";
     const controller = createConsent({
       config: {
         enabled: true,
         policy: previewPolicy(value, managedServices),
         allowed_services: [],
         recheck_after_seconds: 3600,
-        region: {
-          ...(hasCountry ? { country } : {}),
-          source: hasCountry ? "host" : "unknown",
-          profile_id: selectedProfile,
-          applicable_profiles: [
-            ...new Set([
-              "global-strict",
-              selectedProfile,
-              ...(value.regional?.applicable_profiles ?? []),
-            ]),
-          ],
-          rules_version: regionalRulesVersion,
-          selection_id: "0".repeat(64),
-        },
+        region: previewRegion(
+          value.regional ? profile : "global-strict",
+          value.regional?.applicable_profiles ?? [],
+          value.regional?.rules_version,
+        ),
         privacy_signals: { gpc },
       },
       storage: temporaryStorage(),
@@ -86,7 +70,7 @@ export function ConsentPreview({
       ui.destroy();
       controller.destroy();
     };
-  }, [value, managedServices, locale, valid, profile, country, gpc]);
+  }, [value, managedServices, locale, valid, profile, gpc]);
   return (
     <section aria-label={t("Preview")}>
       <h2>{t("Preview")}</h2>
@@ -99,13 +83,6 @@ export function ConsentPreview({
           </option>
         ))}
       </select>
-      <label htmlFor={countryId}>{t("Preview country code")}</label>
-      <input
-        id={countryId}
-        value={country}
-        maxLength={2}
-        onChange={(event) => setCountry(event.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
-      />
       <label>
         <input type="checkbox" checked={gpc} onChange={(event) => setGpc(event.target.checked)} />{" "}
         {t("Preview Global Privacy Control")}

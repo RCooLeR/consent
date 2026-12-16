@@ -18,6 +18,8 @@ export interface RegionalPolicy {
   applicable_profiles: string[];
   notices?: Record<string, Record<string, Notice>>;
   rights?: Record<string, RightsLinks>;
+  profile_rights?: Record<string, Record<string, RightsLinks>>;
+  blocked_services?: Record<string, string[]>;
 }
 export interface RegionSelection {
   country?: string;
@@ -70,7 +72,7 @@ export type GoogleConsentType =
 export interface GoogleRegionDefault {
   /** ISO 3166-2 codes of countries or subdivisions. */
   regions: string[];
-  /** Consent types Google tags may assume before a choice there; all others stay denied. */
+  /** @deprecated Legacy storage only. The visitor runtime never sends pre-choice grants. */
   granted: GoogleConsentType[];
 }
 export interface GoogleSettings {
@@ -103,6 +105,9 @@ export interface Service {
   policy_url: string;
   storage: StorageDeclaration[];
   processing?: PrivacyRestrictions;
+  descriptions?: Record<string, string>;
+  /** Requires separate authorization outside this category-based controller. */
+  requires_authorization?: boolean;
 }
 export interface Notice {
   title: string;
@@ -115,6 +120,7 @@ export interface Policy {
   epoch: string;
   version: number;
   expires_after_days: number;
+  remember_until_change?: boolean;
   retention_days: number;
   notices: Record<string, Notice>;
   services: Service[];
@@ -126,11 +132,23 @@ export interface PublicConfig {
   policy: Policy;
   allowed_services: string[];
   receipt_url?: string;
+  /** The server accepts action and presentation evidence. */
+  receipt_version?: 2;
   recheck_after_seconds: number;
   region?: RegionSelection;
   privacy_signals?: PrivacySignals;
 }
+export interface Evidence {
+  action: "accept" | "reject" | "preferences" | "opt_out" | "privacy_signal" | "confirm" | "embed";
+  notices: Record<string, string>;
+  service_id?: string;
+  controls?: string;
+  controls_revision?: string;
+  channel?: "signal" | "embed" | "browser";
+  descriptions?: Record<string, string>;
+}
 export interface ReceiptRequest {
+  evidence?: Evidence;
   event_id: string;
   previous_receipt_id?: string;
   site: string;
@@ -155,12 +173,18 @@ export interface Decision extends ReceiptRequest {
   expires_at: number;
   receipt_id?: string;
   acknowledged: boolean;
+  /** Only locally created submissions can enter the retry path. */
+  awaiting_receipt?: boolean;
+  receipt_url?: string;
 }
 export interface ConsentState {
   config: PublicConfig;
   choices: Choices;
   decided: boolean;
   pending: boolean;
+  delivery?: "pending" | "failed" | "received" | "local";
+  /** The saved event is also the revision of an open preference form. */
+  event_id?: string;
   error: string | null;
   restrictions: PrivacyRestrictions;
   privacy_signals: PrivacySignals;
@@ -176,16 +200,20 @@ export interface ServiceAdapter {
   activate(context: ServiceContext): void | (() => void) | Promise<void | (() => void)>;
   /** Loaded SDKs which cannot be reliably stopped must reload on withdrawal. */
   reloadOnRevoke?: boolean;
-  /**
-   * Activate on every eligible page, with or without the category grant. Only for a tag with a
-   * vendor-supported denied mode, whose adapter sends that signal itself.
-   */
+  /** @deprecated Ignored on public adapters. Only built-in denied modes may load early. */
   loadWithoutConsent?: boolean;
 }
 export interface ConsentController {
   readonly state: ConsentState;
   subscribe(listener: (state: ConsentState) => void): () => void;
-  decide(choices: Choices, locale?: string, restrictions?: PrivacyRestrictions): Promise<boolean>;
+  decide(
+    choices: Choices,
+    locale?: string,
+    restrictions?: PrivacyRestrictions,
+    action?: Evidence["action"],
+  ): Promise<boolean>;
+  retry(): Promise<boolean>;
+  authorizeFrame(serviceID: string, locale?: string): Promise<boolean>;
   restrict(restrictions: PrivacyRestrictions, locale?: string): Promise<boolean>;
   isAllowed(serviceID: string): boolean;
   /** Whether a validated configuration, this page and privacy restrictions permit the service, whatever its category choice. */

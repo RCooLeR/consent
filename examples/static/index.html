@@ -23,7 +23,7 @@
       <nav aria-label="Privacy">
         <a href="/privacy" data-consent-open>Privacy preferences</a>
         <!-- Stays hidden unless a US profile applies to the visitor. -->
-        <a href="/privacy" data-consent-opt-out hidden
+        <a href="/privacy" data-consent-opt-out
           >Do not sell or share my personal information</a
         >
       </nav>
@@ -41,6 +41,7 @@
             site: "static-example",
             epoch: "installation-1",
             version: 1,
+            remember_until_change: true,
             expires_after_days: 180,
             retention_days: 365,
             notices: {
@@ -68,6 +69,7 @@
                 destination: "https://video.example/embed",
                 policy_url: "https://video.example/privacy",
                 storage: [],
+                processing: { sale: false, sharing: false, targeted_advertising: false, sensitive_data: false },
               },
             ],
           },

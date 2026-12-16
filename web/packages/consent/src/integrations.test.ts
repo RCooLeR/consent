@@ -29,6 +29,12 @@ function config(kind: "iframe" | "script" = "iframe"): PublicConfig {
           description: "Optional content.",
           category: "marketing",
           kind,
+          processing: {
+            sale: false,
+            sharing: false,
+            targeted_advertising: false,
+            sensitive_data: false,
+          },
           destination: "https://provider.example/resource",
           policy_url: "/privacy",
           storage: [],

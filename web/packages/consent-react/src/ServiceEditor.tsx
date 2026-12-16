@@ -1,10 +1,11 @@
 // Declarative service editing; this component never loads a provider resource.
 import { FormTable, FormTableRow } from "@rcooler/react-admin";
 import type { Category, Service, ServiceKind, StorageDeclaration } from "@rcooler/consent";
-import { noRestrictions, vendorRules } from "@rcooler/consent";
+import { vendorRules } from "@rcooler/consent";
 
 interface Props {
   service: Service;
+  language: string;
   onChange: (service: Service) => void;
   onRemove: () => void;
   disabled: boolean;
@@ -58,7 +59,7 @@ function withKind(service: Service, kind: ServiceKind): Service {
   };
 }
 
-export function ServiceEditor({ service, onChange, onRemove, disabled, t }: Props) {
+export function ServiceEditor({ service, language, onChange, onRemove, disabled, t }: Props) {
   const field = (
     key:
       | "id"
@@ -138,17 +139,47 @@ export function ServiceEditor({ service, onChange, onRemove, disabled, t }: Prop
         {service.kind === "ga4" && field("measurement_id", "Measurement ID", 34)}
         {vendorRules[service.kind]?.tag && field("tag_id", "Tag ID", 64)}
         {field("destination", "Destination URL", 2048)}
+        <FormTableRow label={t("Localized service description") + " (" + language + ")"}>
+          {(control) => (
+            <textarea
+              {...control}
+              lang={language}
+              className="form-control"
+              maxLength={4000}
+              value={service.descriptions?.[language] ?? ""}
+              onChange={(event) => {
+                const descriptions = { ...service.descriptions };
+                if (event.target.value) descriptions[language] = event.target.value;
+                else delete descriptions[language];
+                onChange({ ...service, descriptions });
+              }}
+            />
+          )}
+        </FormTableRow>
         {field("policy_url", "Provider policy URL", 2048)}
       </FormTable>
       <fieldset>
         <legend>{t("Data uses")}</legend>
-        <p>{t("Unknown data uses are blocked when privacy restrictions apply.")}</p>
+        <p>
+          {t(
+            "Services stay off until reviewed. Sensitive uses and uses requiring separate authorization stay off after category consent.",
+          )}
+        </p>
         <label>
           <input
             type="checkbox"
             checked={service.processing !== undefined}
             onChange={(event) => {
-              if (event.target.checked) onChange({ ...service, processing: noRestrictions() });
+              if (event.target.checked)
+                onChange({
+                  ...service,
+                  processing: {
+                    sale: true,
+                    sharing: true,
+                    targeted_advertising: true,
+                    sensitive_data: true,
+                  },
+                });
               else {
                 const { processing: _processing, ...rest } = service;
                 onChange(rest);
@@ -156,6 +187,16 @@ export function ServiceEditor({ service, onChange, onRemove, disabled, t }: Prop
             }}
           />{" "}
           {t("Data uses reviewed")}
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={service.requires_authorization ?? false}
+            onChange={(event) =>
+              onChange({ ...service, requires_authorization: event.target.checked })
+            }
+          />{" "}
+          {t("Requires separate authorization")}
         </label>
         {service.processing &&
           (
